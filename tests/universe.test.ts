@@ -76,6 +76,7 @@ function fixture(years: number[], endMonth = "03-31"): PdfManifest {
       date: `${years.at(-1)}-${endMonth}`,
       promoterShares: 6_000_000,
       pledgedShares: 0,
+      pledgeStatement: { page: 9, quote: "No promoter shares are pledged or encumbered." },
     },
   });
 }
@@ -95,7 +96,14 @@ function pagesFor(manifest: PdfManifest): DocumentSource {
       (printed[m.ownership.page] ??= []).push(
         String(m.ownership.promoterShares),
         String(m.ownership.pledgedShares),
+        "No  promoter shares are\npledged or encumbered.",
       );
+    for (const y of m.years.filter((y) => y.doc === doc.id))
+      for (const f of ["fxEffect", "debtLike"] as const)
+        for (const v of y.figures[f]?.values ?? [])
+          (printed[y.figures[f]!.page] ??= []).push(
+            Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2 }),
+          );
     const pages: Page[] = Object.entries(printed).map(([page, text]) => ({
       page: Number(page),
       text: text.join("  "),
@@ -273,5 +281,54 @@ describe("summarize", () => {
       held: [{ id: "b", issues: ["x"] }],
       failed: [{ id: "c", reason: "y" }],
     });
+  });
+});
+
+describe("buildCompany disclosures", () => {
+  it("reconciles cash with an exchange-rate line", async () => {
+    const m = fixture(FIVE);
+    const y = m.years[2];
+    y.figures.fxEffect = { page: 5, values: [170.2] };
+    y.figures.closingCash.values = [y.figures.closingCash.values[0] + 170.2];
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("published");
+  });
+
+  it("adds debt-like supplier finance to debt", async () => {
+    const m = fixture(FIVE);
+    m.years[4].figures.debtLike = { page: 5, values: [13783.05] };
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("published");
+    if (r.status !== "published") return;
+    const debt = m.years[4].figures.debt.values.reduce((s, v) => s + v, 0);
+    expect(r.company.financials[4].debt).toBeCloseTo((debt + 13783.05) / 100, 2);
+  });
+
+  it("keeps a tax refund negative", async () => {
+    const m = fixture(FIVE);
+    m.years[1].figures.taxPaid.values = [-152.28];
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("published");
+    if (r.status === "published")
+      expect(r.company.financials[1].taxPaid).toBeCloseTo(-1.52, 2);
+  });
+
+  it("holds a zero pledge with no pledge statement", async () => {
+    const m = fixture(FIVE);
+    delete m.ownership.pledgeStatement;
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.join(" ")).toMatch(/pledge statement/);
+  });
+
+  it("holds a pledge statement that is not on its page", async () => {
+    const m = fixture(FIVE);
+    const source = pagesFor(m);
+    m.ownership.pledgeStatement = { page: 9, quote: "Promoter shares are pledged with lenders." };
+    const r = await buildCompany(m, source, price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.join(" ")).toMatch(/pledge statement/);
   });
 });

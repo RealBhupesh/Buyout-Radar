@@ -37,6 +37,13 @@ export const FIGURE_FIELDS = [
   "closingCash",
 ] as const;
 export type FigureField = (typeof FIGURE_FIELDS)[number];
+/**
+ * Present only when the document prints them: `fxEffect` is the cash-flow
+ * statement's exchange-rate line; `debtLike` is interest-bearing supplier
+ * finance or acceptances shown outside borrowings, added to debt.
+ */
+export const OPTIONAL_FIELDS = ["fxEffect", "debtLike"] as const;
+export type OptionalField = (typeof OPTIONAL_FIELDS)[number];
 
 /** The values printed on one PDF page whose sum is the figure. Empty means nil (e.g. no borrowings). */
 export interface Figure {
@@ -55,7 +62,7 @@ export interface ManifestYear {
   doc: string;
   /** Balance-sheet date, YYYY-MM-DD. The fiscal year is its calendar year. */
   periodEnd: string;
-  figures: Record<FigureField, Figure>;
+  figures: Record<FigureField, Figure> & Partial<Record<OptionalField, Figure>>;
 }
 export interface PdfManifest {
   id: string;
@@ -72,6 +79,8 @@ export interface PdfManifest {
     date: string;
     promoterShares: number;
     pledgedShares: number;
+    /** Required when pledgedShares is 0: the sentence stating it, as printed. */
+    pledgeStatement?: { doc?: string; page: number; quote: string };
   };
 }
 
@@ -132,9 +141,10 @@ export function parsePdfManifest(input: unknown): PdfManifest {
   const years = input.years.map((y, i): ManifestYear => {
     if (!isRecord(y) || !isRecord(y.figures))
       throw new Error(`years[${i}] must have figures`);
-    const figures = {} as Record<FigureField, Figure>;
-    for (const field of FIGURE_FIELDS) {
+    const figures = {} as ManifestYear["figures"];
+    for (const field of [...FIGURE_FIELDS, ...OPTIONAL_FIELDS]) {
       const f = y.figures[field];
+      if (f === undefined && (OPTIONAL_FIELDS as readonly string[]).includes(field)) continue;
       if (!isRecord(f) || !Array.isArray(f.values))
         throw new Error(`years[${i}].figures.${field} required`);
       if (!f.values.every((v) => typeof v === "number" && Number.isFinite(v)))
@@ -157,6 +167,8 @@ export function parsePdfManifest(input: unknown): PdfManifest {
   for (const k of ["promoterShares", "pledgedShares"] as const)
     if (!Number.isInteger(o[k]) || (o[k] as number) < 0)
       throw new Error(`ownership.${k} must be a whole share count`);
+  const ps = o.pledgeStatement;
+  if (ps !== undefined && !isRecord(ps)) throw new Error("ownership.pledgeStatement must be an object");
   return {
     id,
     name: text(input.name, "name"),
@@ -172,6 +184,15 @@ export function parsePdfManifest(input: unknown): PdfManifest {
       date: date(o.date, "ownership.date"),
       promoterShares: o.promoterShares as number,
       pledgedShares: o.pledgedShares as number,
+      ...(isRecord(ps)
+        ? {
+            pledgeStatement: {
+              ...(ps.doc === undefined ? {} : { doc: knownDoc(ps.doc, "ownership.pledgeStatement.doc") }),
+              page: positiveInt(ps.page, "ownership.pledgeStatement.page"),
+              quote: text(ps.quote, "ownership.pledgeStatement.quote"),
+            },
+          }
+        : {}),
     },
   };
 }

@@ -8,9 +8,11 @@ import { validateCompany, type AccountingCheck } from "../ingest/checks";
 import type { Page } from "../ai/schema";
 import {
   FIGURE_FIELDS,
+  OPTIONAL_FIELDS,
   UNITS,
   numberPattern,
   type FigureField,
+  type OptionalField,
   type ManifestDocument,
   type ManifestYear,
   type PdfManifest,
@@ -72,10 +74,10 @@ export async function buildCompany(
   try {
     const docs = new Map(m.documents.map((d) => [d.id, d]));
     const issues: string[] = [];
-    const crore = (y: ManifestYear, f: FigureField) =>
+    const crore = (y: ManifestYear, f: FigureField | OptionalField) =>
       f === "shares"
         ? sum(y.figures.shares.values)
-        : sum(y.figures[f].values) * UNITS[docs.get(y.doc)!.units];
+        : sum(y.figures[f]?.values ?? []) * UNITS[docs.get(y.doc)!.units];
 
     // One entry per fiscal year; a later filing replaces an earlier one.
     const docEnd = (id: string) =>
@@ -116,7 +118,9 @@ export async function buildCompany(
       issues.push(`history: only ${kept.length} fiscal years`);
 
     // Fingerprints first: nothing is read from a document that changed.
-    const needed = new Set([...kept.map((y) => y.doc), m.ownership.doc]);
+    const statement = m.ownership.pledgeStatement;
+    const statementDoc = statement?.doc ?? m.ownership.doc;
+    const needed = new Set([...kept.map((y) => y.doc), m.ownership.doc, statementDoc]);
     const pages = new Map<string, Page[]>();
     for (const id of needed) {
       const doc = docs.get(id)!;
@@ -137,12 +141,27 @@ export async function buildCompany(
       return text !== undefined && numberPattern(value).test(text);
     };
     for (const y of kept)
-      for (const f of FIGURE_FIELDS)
-        for (const v of y.figures[f].values)
-          if (!printed(y.doc, y.figures[f].page, v))
+      for (const f of [...FIGURE_FIELDS, ...OPTIONAL_FIELDS]) {
+        const figure = y.figures[f];
+        for (const v of figure?.values ?? [])
+          if (!printed(y.doc, figure!.page, v))
             issues.push(
-              `unverified: FY${fiscalYear(y.periodEnd)} ${f} ${v} not found on ${y.doc} p.${y.figures[f].page}`,
+              `unverified: FY${fiscalYear(y.periodEnd)} ${f} ${v} not found on ${y.doc} p.${figure!.page}`,
             );
+      }
+    // A zero pledge must be stated, not inferred from a stray "0" on the page.
+    const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    if (m.ownership.pledgedShares === 0) {
+      const page = statement
+        ? pages.get(statementDoc)!.find((p) => p.page === statement.page)
+        : undefined;
+      if (!statement)
+        issues.push("unverified: zero pledged shares needs a pledge statement");
+      else if (!page || !squash(page.text).includes(squash(statement.quote)))
+        issues.push(
+          `unverified: pledge statement not found on ${statementDoc} p.${statement.page}`,
+        );
+    }
     for (const k of ["promoterShares", "pledgedShares"] as const)
       if (!printed(m.ownership.doc, m.ownership.page, m.ownership[k]))
         issues.push(
@@ -173,14 +192,15 @@ export async function buildCompany(
         ),
         depreciation: c("depreciation"),
         interest: c("financeCosts"),
-        taxPaid: Math.abs(c("taxPaid")),
+        // Paid is positive, a net refund negative, as entered.
+        taxPaid: c("taxPaid"),
         pat: c("pat"),
         receivables: c("receivables"),
         inventory: c("inventory"),
         payables: c("payables"),
         capex: Math.abs(c("capex")),
         cash: c("cash"),
-        debt: c("debt"),
+        debt: cents(crore(y, "debt") + crore(y, "debtLike")),
         equity: c("equity"),
         shares: crore(y, "shares"),
       };
@@ -203,7 +223,8 @@ export async function buildCompany(
             crore(y, "openingCash") +
             crore(y, "cfo") +
             crore(y, "investing") +
-            crore(y, "financing"),
+            crore(y, "financing") +
+            crore(y, "fxEffect"),
           tolerance: 0.05,
         },
       ];
