@@ -25,7 +25,8 @@
     "verify:release": "node scripts/verify-release.mjs",
     "verify:pilot": "tsx scripts/verify-pilot-sources.ts",
     "verify:shanthi": "tsx scripts/verify-shanthi-underwriting.ts",
-    "universe": "tsx pipeline/universe/run.ts"
+    "universe": "tsx pipeline/universe/run.ts",
+    "eval:real": "tsx pipeline/eval/real/run.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.58.2",

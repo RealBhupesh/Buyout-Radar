@@ -1,0 +1,27 @@
+{
+  "datasetKind": "real-filings",
+  "promptVersion": "notes-v1.0",
+  "reports": 0,
+  "labels": 0,
+  "accepted": {
+    "precision": null,
+    "recall": null,
+    "f1": null
+  },
+  "acceptedOrReview": {
+    "recall": null
+  },
+  "reviewRate": null,
+  "errors": [
+    {
+      "kind": "missed",
+      "count": 0
+    },
+    {
+      "kind": "spurious",
+      "count": 0
+    }
+  ],
+  "realWorldAccuracy": null,
+  "notes": "Not yet measured: the hand-labelled answer key (pipeline/eval/real/key.json) is empty."
+}
