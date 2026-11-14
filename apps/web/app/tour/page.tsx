@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCompanies } from "../../lib/repository";
+import { dataMode, UNIVERSE_COMPANIES } from "../../lib/repository";
 import { COVERAGE } from "../../lib/coverage";
 import { tourFacts } from "../../lib/tour";
 import {
@@ -15,16 +15,14 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Start here" };
 
 export default async function Tour() {
-  const facts = tourFacts(
-    await getCompanies(),
-    COVERAGE,
-    evaluation as RealEval,
-  );
+  // The tour always describes the published real universe, whatever this deployment serves.
+  const mode = dataMode();
+  const facts = tourFacts(UNIVERSE_COMPANIES, COVERAGE, evaluation as RealEval);
   const proofs = [
     {
       title: "Real companies, every figure sourced",
-      fact: `${facts.data.companies} listed Indian companies · ${facts.data.figures.toLocaleString("en-IN")} figures, each linked to its annual-report page`,
-      detail: `Built from issuer PDFs. A figure is published only if it is found on the page it cites and the balance sheet and cash roll-forward reconcile. ${facts.data.held} held back with reasons.`,
+      fact: `${facts.data.companies} listed Indian companies · ${facts.data.figures.toLocaleString("en-IN")} reported figures, each cited to its annual-report page`,
+      detail: `Built from issuer PDFs. Every reported value must appear on the page it cites, totals must reconcile and exceptional items must tie to profit before them; EBITDA is derived. ${facts.data.held} held back with reasons.`,
       href: "/",
       cta: "Open Radar",
     },
@@ -61,6 +59,12 @@ export default async function Tour() {
           <h1>Buyout Radar in four proofs</h1>
         </div>
       </header>
+      {mode !== "universe" && (
+        <p className="demo-banner" role="note">
+          This deployment serves the {mode} dataset on Radar. The numbers below
+          describe the published real universe.
+        </p>
+      )}
       <p className="method-intro">
         A buyout sourcing workspace for Indian listed mid-caps. Each number
         below is read from the data the app publishes.

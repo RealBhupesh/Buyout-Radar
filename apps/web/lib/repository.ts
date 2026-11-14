@@ -8,12 +8,15 @@ const companyProjection =
   "*,financials:financials!financials_company_id_fkey(*),adjustments:adjustments!adjustments_company_id_fkey(*),source_refs:source_refs!source_refs_company(*)";
 
 /** Real filing-backed companies by default; fictional ones only on request. */
-export const dataMode = (): "supabase" | "demo" | "universe" =>
-  process.env.DATA_MODE === "supabase"
-    ? "supabase"
-    : process.env.DATA_MODE === "demo"
-      ? "demo"
-      : "universe";
+export function dataMode(): "supabase" | "demo" | "universe" {
+  const mode = process.env.DATA_MODE ?? "";
+  if (mode === "") return "universe";
+  if (mode === "supabase" || mode === "demo") return mode;
+  // A typo must not silently serve a different dataset.
+  throw new Error(
+    `Unknown DATA_MODE "${mode}": use demo, supabase or leave it unset`,
+  );
+}
 export const UNIVERSE_COMPANIES = universe as unknown as Company[];
 
 function researchDatabase() {

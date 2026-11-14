@@ -233,5 +233,6 @@ export function numberPattern(value: number): RegExp {
   const [int, frac = ""] = Math.abs(value).toFixed(2).split(".");
   const trimmed = frac.replace(/0+$/, "");
   const decimals = trimmed ? `\\.${trimmed}0*` : `(?:\\.0+)?`;
-  return new RegExp(`(?<![\\d.])${int}${decimals}(?![\\d])`);
+  // Never followed by more digits or by a decimal part: 12 must not match 12.56.
+  return new RegExp(`(?<![\\d.])${int}${decimals}(?!\\d|\\.\\d)`);
 }

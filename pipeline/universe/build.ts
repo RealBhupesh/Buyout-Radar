@@ -159,6 +159,17 @@ export async function buildCompany(
               `unverified: FY${fiscalYear(y.periodEnd)} ${f} ${v} not found on ${y.doc} p.${figure!.page}`,
             );
       }
+    // An exceptional item's sign moves EBITDA by twice its size if wrong, so
+    // the profit before exceptional items it implies must also be printed.
+    for (const y of kept) {
+      const ex = y.figures.exceptional;
+      if (!ex || sum(ex.values) === 0) continue;
+      const before = sum(y.figures.pbt.values) - sum(ex.values);
+      if (!printed(y.doc, y.figures.pbt.page, before))
+        issues.push(
+          `unverified: exceptional sign — FY${fiscalYear(y.periodEnd)} profit before exceptional items ${before.toFixed(2)} not found on ${y.doc} p.${y.figures.pbt.page}`,
+        );
+    }
     // A zero pledge must be stated, not inferred from a stray "0" on the page.
     const squash = (t: string) =>
       t
@@ -194,7 +205,8 @@ export async function buildCompany(
     const mid = median(kept.map((y) => crore(y, "revenue")));
     for (const y of kept) {
       const ratio = crore(y, "revenue") / mid;
-      if (ratio > 50 || ratio < 1 / 50)
+      // Tight enough to catch a lakh/million slip (10×); real five-year growth stays well inside it.
+      if (ratio > 5 || ratio < 1 / 5)
         issues.push(
           `unit: FY${fiscalYear(y.periodEnd)} revenue is ${ratio.toFixed(1)}× the median year`,
         );
@@ -266,9 +278,25 @@ export async function buildCompany(
         { marketCap, debt: base.debt, cash: base.cash, ebitda: base.ebitda },
         0.2,
       );
-    if (!(entryMultiple > 0 && entryMultiple <= 100))
+    if (!(entryMultiple >= 2 && entryMultiple <= 100))
       issues.push(
-        "valuation: no usable market multiple (latest EBITDA or market value not positive)",
+        entryMultiple > 0
+          ? `valuation: implausible market multiple ${entryMultiple.toFixed(2)}× (check units and price)`
+          : "valuation: no usable market multiple (latest EBITDA or market value not positive)",
+      );
+    const ownershipGap =
+      Math.abs(Date.parse(m.ownership.date) - Date.parse(latest.periodEnd)) /
+      86_400_000;
+    if (ownershipGap > 100)
+      issues.push(
+        `ownership: holding dated ${m.ownership.date}, ${Math.round(ownershipGap)} days from the ${latest.periodEnd} year end`,
+      );
+    if (
+      m.ownership.promoterShares > base.shares ||
+      m.ownership.pledgedShares > m.ownership.promoterShares
+    )
+      issues.push(
+        "ownership: promoter or pledged shares exceed the shares they are part of",
       );
     const first = financials[0];
     const span = base.year - first.year;
@@ -336,7 +364,7 @@ export async function buildCompany(
       promoterPct: (100 * m.ownership.promoterShares) / base.shares,
       pledgedPct: (100 * m.ownership.pledgedShares) / base.shares,
       entryMultiple:
-        entryMultiple > 0 && entryMultiple <= 100 ? cents(entryMultiple) : 0,
+        entryMultiple >= 2 && entryMultiple <= 100 ? cents(entryMultiple) : 0,
       growthRate:
         Math.round(Math.min(0.15, Math.max(-0.05, cagr)) * 1000) / 1000,
       financials,

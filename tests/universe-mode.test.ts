@@ -30,3 +30,14 @@ describe("data mode", () => {
     expect((await getCompany("demo-01"))?.dataKind).toBe("demo");
   });
 });
+
+describe("data mode validation", () => {
+  it("rejects an unknown DATA_MODE instead of guessing", () => {
+    process.env.DATA_MODE = "Supabase";
+    expect(() => dataMode()).toThrow(/DATA_MODE/);
+  });
+  it("treats an empty DATA_MODE as the default universe", () => {
+    process.env.DATA_MODE = "";
+    expect(dataMode()).toBe("universe");
+  });
+});

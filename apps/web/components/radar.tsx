@@ -149,7 +149,7 @@ export function Radar({
             ? "Your saved workspace can include fictional models and official filing profiles. Each record retains its evidence and review status."
             : demo
               ? `${companies.filter((c) => c.dataKind === "demo").length} fictional companies. Illustrative financials; modeled returns.`
-              : `${companies.length} listed companies built from their annual reports. Every figure is checked on the PDF page it cites; open any figure to see it.`}
+              : `${companies.length} listed companies built from their annual reports. Every reported value is found on the PDF page it cites; EBITDA is derived. Open any figure to see its source.`}
         </p>
         <a href="/methodology">
           How to read this <Glyph name="arrow" size={13} />

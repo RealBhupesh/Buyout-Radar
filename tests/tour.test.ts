@@ -30,7 +30,15 @@ describe("tourFacts", () => {
     expect(f.data).toEqual({
       companies: 3,
       held: 1,
-      figures: companies.reduce((s, c) => s + c.sources.length, 0),
+      // Reported inputs only: derived EBITDA and the exchange price are not counted.
+      figures: companies.reduce(
+        (s, c) =>
+          s +
+          c.sources.filter(
+            (r) => r.field !== "ebitda" && r.field !== "marketCap",
+          ).length,
+        0,
+      ),
     });
   });
 

@@ -23,7 +23,7 @@ export function summarize(
   return {
     builtAt,
     method:
-      "Figures entered from issuer annual-report PDFs by AI agents; each value is checked to appear on its cited page, and balance-sheet and cash roll-forward totals must reconcile.",
+      "Figures were entered from issuer annual-report PDFs by AI agents. Each reported value must appear on its cited page, balance-sheet and cash roll-forward totals must reconcile, and a zero pledge needs its printed statement.",
     attempted: results.length,
     published: results.filter((r) => r.status === "published").length,
     held: results.flatMap((r) =>

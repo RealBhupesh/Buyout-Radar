@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Shell } from "../components/shell";
+import { COVERAGE } from "../lib/coverage";
+import { dataMode } from "../lib/repository";
 import "./globals.css";
 import "../styles/analyst.css";
 import "../styles/finance.css";
@@ -33,10 +35,14 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const coverageLine =
+    dataMode() === "universe" && COVERAGE.builtAt
+      ? `${COVERAGE.published} companies published · ${COVERAGE.held.length} held for review · built ${COVERAGE.builtAt}`
+      : null;
   return (
     <html lang="en" className={sentient.variable}>
       <body>
-        <Shell>{children}</Shell>
+        <Shell coverageLine={coverageLine}>{children}</Shell>
       </body>
     </html>
   );

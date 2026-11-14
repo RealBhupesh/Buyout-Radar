@@ -373,7 +373,20 @@ describe("buildCompany statements and exceptional items", () => {
   it("removes exceptional items from EBITDA", async () => {
     const m = fixture(FIVE);
     m.years[2].figures.exceptional = { page: 5, values: [7653.48] };
-    const r = await buildCompany(m, pagesFor(m), price);
+    const base = pagesFor(m);
+    const before = (m.years[2].figures.pbt.values[0] - 7653.48).toFixed(2);
+    const source: DocumentSource = async (doc) => {
+      const read = await base(doc);
+      return {
+        ...read,
+        pages: read.pages.map((p) =>
+          p.page === 5 && doc.id === "ar2024"
+            ? { ...p, text: `${p.text}  ${before}` }
+            : p,
+        ),
+      };
+    };
+    const r = await buildCompany(m, source, price);
     expect(r.status).toBe("published");
     if (r.status !== "published") return;
     const y = m.years[2].figures;
@@ -420,5 +433,112 @@ describe("buildCompany pledge citations", () => {
     if (r.status !== "published") return;
     const ref = r.company.sources.find((s) => s.field === "pledgedPct")!;
     expect(ref.page).toBe(7);
+  });
+});
+
+describe("final review fixes", () => {
+  it("does not match a whole number inside a decimal", () => {
+    expect(numberPattern(12).test("12.56")).toBe(false);
+    expect(numberPattern(0).test("0.45")).toBe(false);
+    expect(numberPattern(100).test("100.45")).toBe(false);
+    expect(numberPattern(12).test("12.")).toBe(true);
+    expect(numberPattern(12).test("12.00")).toBe(true);
+    expect(numberPattern(0).test("Nil 0 ")).toBe(true);
+  });
+
+  it("holds a non-positive latest EBITDA with a valuation issue", async () => {
+    const m = fixture(FIVE);
+    const y = m.years[4].figures;
+    y.otherIncome.values = [
+      y.pbt.values[0] + y.financeCosts.values[0] + y.depreciation.values[0] + 1,
+    ];
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("valuation"))).toBe(true);
+  });
+
+  it("holds an exceptional item whose pre-exceptional profit is not printed", async () => {
+    const m = fixture(FIVE);
+    m.years[2].figures.exceptional = { page: 5, values: [-120] }; // wrong sign: page prints PBT + 120
+    const base = pagesFor(m);
+    const pbt = m.years[2].figures.pbt.values[0];
+    const source: DocumentSource = async (doc) => {
+      const read = await base(doc);
+      return {
+        ...read,
+        pages: read.pages.map((p) =>
+          p.page === 5 && doc.id === "ar2024"
+            ? { ...p, text: `${p.text}  ${(pbt - 120).toFixed(2)}` }
+            : p,
+        ),
+      };
+    };
+    const r = await buildCompany(m, source, price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.join(" ")).toMatch(/exceptional sign/);
+  });
+
+  it("publishes an exceptional item whose pre-exceptional profit is printed", async () => {
+    const m = fixture(FIVE);
+    m.years[2].figures.exceptional = { page: 5, values: [120] };
+    const base = pagesFor(m);
+    const pbt = m.years[2].figures.pbt.values[0];
+    const source: DocumentSource = async (doc) => {
+      const read = await base(doc);
+      return {
+        ...read,
+        pages: read.pages.map((p) =>
+          p.page === 5 && doc.id === "ar2024"
+            ? { ...p, text: `${p.text}  ${(pbt - 120).toFixed(2)}` }
+            : p,
+        ),
+      };
+    };
+    const r = await buildCompany(m, source, price);
+    expect(r.status === "held" ? r.issues : []).toEqual([]);
+  });
+
+  it("holds a tenfold revenue year", async () => {
+    const m = fixture(FIVE);
+    m.years[2].figures.revenue.values = [
+      m.years[2].figures.revenue.values[0] * 10,
+    ];
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("unit"))).toBe(true);
+  });
+
+  it("holds an implausibly low market multiple", async () => {
+    const m = fixture(FIVE);
+    const r = await buildCompany(m, pagesFor(m), async (_m, d) => ({
+      date: d,
+      close: 1,
+      url: "https://archives.nseindia.com/x.zip",
+      sha256: SHA(98),
+    }));
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("valuation"))).toBe(true);
+  });
+
+  it("holds ownership dated more than 100 days from the latest year end", async () => {
+    const m = fixture(FIVE);
+    m.ownership.date = "2025-06-30";
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("ownership"))).toBe(true);
+  });
+
+  it("holds promoter shares above total shares", async () => {
+    const m = fixture(FIVE);
+    m.ownership.promoterShares = 20_000_000;
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("ownership"))).toBe(true);
   });
 });

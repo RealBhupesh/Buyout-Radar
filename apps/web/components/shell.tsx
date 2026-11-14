@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Glyph, Mark } from "./icons";
 import { PanelDialog } from "./dialog";
-import { COVERAGE as coverage } from "../lib/coverage";
 const destinations = [
   { href: "/tour", label: "Start here", icon: "arrow" as const },
   { href: "/", label: "Opportunity radar", icon: "radar" as const },
@@ -12,7 +11,14 @@ const destinations = [
   { href: "/watchlist", label: "Saved research", icon: "save" as const },
   { href: "/methodology", label: "Methodology", icon: "book" as const },
 ];
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({
+  children,
+  coverageLine = null,
+}: {
+  children: React.ReactNode;
+  /** Shown only when the real universe is being served. */
+  coverageLine?: string | null;
+}) {
   const path = usePathname();
   const [menu, setMenu] = useState(false);
   const nav = (mobile = false) => (
@@ -88,11 +94,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <main id="main">{children}</main>
         <footer className="workspace-footer">
           <span>Buyout Radar · India · INR crore</span>
-          {coverage.builtAt && (
-            <Link href="/methodology#coverage">
-              {coverage.published} companies published · {coverage.held.length}{" "}
-              held for review · built {coverage.builtAt}
-            </Link>
+          {coverageLine && (
+            <Link href="/methodology#coverage">{coverageLine}</Link>
           )}
           <Link href="/methodology">
             Assumptions & provenance <Glyph name="arrow" size={13} />

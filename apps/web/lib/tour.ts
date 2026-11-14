@@ -21,8 +21,16 @@ export function tourFacts(
     data: {
       companies: companies.length,
       held: coverage.held.length,
+      /** Reported inputs with a page citation; derived EBITDA and the exchange price excluded. */
       figures: companies.reduce(
-        (s, c) => s + c.sources.filter((r) => r.kind === "filing").length,
+        (s, c) =>
+          s +
+          c.sources.filter(
+            (r) =>
+              r.kind === "filing" &&
+              r.field !== "ebitda" &&
+              r.field !== "marketCap",
+          ).length,
         0,
       ),
     },
