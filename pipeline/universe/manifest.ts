@@ -81,6 +81,8 @@ export interface PdfManifest {
     date: string;
     promoterShares: number;
     pledgedShares: number;
+    /** Where a non-zero pledge is printed, when not on the ownership page. */
+    pledgeSource?: { doc: string; page: number };
     /** Required when pledgedShares is 0: the sentence stating it, as printed. */
     pledgeStatement?: { doc?: string; page: number; quote: string };
   };
@@ -169,7 +171,9 @@ export function parsePdfManifest(input: unknown): PdfManifest {
   for (const k of ["promoterShares", "pledgedShares"] as const)
     if (!Number.isInteger(o[k]) || (o[k] as number) < 0)
       throw new Error(`ownership.${k} must be a whole share count`);
-  const ps = o.pledgeStatement;
+  const ps = o.pledgeStatement,
+    src = o.pledgeSource;
+  if (src !== undefined && !isRecord(src)) throw new Error("ownership.pledgeSource must be an object");
   if (ps !== undefined && !isRecord(ps)) throw new Error("ownership.pledgeStatement must be an object");
   return {
     id,
@@ -186,6 +190,14 @@ export function parsePdfManifest(input: unknown): PdfManifest {
       date: date(o.date, "ownership.date"),
       promoterShares: o.promoterShares as number,
       pledgedShares: o.pledgedShares as number,
+      ...(isRecord(src)
+        ? {
+            pledgeSource: {
+              doc: knownDoc(src.doc, "ownership.pledgeSource.doc"),
+              page: positiveInt(src.page, "ownership.pledgeSource.page"),
+            },
+          }
+        : {}),
       ...(isRecord(ps)
         ? {
             pledgeStatement: {

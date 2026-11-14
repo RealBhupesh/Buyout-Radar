@@ -120,7 +120,16 @@ export async function buildCompany(
     // Fingerprints first: nothing is read from a document that changed.
     const statement = m.ownership.pledgeStatement;
     const statementDoc = statement?.doc ?? m.ownership.doc;
-    const needed = new Set([...kept.map((y) => y.doc), m.ownership.doc, statementDoc]);
+    const pledgeAt = m.ownership.pledgeSource ?? {
+      doc: m.ownership.doc,
+      page: m.ownership.page,
+    };
+    const needed = new Set([
+      ...kept.map((y) => y.doc),
+      m.ownership.doc,
+      statementDoc,
+      pledgeAt.doc,
+    ]);
     const pages = new Map<string, Page[]>();
     for (const id of needed) {
       const doc = docs.get(id)!;
@@ -163,12 +172,17 @@ export async function buildCompany(
         );
     }
     // A zero pledge is proven by its statement below, not by a printed 0.
-    for (const k of ["promoterShares", "pledgedShares"] as const)
-      if (k === "pledgedShares" && m.ownership.pledgedShares === 0) continue;
-      else if (!printed(m.ownership.doc, m.ownership.page, m.ownership[k]))
-        issues.push(
-          `unverified: ${k} ${m.ownership[k]} not found on ${m.ownership.doc} p.${m.ownership.page}`,
-        );
+    if (!printed(m.ownership.doc, m.ownership.page, m.ownership.promoterShares))
+      issues.push(
+        `unverified: promoterShares ${m.ownership.promoterShares} not found on ${m.ownership.doc} p.${m.ownership.page}`,
+      );
+    if (
+      m.ownership.pledgedShares > 0 &&
+      !printed(pledgeAt.doc, pledgeAt.page, m.ownership.pledgedShares)
+    )
+      issues.push(
+        `unverified: pledgedShares ${m.ownership.pledgedShares} not found on ${pledgeAt.doc} p.${pledgeAt.page}`,
+      );
 
     const bases = new Set(kept.map((y) => docs.get(y.doc)!.basis));
     if (bases.size > 1) issues.push("basis: mixes standalone and consolidated");
@@ -285,7 +299,11 @@ export async function buildCompany(
     const ownershipDoc = docs.get(m.ownership.doc)!;
     sources.push(
       ref("promoterPct", base.year, ownershipDoc, m.ownership.page),
-      ref("pledgedPct", base.year, ownershipDoc, m.ownership.page),
+      m.ownership.pledgedShares > 0
+        ? ref("pledgedPct", base.year, docs.get(pledgeAt.doc)!, pledgeAt.page)
+        : statement
+          ? ref("pledgedPct", base.year, docs.get(statementDoc)!, statement.page)
+          : ref("pledgedPct", base.year, ownershipDoc, m.ownership.page),
     );
     if (market)
       sources.push({

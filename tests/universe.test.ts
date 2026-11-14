@@ -366,3 +366,26 @@ describe("buildCompany statements and exceptional items", () => {
     );
   });
 });
+
+describe("buildCompany pledge citations", () => {
+  it("verifies a non-zero pledge on its own cited document", async () => {
+    const m = fixture(FIVE);
+    m.ownership.pledgedShares = 1_280_000;
+    delete m.ownership.pledgeStatement;
+    m.ownership.pledgeSource = { doc: "ar2025", page: 7 };
+    const base = pagesFor({ ...m, ownership: { ...m.ownership, pledgedShares: 0 } });
+    const source: DocumentSource = async (doc) => {
+      const read = await base(doc);
+      const pages = read.pages.map((p) =>
+        p.page === 9 ? { ...p, text: p.text.replace(/(^|\s)0(\s|$)/g, " ") } : p,
+      );
+      if (doc.id === "ar2025") pages.push({ page: 7, text: "encumbrances on 12,80,000 equity shares" });
+      return { ...read, pages };
+    };
+    const r = await buildCompany(m, source, price);
+    expect(r.status === "held" ? r.issues : []).toEqual([]);
+    if (r.status !== "published") return;
+    const ref = r.company.sources.find((s) => s.field === "pledgedPct")!;
+    expect(ref.page).toBe(7);
+  });
+});
