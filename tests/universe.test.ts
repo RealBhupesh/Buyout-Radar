@@ -6,6 +6,7 @@ import {
 } from "../pipeline/universe/build";
 import {
   FIGURE_FIELDS,
+  OPTIONAL_FIELDS,
   numberPattern,
   parsePdfManifest,
   type FigureField,
@@ -99,7 +100,7 @@ function pagesFor(manifest: PdfManifest): DocumentSource {
         "No  promoter shares are\npledged or encumbered.",
       );
     for (const y of m.years.filter((y) => y.doc === doc.id))
-      for (const f of ["fxEffect", "debtLike"] as const)
+      for (const f of OPTIONAL_FIELDS)
         for (const v of y.figures[f]?.values ?? [])
           (printed[y.figures[f]!.page] ??= []).push(
             Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2 }),
@@ -330,5 +331,38 @@ describe("buildCompany disclosures", () => {
     expect(r.status).toBe("held");
     if (r.status === "held")
       expect(r.issues.join(" ")).toMatch(/pledge statement/);
+  });
+});
+
+describe("buildCompany statements and exceptional items", () => {
+  it("publishes a zero pledge backed by a statement with no printed 0", async () => {
+    const m = fixture(FIVE);
+    const base = pagesFor(m);
+    const source: DocumentSource = async (doc) => {
+      const read = await base(doc);
+      return {
+        ...read,
+        pages: read.pages.map((p) =>
+          p.page === 9 ? { ...p, text: p.text.replace(/(^|\s)0(\s|$)/g, " ") } : p,
+        ),
+      };
+    };
+    const r = await buildCompany(m, source, price);
+    expect(r.status === "held" ? r.issues : []).toEqual([]);
+    expect(r.status).toBe("published");
+  });
+
+  it("removes exceptional items from EBITDA", async () => {
+    const m = fixture(FIVE);
+    m.years[2].figures.exceptional = { page: 5, values: [7653.48] };
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("published");
+    if (r.status !== "published") return;
+    const y = m.years[2].figures;
+    const v = (k: keyof typeof y) => (y[k]?.values ?? []).reduce((s, x) => s + x, 0);
+    expect(r.company.financials[2].ebitda).toBeCloseTo(
+      (v("pbt") + v("financeCosts") + v("depreciation") - v("otherIncome") - 7653.48) / 100,
+      2,
+    );
   });
 });

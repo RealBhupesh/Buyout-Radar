@@ -40,9 +40,11 @@ export type FigureField = (typeof FIGURE_FIELDS)[number];
 /**
  * Present only when the document prints them: `fxEffect` is the cash-flow
  * statement's exchange-rate line; `debtLike` is interest-bearing supplier
- * finance or acceptances shown outside borrowings, added to debt.
+ * finance or acceptances shown outside borrowings, added to debt;
+ * `exceptional` is the profit-and-loss exceptional item, signed by its effect
+ * on profit before tax (gain positive), removed from EBITDA.
  */
-export const OPTIONAL_FIELDS = ["fxEffect", "debtLike"] as const;
+export const OPTIONAL_FIELDS = ["fxEffect", "debtLike", "exceptional"] as const;
 export type OptionalField = (typeof OPTIONAL_FIELDS)[number];
 
 /** The values printed on one PDF page whose sum is the figure. Empty means nil (e.g. no borrowings). */

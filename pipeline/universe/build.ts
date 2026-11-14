@@ -162,8 +162,10 @@ export async function buildCompany(
           `unverified: pledge statement not found on ${statementDoc} p.${statement.page}`,
         );
     }
+    // A zero pledge is proven by its statement below, not by a printed 0.
     for (const k of ["promoterShares", "pledgedShares"] as const)
-      if (!printed(m.ownership.doc, m.ownership.page, m.ownership[k]))
+      if (k === "pledgedShares" && m.ownership.pledgedShares === 0) continue;
+      else if (!printed(m.ownership.doc, m.ownership.page, m.ownership[k]))
         issues.push(
           `unverified: ${k} ${m.ownership[k]} not found on ${m.ownership.doc} p.${m.ownership.page}`,
         );
@@ -188,7 +190,8 @@ export async function buildCompany(
           crore(y, "pbt") +
             crore(y, "financeCosts") +
             crore(y, "depreciation") -
-            crore(y, "otherIncome"),
+            crore(y, "otherIncome") -
+            crore(y, "exceptional"),
         ),
         depreciation: c("depreciation"),
         interest: c("financeCosts"),
