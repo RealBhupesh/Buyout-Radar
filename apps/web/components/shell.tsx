@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Glyph, Mark } from "./icons";
 import { PanelDialog } from "./dialog";
+import { COVERAGE as coverage } from "../lib/coverage";
 const destinations = [
   { href: "/", label: "Opportunity radar", icon: "radar" as const },
   { href: "/pilot", label: "Filing pilot", icon: "book" as const },
@@ -86,6 +87,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <main id="main">{children}</main>
         <footer className="workspace-footer">
           <span>Buyout Radar · India · INR crore</span>
+          {coverage.builtAt && (
+            <Link href="/methodology#coverage">
+              {coverage.published} companies published · {coverage.held.length}{" "}
+              held for review · built {coverage.builtAt}
+            </Link>
+          )}
           <Link href="/methodology">
             Assumptions & provenance <Glyph name="arrow" size={13} />
           </Link>

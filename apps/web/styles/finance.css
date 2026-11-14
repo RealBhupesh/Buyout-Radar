@@ -2139,3 +2139,16 @@ button:disabled {
   background: var(--quiet);
   font-size: 15px;
 }
+.demo-banner {
+  margin: 0 auto 0;
+  padding: 10px 16px;
+  background: var(--sage);
+  border-left: 3px solid var(--rust);
+  font-size: 14px;
+}
+.coverage-list {
+  display: grid;
+  gap: 8px;
+  padding-left: 18px;
+  font-size: 14px;
+}
