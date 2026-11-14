@@ -1,0 +1,787 @@
+{
+  "id": "univ-mayur-uniquoters",
+  "name": "Mayur Uniquoters",
+  "ticker": "MAYURUNIQ",
+  "isin": "INE040D01038",
+  "sector": "Auto components",
+  "description": "Mayur Uniquoters manufactures and supplies artificial (synthetic) leather and coated fabrics, used mainly in automotive interiors, footwear and furnishing, in India and abroad.",
+  "documents": [
+    {
+      "id": "univ-mayur-uniquoters-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://www.mayuruniquoters.com/pdf/annual-report-2025-26.pdf",
+      "sha256": "de8f6f2bcb5ec03aabac3a03c9464dfd7f7d64e982e73bf84ece43bdb1bd3896",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-mayur-uniquoters-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://www.mayuruniquoters.com/pdf/annual-report-2023-24.pdf",
+      "sha256": "e4e92058b0691c2368b055ea623bccb289c320f831827cd49f3469626178bec9",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-mayur-uniquoters-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://www.mayuruniquoters.com/pdf/annual-report-2021-22.pdf",
+      "sha256": "63ba78c8dc45eb164c2954392123cee07cefe3a67d4d679459ce0876e84fc256",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-mayur-uniquoters-shp2026q4",
+      "title": "Shareholding pattern, quarter ended 31 March 2026 (Regulation 31)",
+      "url": "https://www.mayuruniquoters.com/pdf/for-the-quarter-ended-31st-march-2026.pdf",
+      "sha256": "f091d072f271946f132521b0dfb6e3209a2dbe6b7ad6bf7618dcda5f6d7fbcfd",
+      "units": "lakh",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-mayur-uniquoters-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 116,
+          "values": [
+            94170.96
+          ]
+        },
+        "otherIncome": {
+          "page": 116,
+          "values": [
+            5448
+          ]
+        },
+        "financeCosts": {
+          "page": 116,
+          "values": [
+            122.55
+          ]
+        },
+        "depreciation": {
+          "page": 116,
+          "values": [
+            2922.25
+          ]
+        },
+        "pbt": {
+          "page": 116,
+          "values": [
+            27262.3
+          ]
+        },
+        "pat": {
+          "page": 116,
+          "values": [
+            20296.97
+          ]
+        },
+        "taxPaid": {
+          "page": 118,
+          "values": [
+            6666.75
+          ]
+        },
+        "capex": {
+          "page": 118,
+          "values": [
+            2412.93
+          ]
+        },
+        "receivables": {
+          "page": 114,
+          "values": [
+            29986.12
+          ]
+        },
+        "inventory": {
+          "page": 114,
+          "values": [
+            17483.48
+          ]
+        },
+        "payables": {
+          "page": 115,
+          "values": [
+            1444.86,
+            5500.08
+          ]
+        },
+        "cash": {
+          "page": 114,
+          "values": [
+            6234.92
+          ]
+        },
+        "debt": {
+          "page": 115,
+          "values": [
+            32.79,
+            586.72
+          ]
+        },
+        "equity": {
+          "page": 114,
+          "values": [
+            112904.47
+          ]
+        },
+        "shares": {
+          "page": 136,
+          "values": [
+            43452600
+          ]
+        },
+        "totalAssets": {
+          "page": 114,
+          "values": [
+            125849.28
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 115,
+          "values": [
+            125849.28
+          ]
+        },
+        "cfo": {
+          "page": 118,
+          "values": [
+            14338.94
+          ]
+        },
+        "investing": {
+          "page": 118,
+          "values": [
+            -11519.32
+          ]
+        },
+        "financing": {
+          "page": 119,
+          "values": [
+            -2377.3
+          ]
+        },
+        "openingCash": {
+          "page": 119,
+          "values": [
+            5622.4
+          ]
+        },
+        "closingCash": {
+          "page": 119,
+          "values": [
+            6234.92
+          ]
+        },
+        "fxEffect": {
+          "page": 119,
+          "values": [
+            170.2
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-mayur-uniquoters-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 116,
+          "values": [
+            82020.64
+          ]
+        },
+        "otherIncome": {
+          "page": 116,
+          "values": [
+            3966.42
+          ]
+        },
+        "financeCosts": {
+          "page": 116,
+          "values": [
+            165.45
+          ]
+        },
+        "depreciation": {
+          "page": 116,
+          "values": [
+            2858.76
+          ]
+        },
+        "pbt": {
+          "page": 116,
+          "values": [
+            19019.54
+          ]
+        },
+        "pat": {
+          "page": 116,
+          "values": [
+            14100.87
+          ]
+        },
+        "taxPaid": {
+          "page": 118,
+          "values": [
+            4671.66
+          ]
+        },
+        "capex": {
+          "page": 118,
+          "values": [
+            1933.49
+          ]
+        },
+        "receivables": {
+          "page": 114,
+          "values": [
+            24605.0
+          ]
+        },
+        "inventory": {
+          "page": 114,
+          "values": [
+            14777.39
+          ]
+        },
+        "payables": {
+          "page": 115,
+          "values": [
+            937.2,
+            4351.59
+          ]
+        },
+        "cash": {
+          "page": 114,
+          "values": [
+            5622.4
+          ]
+        },
+        "debt": {
+          "page": 115,
+          "values": [
+            253.89,
+            490.92
+          ]
+        },
+        "equity": {
+          "page": 114,
+          "values": [
+            94629.42
+          ]
+        },
+        "shares": {
+          "page": 136,
+          "values": [
+            43452600
+          ]
+        },
+        "totalAssets": {
+          "page": 114,
+          "values": [
+            104580.48
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 115,
+          "values": [
+            104580.48
+          ]
+        },
+        "cfo": {
+          "page": 118,
+          "values": [
+            15889.5
+          ]
+        },
+        "investing": {
+          "page": 118,
+          "values": [
+            -6793.75
+          ]
+        },
+        "financing": {
+          "page": 119,
+          "values": [
+            -6979.41
+          ]
+        },
+        "openingCash": {
+          "page": 119,
+          "values": [
+            3548.25
+          ]
+        },
+        "closingCash": {
+          "page": 119,
+          "values": [
+            5622.4
+          ]
+        },
+        "fxEffect": {
+          "page": 119,
+          "values": [
+            -42.19
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-mayur-uniquoters-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 110,
+          "values": [
+            76424.04
+          ]
+        },
+        "otherIncome": {
+          "page": 110,
+          "values": [
+            3077.32
+          ]
+        },
+        "financeCosts": {
+          "page": 110,
+          "values": [
+            232.69
+          ]
+        },
+        "depreciation": {
+          "page": 110,
+          "values": [
+            2916.02
+          ]
+        },
+        "pbt": {
+          "page": 110,
+          "values": [
+            15510.46
+          ]
+        },
+        "pat": {
+          "page": 110,
+          "values": [
+            11954.78
+          ]
+        },
+        "taxPaid": {
+          "page": 112,
+          "values": [
+            3409.47
+          ]
+        },
+        "capex": {
+          "page": 112,
+          "values": [
+            2122.65
+          ]
+        },
+        "receivables": {
+          "page": 108,
+          "values": [
+            23467.61
+          ]
+        },
+        "inventory": {
+          "page": 108,
+          "values": [
+            15368.17
+          ]
+        },
+        "payables": {
+          "page": 109,
+          "values": [
+            526.29,
+            4531.93
+          ]
+        },
+        "cash": {
+          "page": 108,
+          "values": [
+            3548.25
+          ]
+        },
+        "debt": {
+          "page": 109,
+          "values": [
+            744.81,
+            615.11
+          ]
+        },
+        "equity": {
+          "page": 108,
+          "values": [
+            86775.09
+          ]
+        },
+        "shares": {
+          "page": 131,
+          "values": [
+            43952600
+          ]
+        },
+        "totalAssets": {
+          "page": 108,
+          "values": [
+            96178.37
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 109,
+          "values": [
+            96178.37
+          ]
+        },
+        "cfo": {
+          "page": 112,
+          "values": [
+            9224.01
+          ]
+        },
+        "investing": {
+          "page": 112,
+          "values": [
+            -7794.03
+          ]
+        },
+        "financing": {
+          "page": 113,
+          "values": [
+            -2086.53
+          ]
+        },
+        "openingCash": {
+          "page": 113,
+          "values": [
+            4198.83
+          ]
+        },
+        "closingCash": {
+          "page": 113,
+          "values": [
+            3548.25
+          ]
+        },
+        "fxEffect": {
+          "page": 113,
+          "values": [
+            5.97
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-mayur-uniquoters-ar2024",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 110,
+          "values": [
+            76409.09
+          ]
+        },
+        "otherIncome": {
+          "page": 110,
+          "values": [
+            1573.94
+          ]
+        },
+        "financeCosts": {
+          "page": 110,
+          "values": [
+            225.78
+          ]
+        },
+        "depreciation": {
+          "page": 110,
+          "values": [
+            2220.48
+          ]
+        },
+        "pbt": {
+          "page": 110,
+          "values": [
+            13533.9
+          ]
+        },
+        "pat": {
+          "page": 110,
+          "values": [
+            10748.14
+          ]
+        },
+        "taxPaid": {
+          "page": 112,
+          "values": [
+            3533.18
+          ]
+        },
+        "capex": {
+          "page": 112,
+          "values": [
+            3055.31
+          ]
+        },
+        "receivables": {
+          "page": 108,
+          "values": [
+            19451.51
+          ]
+        },
+        "inventory": {
+          "page": 108,
+          "values": [
+            17789.89
+          ]
+        },
+        "payables": {
+          "page": 109,
+          "values": [
+            295.84,
+            6626.53
+          ]
+        },
+        "cash": {
+          "page": 108,
+          "values": [
+            4198.83
+          ]
+        },
+        "debt": {
+          "page": 109,
+          "values": [
+            1359.91,
+            992.97
+          ]
+        },
+        "equity": {
+          "page": 108,
+          "values": [
+            75756.43
+          ]
+        },
+        "shares": {
+          "page": 131,
+          "values": [
+            43952600
+          ]
+        },
+        "totalAssets": {
+          "page": 108,
+          "values": [
+            87368.91
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 109,
+          "values": [
+            87368.91
+          ]
+        },
+        "cfo": {
+          "page": 112,
+          "values": [
+            11475.16
+          ]
+        },
+        "investing": {
+          "page": 112,
+          "values": [
+            -3153.15
+          ]
+        },
+        "financing": {
+          "page": 113,
+          "values": [
+            -6649.07
+          ]
+        },
+        "openingCash": {
+          "page": 113,
+          "values": [
+            2531.15
+          ]
+        },
+        "closingCash": {
+          "page": 113,
+          "values": [
+            4198.83
+          ]
+        },
+        "fxEffect": {
+          "page": 113,
+          "values": [
+            -5.26
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-mayur-uniquoters-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 82,
+          "values": [
+            63095.25
+          ]
+        },
+        "otherIncome": {
+          "page": 82,
+          "values": [
+            2034.57
+          ]
+        },
+        "financeCosts": {
+          "page": 82,
+          "values": [
+            227.94
+          ]
+        },
+        "depreciation": {
+          "page": 82,
+          "values": [
+            2043.94
+          ]
+        },
+        "pbt": {
+          "page": 82,
+          "values": [
+            11122.87
+          ]
+        },
+        "pat": {
+          "page": 82,
+          "values": [
+            8433.96
+          ]
+        },
+        "taxPaid": {
+          "page": 84,
+          "values": [
+            3013.04
+          ]
+        },
+        "capex": {
+          "page": 84,
+          "values": [
+            4790.37,
+            1.11
+          ]
+        },
+        "receivables": {
+          "page": 80,
+          "values": [
+            15621.95
+          ]
+        },
+        "inventory": {
+          "page": 80,
+          "values": [
+            18309.09
+          ]
+        },
+        "payables": {
+          "page": 81,
+          "values": [
+            234.75,
+            4736.82
+          ]
+        },
+        "cash": {
+          "page": 80,
+          "values": [
+            2531.15
+          ]
+        },
+        "debt": {
+          "page": 81,
+          "values": [
+            1994.12,
+            894.28
+          ]
+        },
+        "equity": {
+          "page": 80,
+          "values": [
+            70909.77
+          ]
+        },
+        "shares": {
+          "page": 103,
+          "values": [
+            44577600
+          ]
+        },
+        "totalAssets": {
+          "page": 80,
+          "values": [
+            82036.87
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 81,
+          "values": [
+            82036.87
+          ]
+        },
+        "cfo": {
+          "page": 84,
+          "values": [
+            1200.93
+          ]
+        },
+        "investing": {
+          "page": 85,
+          "values": [
+            1686.08
+          ]
+        },
+        "financing": {
+          "page": 85,
+          "values": [
+            -2118.52
+          ]
+        },
+        "openingCash": {
+          "page": 85,
+          "values": [
+            1766.08
+          ]
+        },
+        "closingCash": {
+          "page": 85,
+          "values": [
+            2531.15
+          ]
+        },
+        "fxEffect": {
+          "page": 85,
+          "values": [
+            -3.42
+          ]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-mayur-uniquoters-shp2026q4",
+    "page": 5,
+    "date": "2026-03-31",
+    "promoterShares": 25538433,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "doc": "univ-mayur-uniquoters-shp2026q4",
+      "page": 2,
+      "quote": "Whether any shares held by promoters are encumbered under \"Pledged\"? No"
+    }
+  }
+}

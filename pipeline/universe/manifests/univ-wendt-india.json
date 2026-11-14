@@ -1,0 +1,755 @@
+{
+  "id": "univ-wendt-india",
+  "name": "Wendt (India)",
+  "ticker": "WENDT",
+  "isin": "INE274C01019",
+  "sector": "Industrials",
+  "description": "Wendt (India) makes super abrasive grinding wheels, specialised tools, CNC grinding machines and precision components, selling grinding solutions to the cutting-tool and wider engineering industries. Carborundum Universal (Murugappa Group) is its sole promoter after Wendt GmbH sold its stake in May 2025.",
+  "documents": [
+    {
+      "id": "univ-wendt-india-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://wendtindia.com/wp-content/uploads/2026/07/Wendt-AR-2026-Hires.pdf",
+      "sha256": "0dfd2f2f4690f9eeaec755f5ff128c5e261e8015ccd5b313d298b7539657a5f7",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-wendt-india-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://wendtindia.com/wp-content/uploads/2024/06/WENDT-FY-2024-ANNUAL-REPORT.pdf",
+      "sha256": "8a0f260a2a6c01587bb484cce51c84b49fb1df2539317c8ee463b87900c49c0e",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-wendt-india-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://wendtindia.com/wp-content/uploads/2022/09/40th-annual-report-2021-22.pdf",
+      "sha256": "3149ca84ed533e8ce6dd786f6f271f897829ec7b59a19281cd734c6a71f43ef8",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-wendt-india-shp2026",
+      "title": "Shareholding pattern, quarter ended 31 March 2026",
+      "url": "https://wendtindia.com/wp-content/uploads/2026/05/Wendt-SHP_Q4.pdf",
+      "sha256": "576d0cd77b214fb273e564ca182ae98f38ed549d4d50db056609f7e9a7f0a752",
+      "units": "lakh",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-wendt-india-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 129,
+          "values": [
+            20931
+          ]
+        },
+        "otherIncome": {
+          "page": 129,
+          "values": [
+            494
+          ]
+        },
+        "financeCosts": {
+          "page": 129,
+          "values": [
+            3
+          ]
+        },
+        "depreciation": {
+          "page": 129,
+          "values": [
+            1427
+          ]
+        },
+        "pbt": {
+          "page": 129,
+          "values": [
+            3048
+          ]
+        },
+        "pat": {
+          "page": 129,
+          "values": [
+            2275
+          ]
+        },
+        "taxPaid": {
+          "page": 131,
+          "values": [
+            996
+          ]
+        },
+        "capex": {
+          "page": 131,
+          "values": [
+            1132,
+            7
+          ]
+        },
+        "receivables": {
+          "page": 128,
+          "values": [
+            4759
+          ]
+        },
+        "inventory": {
+          "page": 128,
+          "values": [
+            4617
+          ]
+        },
+        "payables": {
+          "page": 128,
+          "values": [
+            248,
+            2479
+          ]
+        },
+        "cash": {
+          "page": 128,
+          "values": [
+            523
+          ]
+        },
+        "debt": {
+          "page": 128,
+          "values": []
+        },
+        "equity": {
+          "page": 128,
+          "values": [
+            23385
+          ]
+        },
+        "shares": {
+          "page": 147,
+          "values": [
+            2000000
+          ]
+        },
+        "totalAssets": {
+          "page": 128,
+          "values": [
+            27967
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 128,
+          "values": [
+            27967
+          ]
+        },
+        "cfo": {
+          "page": 131,
+          "values": [
+            3286
+          ]
+        },
+        "investing": {
+          "page": 131,
+          "values": [
+            -2088
+          ]
+        },
+        "financing": {
+          "page": 132,
+          "values": [
+            -942
+          ]
+        },
+        "openingCash": {
+          "page": 132,
+          "values": [
+            267
+          ]
+        },
+        "closingCash": {
+          "page": 132,
+          "values": [
+            523
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-wendt-india-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 129,
+          "values": [
+            21487
+          ]
+        },
+        "otherIncome": {
+          "page": 129,
+          "values": [
+            846
+          ]
+        },
+        "financeCosts": {
+          "page": 129,
+          "values": [
+            5
+          ]
+        },
+        "depreciation": {
+          "page": 129,
+          "values": [
+            984
+          ]
+        },
+        "pbt": {
+          "page": 129,
+          "values": [
+            4969
+          ]
+        },
+        "pat": {
+          "page": 129,
+          "values": [
+            3829
+          ]
+        },
+        "taxPaid": {
+          "page": 131,
+          "values": [
+            864
+          ]
+        },
+        "capex": {
+          "page": 131,
+          "values": [
+            1909,
+            3556
+          ]
+        },
+        "receivables": {
+          "page": 128,
+          "values": [
+            6589
+          ]
+        },
+        "inventory": {
+          "page": 128,
+          "values": [
+            3440
+          ]
+        },
+        "payables": {
+          "page": 128,
+          "values": [
+            354,
+            2544
+          ]
+        },
+        "cash": {
+          "page": 128,
+          "values": [
+            267
+          ]
+        },
+        "debt": {
+          "page": 128,
+          "values": [
+            120
+          ]
+        },
+        "equity": {
+          "page": 128,
+          "values": [
+            21975
+          ]
+        },
+        "shares": {
+          "page": 147,
+          "values": [
+            2000000
+          ]
+        },
+        "totalAssets": {
+          "page": 128,
+          "values": [
+            27460
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 128,
+          "values": [
+            27460
+          ]
+        },
+        "cfo": {
+          "page": 131,
+          "values": [
+            3286
+          ]
+        },
+        "investing": {
+          "page": 131,
+          "values": [
+            -2508
+          ]
+        },
+        "financing": {
+          "page": 132,
+          "values": [
+            -900
+          ]
+        },
+        "openingCash": {
+          "page": 132,
+          "values": [
+            389
+          ]
+        },
+        "closingCash": {
+          "page": 132,
+          "values": [
+            267
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-wendt-india-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 80,
+          "values": [
+            20859
+          ]
+        },
+        "otherIncome": {
+          "page": 80,
+          "values": [
+            686
+          ]
+        },
+        "financeCosts": {
+          "page": 80,
+          "values": [
+            0
+          ]
+        },
+        "depreciation": {
+          "page": 80,
+          "values": [
+            831
+          ]
+        },
+        "pbt": {
+          "page": 80,
+          "values": [
+            5233
+          ]
+        },
+        "pat": {
+          "page": 80,
+          "values": [
+            3950
+          ]
+        },
+        "taxPaid": {
+          "page": 81,
+          "values": [
+            1458
+          ]
+        },
+        "capex": {
+          "page": 81,
+          "values": [
+            1601,
+            13
+          ]
+        },
+        "receivables": {
+          "page": 80,
+          "values": [
+            5140
+          ]
+        },
+        "inventory": {
+          "page": 80,
+          "values": [
+            3385
+          ]
+        },
+        "payables": {
+          "page": 80,
+          "values": [
+            223,
+            2136
+          ]
+        },
+        "cash": {
+          "page": 80,
+          "values": [
+            389
+          ]
+        },
+        "debt": {
+          "page": 80,
+          "values": []
+        },
+        "equity": {
+          "page": 80,
+          "values": [
+            19201
+          ]
+        },
+        "shares": {
+          "page": 87,
+          "values": [
+            2000000
+          ]
+        },
+        "totalAssets": {
+          "page": 80,
+          "values": [
+            23368
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 80,
+          "values": [
+            23368
+          ]
+        },
+        "cfo": {
+          "page": 81,
+          "values": [
+            2671
+          ]
+        },
+        "investing": {
+          "page": 81,
+          "values": [
+            -814
+          ]
+        },
+        "financing": {
+          "page": 81,
+          "values": [
+            -1600
+          ]
+        },
+        "openingCash": {
+          "page": 81,
+          "values": [
+            132
+          ]
+        },
+        "closingCash": {
+          "page": 81,
+          "values": [
+            389
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-wendt-india-ar2024",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 80,
+          "values": [
+            19390
+          ]
+        },
+        "otherIncome": {
+          "page": 80,
+          "values": [
+            661
+          ]
+        },
+        "financeCosts": {
+          "page": 80,
+          "values": [
+            2
+          ]
+        },
+        "depreciation": {
+          "page": 80,
+          "values": [
+            781
+          ]
+        },
+        "pbt": {
+          "page": 80,
+          "values": [
+            5250
+          ]
+        },
+        "pat": {
+          "page": 80,
+          "values": [
+            4012
+          ]
+        },
+        "taxPaid": {
+          "page": 81,
+          "values": [
+            1023
+          ]
+        },
+        "capex": {
+          "page": 81,
+          "values": [
+            977,
+            6
+          ]
+        },
+        "receivables": {
+          "page": 80,
+          "values": [
+            3783
+          ]
+        },
+        "inventory": {
+          "page": 80,
+          "values": [
+            3155
+          ]
+        },
+        "payables": {
+          "page": 80,
+          "values": [
+            138,
+            2089
+          ]
+        },
+        "cash": {
+          "page": 80,
+          "values": [
+            132
+          ]
+        },
+        "debt": {
+          "page": 80,
+          "values": []
+        },
+        "equity": {
+          "page": 80,
+          "values": [
+            16933
+          ]
+        },
+        "shares": {
+          "page": 87,
+          "values": [
+            2000000
+          ]
+        },
+        "totalAssets": {
+          "page": 80,
+          "values": [
+            20750
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 80,
+          "values": [
+            20750
+          ]
+        },
+        "cfo": {
+          "page": 81,
+          "values": [
+            3127
+          ]
+        },
+        "investing": {
+          "page": 81,
+          "values": [
+            -1611
+          ]
+        },
+        "financing": {
+          "page": 81,
+          "values": [
+            -1602
+          ]
+        },
+        "openingCash": {
+          "page": 81,
+          "values": [
+            218
+          ]
+        },
+        "closingCash": {
+          "page": 81,
+          "values": [
+            132
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-wendt-india-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 53,
+          "values": [
+            16002.51
+          ]
+        },
+        "otherIncome": {
+          "page": 53,
+          "values": [
+            554.08
+          ]
+        },
+        "financeCosts": {
+          "page": 53,
+          "values": [
+            2.09
+          ]
+        },
+        "depreciation": {
+          "page": 53,
+          "values": [
+            814.09
+          ]
+        },
+        "pbt": {
+          "page": 53,
+          "values": [
+            3615.47
+          ]
+        },
+        "pat": {
+          "page": 53,
+          "values": [
+            2709.81
+          ]
+        },
+        "taxPaid": {
+          "page": 54,
+          "values": [
+            755.48
+          ]
+        },
+        "capex": {
+          "page": 54,
+          "values": [
+            474.99
+          ]
+        },
+        "receivables": {
+          "page": 53,
+          "values": [
+            3277.9
+          ]
+        },
+        "inventory": {
+          "page": 53,
+          "values": [
+            2567.94
+          ]
+        },
+        "payables": {
+          "page": 53,
+          "values": [
+            138.29,
+            2013.81
+          ]
+        },
+        "cash": {
+          "page": 53,
+          "values": [
+            217.74
+          ]
+        },
+        "debt": {
+          "page": 53,
+          "values": [
+            99.92
+          ]
+        },
+        "equity": {
+          "page": 53,
+          "values": [
+            14414.36
+          ]
+        },
+        "shares": {
+          "page": 63,
+          "values": [
+            2000000
+          ]
+        },
+        "totalAssets": {
+          "page": 53,
+          "values": [
+            18406.11
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 53,
+          "values": [
+            18406.11
+          ]
+        },
+        "cfo": {
+          "page": 54,
+          "values": [
+            3413.86
+          ]
+        },
+        "investing": {
+          "page": 54,
+          "values": [
+            -2574.22
+          ]
+        },
+        "financing": {
+          "page": 54,
+          "values": [
+            -801.91
+          ]
+        },
+        "openingCash": {
+          "page": 54,
+          "values": [
+            180.01
+          ]
+        },
+        "closingCash": {
+          "page": 54,
+          "values": [
+            217.74
+          ]
+        },
+        "exceptional": {
+          "page": 53,
+          "values": [
+            74.22
+          ]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-wendt-india-shp2026",
+    "page": 2,
+    "date": "2026-03-31",
+    "promoterShares": 750000,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "doc": "univ-wendt-india-shp2026",
+      "page": 1,
+      "quote": "Whether any shares held by promoters are pledge or otherwise encumbered? No"
+    }
+  }
+}

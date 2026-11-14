@@ -1,0 +1,737 @@
+{
+  "id": "univ-shanthi-gears",
+  "name": "Shanthi Gears",
+  "ticker": "SHANTIGEAR",
+  "isin": "INE631A01022",
+  "sector": "Industrials",
+  "description": "Shanthi Gears, a subsidiary of Tube Investments of India, designs and manufactures customised industrial gears and gearboxes for industries such as steel, cement, power, mining and transportation. It also offers gearbox rebuild and service work under the Shanthi Rebuild brand.",
+  "documents": [
+    {
+      "id": "univ-shanthi-gears-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://www.shanthigears.com/wp-content/uploads/2026/07/Annual-Report-2025-26.pdf",
+      "sha256": "8b7f5f9dfa6b98009cd27c1b7f97196269a09ac09df3d1d03a135c9d1de03323",
+      "units": "crore",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-shanthi-gears-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://www.shanthigears.com/wp-content/uploads/2025/07/Shanthi-Gears_Annual-Report_2024.pdf",
+      "sha256": "e338d66318b7c92892100a16fe5a42d30f1a35d21c96e0e51e839953dd9bc34e",
+      "units": "crore",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-shanthi-gears-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://www.shanthigears.com/wp-content/uploads/2022/10/Annual-Report-2022-2.pdf",
+      "sha256": "b5783d7571920ee1b9c4c628c9ea5b30949872d5340a608984e5073fc088f41d",
+      "units": "crore",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-shanthi-gears-shp2026q4",
+      "title": "Shareholding pattern, quarter ended 31 March 2026",
+      "url": "https://www.shanthigears.com/wp-content/uploads/2026/04/Q4-1.pdf",
+      "sha256": "5fd659b9cc050458934c2088d8b43ab278bbc3f876bcde39bc1f67a0977c55fd",
+      "units": "crore",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-shanthi-gears-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 139,
+          "values": [
+            518.72
+          ]
+        },
+        "otherIncome": {
+          "page": 139,
+          "values": [
+            19.63
+          ]
+        },
+        "financeCosts": {
+          "page": 139,
+          "values": []
+        },
+        "depreciation": {
+          "page": 139,
+          "values": [
+            16.06
+          ]
+        },
+        "pbt": {
+          "page": 139,
+          "values": [
+            102.7
+          ]
+        },
+        "pat": {
+          "page": 139,
+          "values": [
+            76.66
+          ]
+        },
+        "taxPaid": {
+          "page": 141,
+          "values": [
+            29.2
+          ]
+        },
+        "capex": {
+          "page": 141,
+          "values": [
+            52.98
+          ]
+        },
+        "receivables": {
+          "page": 138,
+          "values": [
+            115.62
+          ]
+        },
+        "inventory": {
+          "page": 138,
+          "values": [
+            112.84
+          ]
+        },
+        "payables": {
+          "page": 138,
+          "values": [
+            28.66,
+            43.79
+          ]
+        },
+        "cash": {
+          "page": 138,
+          "values": [
+            1.33
+          ]
+        },
+        "debt": {
+          "page": 138,
+          "values": []
+        },
+        "equity": {
+          "page": 138,
+          "values": [
+            440.06
+          ]
+        },
+        "shares": {
+          "page": 159,
+          "values": [
+            76715853
+          ]
+        },
+        "totalAssets": {
+          "page": 138,
+          "values": [
+            555.59
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 138,
+          "values": [
+            555.59
+          ]
+        },
+        "cfo": {
+          "page": 141,
+          "values": [
+            70.1
+          ]
+        },
+        "investing": {
+          "page": 141,
+          "values": [
+            -45.3
+          ]
+        },
+        "financing": {
+          "page": 141,
+          "values": [
+            -38.47
+          ]
+        },
+        "openingCash": {
+          "page": 141,
+          "values": [
+            15.0
+          ]
+        },
+        "closingCash": {
+          "page": 141,
+          "values": [
+            1.33
+          ]
+        },
+        "exceptional": {
+          "page": 139,
+          "values": [
+            -4.78
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-shanthi-gears-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 139,
+          "values": [
+            604.62
+          ]
+        },
+        "otherIncome": {
+          "page": 139,
+          "values": [
+            14.66
+          ]
+        },
+        "financeCosts": {
+          "page": 139,
+          "values": []
+        },
+        "depreciation": {
+          "page": 139,
+          "values": [
+            13.3
+          ]
+        },
+        "pbt": {
+          "page": 139,
+          "values": [
+            130.09
+          ]
+        },
+        "pat": {
+          "page": 139,
+          "values": [
+            96.03
+          ]
+        },
+        "taxPaid": {
+          "page": 141,
+          "values": [
+            33.06
+          ]
+        },
+        "capex": {
+          "page": 141,
+          "values": [
+            24.35
+          ]
+        },
+        "receivables": {
+          "page": 138,
+          "values": [
+            137.2
+          ]
+        },
+        "inventory": {
+          "page": 138,
+          "values": [
+            80.4
+          ]
+        },
+        "payables": {
+          "page": 138,
+          "values": [
+            13.69,
+            49.01
+          ]
+        },
+        "cash": {
+          "page": 138,
+          "values": [
+            15.0
+          ]
+        },
+        "debt": {
+          "page": 138,
+          "values": []
+        },
+        "equity": {
+          "page": 138,
+          "values": [
+            402.99
+          ]
+        },
+        "shares": {
+          "page": 159,
+          "values": [
+            76715853
+          ]
+        },
+        "totalAssets": {
+          "page": 138,
+          "values": [
+            504.32
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 138,
+          "values": [
+            504.32
+          ]
+        },
+        "cfo": {
+          "page": 141,
+          "values": [
+            90.87
+          ]
+        },
+        "investing": {
+          "page": 141,
+          "values": [
+            -38.08
+          ]
+        },
+        "financing": {
+          "page": 141,
+          "values": [
+            -38.44
+          ]
+        },
+        "openingCash": {
+          "page": 141,
+          "values": [
+            0.65
+          ]
+        },
+        "closingCash": {
+          "page": 141,
+          "values": [
+            15.0
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-shanthi-gears-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 135,
+          "values": [
+            536.05
+          ]
+        },
+        "otherIncome": {
+          "page": 135,
+          "values": [
+            21.06
+          ]
+        },
+        "financeCosts": {
+          "page": 135,
+          "values": []
+        },
+        "depreciation": {
+          "page": 135,
+          "values": [
+            13.21
+          ]
+        },
+        "pbt": {
+          "page": 135,
+          "values": [
+            109.64
+          ]
+        },
+        "pat": {
+          "page": 135,
+          "values": [
+            82.25
+          ]
+        },
+        "taxPaid": {
+          "page": 136,
+          "values": [
+            26.1
+          ]
+        },
+        "capex": {
+          "page": 136,
+          "values": [
+            20.0
+          ]
+        },
+        "receivables": {
+          "page": 134,
+          "values": [
+            117.96
+          ]
+        },
+        "inventory": {
+          "page": 134,
+          "values": [
+            85.23
+          ]
+        },
+        "payables": {
+          "page": 134,
+          "values": [
+            9.62,
+            50.3
+          ]
+        },
+        "cash": {
+          "page": 134,
+          "values": [
+            0.65
+          ]
+        },
+        "debt": {
+          "page": 134,
+          "values": []
+        },
+        "equity": {
+          "page": 134,
+          "values": [
+            345.31
+          ]
+        },
+        "shares": {
+          "page": 155,
+          "values": [
+            76715853
+          ]
+        },
+        "totalAssets": {
+          "page": 134,
+          "values": [
+            442.8
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 134,
+          "values": [
+            442.8
+          ]
+        },
+        "cfo": {
+          "page": 136,
+          "values": [
+            36.25
+          ]
+        },
+        "investing": {
+          "page": 136,
+          "values": [
+            -12.3
+          ]
+        },
+        "financing": {
+          "page": 136,
+          "values": [
+            -38.39
+          ]
+        },
+        "openingCash": {
+          "page": 136,
+          "values": [
+            15.09
+          ]
+        },
+        "closingCash": {
+          "page": 136,
+          "values": [
+            0.65
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-shanthi-gears-ar2024",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 135,
+          "values": [
+            445.65
+          ]
+        },
+        "otherIncome": {
+          "page": 135,
+          "values": [
+            11.24
+          ]
+        },
+        "financeCosts": {
+          "page": 135,
+          "values": []
+        },
+        "depreciation": {
+          "page": 135,
+          "values": [
+            10.88
+          ]
+        },
+        "pbt": {
+          "page": 135,
+          "values": [
+            90.19
+          ]
+        },
+        "pat": {
+          "page": 135,
+          "values": [
+            67.05
+          ]
+        },
+        "taxPaid": {
+          "page": 136,
+          "values": [
+            22.24
+          ]
+        },
+        "capex": {
+          "page": 136,
+          "values": [
+            15.27
+          ]
+        },
+        "receivables": {
+          "page": 134,
+          "values": [
+            68.12
+          ]
+        },
+        "inventory": {
+          "page": 134,
+          "values": [
+            66.6
+          ]
+        },
+        "payables": {
+          "page": 134,
+          "values": [
+            3.01,
+            39.96
+          ]
+        },
+        "cash": {
+          "page": 134,
+          "values": [
+            15.09
+          ]
+        },
+        "debt": {
+          "page": 134,
+          "values": []
+        },
+        "equity": {
+          "page": 134,
+          "values": [
+            302.35
+          ]
+        },
+        "shares": {
+          "page": 155,
+          "values": [
+            76715853
+          ]
+        },
+        "totalAssets": {
+          "page": 134,
+          "values": [
+            377.15
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 134,
+          "values": [
+            377.15
+          ]
+        },
+        "cfo": {
+          "page": 136,
+          "values": [
+            62.95
+          ]
+        },
+        "investing": {
+          "page": 136,
+          "values": [
+            -26.17
+          ]
+        },
+        "financing": {
+          "page": 136,
+          "values": [
+            -23.01
+          ]
+        },
+        "openingCash": {
+          "page": 136,
+          "values": [
+            1.32
+          ]
+        },
+        "closingCash": {
+          "page": 136,
+          "values": [
+            15.09
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-shanthi-gears-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 43,
+          "values": [
+            337.07
+          ]
+        },
+        "otherIncome": {
+          "page": 43,
+          "values": [
+            9.05
+          ]
+        },
+        "financeCosts": {
+          "page": 43,
+          "values": []
+        },
+        "depreciation": {
+          "page": 43,
+          "values": [
+            10.37
+          ]
+        },
+        "pbt": {
+          "page": 43,
+          "values": [
+            58.73
+          ]
+        },
+        "pat": {
+          "page": 43,
+          "values": [
+            42.47
+          ]
+        },
+        "taxPaid": {
+          "page": 44,
+          "values": [
+            14.92
+          ]
+        },
+        "capex": {
+          "page": 44,
+          "values": [
+            5.66
+          ]
+        },
+        "receivables": {
+          "page": 43,
+          "values": [
+            72.27
+          ]
+        },
+        "inventory": {
+          "page": 43,
+          "values": [
+            64.13
+          ]
+        },
+        "payables": {
+          "page": 43,
+          "values": [
+            0.43,
+            43.64
+          ]
+        },
+        "cash": {
+          "page": 43,
+          "values": [
+            1.32
+          ]
+        },
+        "debt": {
+          "page": 43,
+          "values": []
+        },
+        "equity": {
+          "page": 43,
+          "values": [
+            259.96
+          ]
+        },
+        "shares": {
+          "page": 51,
+          "values": [
+            76715853
+          ]
+        },
+        "totalAssets": {
+          "page": 43,
+          "values": [
+            340.76
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 43,
+          "values": [
+            340.76
+          ]
+        },
+        "cfo": {
+          "page": 44,
+          "values": [
+            35.01
+          ]
+        },
+        "investing": {
+          "page": 44,
+          "values": [
+            -16.48
+          ]
+        },
+        "financing": {
+          "page": 44,
+          "values": [
+            -19.18
+          ]
+        },
+        "openingCash": {
+          "page": 44,
+          "values": [
+            1.97
+          ]
+        },
+        "closingCash": {
+          "page": 44,
+          "values": [
+            1.32
+          ]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-shanthi-gears-shp2026q4",
+    "page": 2,
+    "date": "2026-03-31",
+    "promoterShares": 54063849,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "doc": "univ-shanthi-gears-shp2026q4",
+      "page": 1,
+      "quote": "Whether any shares held by promoters are pledge or otherwise encumbered? No"
+    }
+  }
+}

@@ -1,0 +1,762 @@
+{
+  "id": "univ-talbros-automotive",
+  "name": "Talbros Automotive Components",
+  "ticker": "TALBROAUTO",
+  "isin": "INE187D01029",
+  "sector": "Auto components",
+  "description": "Talbros Automotive Components manufactures gaskets and forgings for the automotive industry, supplying vehicle makers in India and overseas.",
+  "documents": [
+    {
+      "id": "univ-talbros-automotive-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://www.bseindia.com/xml-data/corpfiling/AttachHis/e50702df-e11e-4b4c-9c41-71f5f1129c66.pdf",
+      "sha256": "5a53a90fd009afac436383c2fdd4311dd319f0c371a19218f05801f71d810338",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-talbros-automotive-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://investors.talbros.com/annual-report/FY_2023_-_24.pdf",
+      "sha256": "c0aafd22bbb640c6b02337f2890420f50a152922c1eb39d189388425ae4466fc",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-talbros-automotive-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://investors.talbros.com/annual-report/FY_2021_-_22.pdf",
+      "sha256": "9122257aa290b795308668cdf87e0e0620fe836896814805e93373a40fdab477",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-talbros-automotive-reg31-2026",
+      "title": "Promoter disclosure under SAST Regulation 31(4), FY2026",
+      "url": "https://nsearchives.nseindia.com/corporate/team_sandeshc_10042026112328_reg1.pdf",
+      "sha256": "cd195f6ef14d2e78a668aa1a82585724073fd08f031724a3b413defb6a3e17f5",
+      "units": "lakh",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-talbros-automotive-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 106,
+          "values": [
+            87004.16
+          ]
+        },
+        "otherIncome": {
+          "page": 106,
+          "values": [
+            1987.92
+          ]
+        },
+        "financeCosts": {
+          "page": 106,
+          "values": [
+            1317.36
+          ]
+        },
+        "depreciation": {
+          "page": 106,
+          "values": [
+            3268.29
+          ]
+        },
+        "pbt": {
+          "page": 106,
+          "values": [
+            11065.45
+          ]
+        },
+        "pat": {
+          "page": 106,
+          "values": [
+            8383.89
+          ]
+        },
+        "taxPaid": {
+          "page": 108,
+          "values": [
+            2717.61
+          ]
+        },
+        "capex": {
+          "page": 108,
+          "values": [
+            4148.64
+          ]
+        },
+        "receivables": {
+          "page": 105,
+          "values": [
+            28220.55
+          ]
+        },
+        "inventory": {
+          "page": 105,
+          "values": [
+            14589.33
+          ]
+        },
+        "payables": {
+          "page": 105,
+          "values": [
+            1098.75,
+            18836.88
+          ]
+        },
+        "cash": {
+          "page": 105,
+          "values": [
+            3582.79
+          ]
+        },
+        "debt": {
+          "page": 105,
+          "values": [
+            201.41,
+            7289.01
+          ]
+        },
+        "equity": {
+          "page": 105,
+          "values": [
+            67990.26
+          ]
+        },
+        "shares": {
+          "page": 125,
+          "values": [
+            61728150
+          ]
+        },
+        "totalAssets": {
+          "page": 105,
+          "values": [
+            102205.46
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 105,
+          "values": [
+            102205.46
+          ]
+        },
+        "cfo": {
+          "page": 108,
+          "values": [
+            8467.46
+          ]
+        },
+        "investing": {
+          "page": 108,
+          "values": [
+            -3592.32
+          ]
+        },
+        "financing": {
+          "page": 108,
+          "values": [
+            -2776.64
+          ]
+        },
+        "openingCash": {
+          "page": 108,
+          "values": [
+            1484.29
+          ]
+        },
+        "closingCash": {
+          "page": 108,
+          "values": [
+            3582.79
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-talbros-automotive-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 106,
+          "values": [
+            82705.22
+          ]
+        },
+        "otherIncome": {
+          "page": 106,
+          "values": [
+            1885.61
+          ]
+        },
+        "financeCosts": {
+          "page": 106,
+          "values": [
+            1369.65
+          ]
+        },
+        "depreciation": {
+          "page": 106,
+          "values": [
+            3187.81
+          ]
+        },
+        "pbt": {
+          "page": 106,
+          "values": [
+            10287.27
+          ]
+        },
+        "pat": {
+          "page": 106,
+          "values": [
+            7787.25
+          ]
+        },
+        "taxPaid": {
+          "page": 108,
+          "values": [
+            2381.68
+          ]
+        },
+        "capex": {
+          "page": 108,
+          "values": [
+            5378.42
+          ]
+        },
+        "receivables": {
+          "page": 105,
+          "values": [
+            24569.56
+          ]
+        },
+        "inventory": {
+          "page": 105,
+          "values": [
+            12585.38
+          ]
+        },
+        "payables": {
+          "page": 105,
+          "values": [
+            888.37,
+            16069.46
+          ]
+        },
+        "cash": {
+          "page": 105,
+          "values": [
+            1484.29
+          ]
+        },
+        "debt": {
+          "page": 105,
+          "values": [
+            357.26,
+            7951.0
+          ]
+        },
+        "equity": {
+          "page": 105,
+          "values": [
+            58988.84
+          ]
+        },
+        "shares": {
+          "page": 125,
+          "values": [
+            61728150
+          ]
+        },
+        "totalAssets": {
+          "page": 105,
+          "values": [
+            90779.09
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 105,
+          "values": [
+            90779.09
+          ]
+        },
+        "cfo": {
+          "page": 108,
+          "values": [
+            8001.93
+          ]
+        },
+        "investing": {
+          "page": 108,
+          "values": [
+            -4465.37
+          ]
+        },
+        "financing": {
+          "page": 108,
+          "values": [
+            -2288.32
+          ]
+        },
+        "openingCash": {
+          "page": 108,
+          "values": [
+            236.05
+          ]
+        },
+        "closingCash": {
+          "page": 108,
+          "values": [
+            1484.29
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-talbros-automotive-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 103,
+          "values": [
+            77826.68
+          ]
+        },
+        "otherIncome": {
+          "page": 103,
+          "values": [
+            1377.47
+          ]
+        },
+        "financeCosts": {
+          "page": 103,
+          "values": [
+            1326.54
+          ]
+        },
+        "depreciation": {
+          "page": 103,
+          "values": [
+            2591.09
+          ]
+        },
+        "pbt": {
+          "page": 103,
+          "values": [
+            16578.5
+          ]
+        },
+        "pat": {
+          "page": 103,
+          "values": [
+            12906.22
+          ]
+        },
+        "taxPaid": {
+          "page": 105,
+          "values": [
+            2266.66
+          ]
+        },
+        "capex": {
+          "page": 105,
+          "values": [
+            6009.99
+          ]
+        },
+        "receivables": {
+          "page": 102,
+          "values": [
+            21032.75
+          ]
+        },
+        "inventory": {
+          "page": 102,
+          "values": [
+            12677.19
+          ]
+        },
+        "payables": {
+          "page": 102,
+          "values": [
+            847.81,
+            15920.15
+          ]
+        },
+        "cash": {
+          "page": 102,
+          "values": [
+            236.05
+          ]
+        },
+        "debt": {
+          "page": 102,
+          "values": [
+            342.48,
+            8277.49
+          ]
+        },
+        "equity": {
+          "page": 102,
+          "values": [
+            51102.1
+          ]
+        },
+        "shares": {
+          "page": 122,
+          "values": [
+            61728150
+          ]
+        },
+        "totalAssets": {
+          "page": 102,
+          "values": [
+            83057.07
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 102,
+          "values": [
+            83057.07
+          ]
+        },
+        "cfo": {
+          "page": 105,
+          "values": [
+            6674.91
+          ]
+        },
+        "investing": {
+          "page": 105,
+          "values": [
+            -5175.72
+          ]
+        },
+        "financing": {
+          "page": 105,
+          "values": [
+            -1791.55
+          ]
+        },
+        "openingCash": {
+          "page": 105,
+          "values": [
+            528.41
+          ]
+        },
+        "closingCash": {
+          "page": 105,
+          "values": [
+            236.05
+          ]
+        },
+        "exceptional": {
+          "page": 103,
+          "values": [
+            7653.48
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-talbros-automotive-ar2024",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 103,
+          "values": [
+            64718.32
+          ]
+        },
+        "otherIncome": {
+          "page": 103,
+          "values": [
+            619.95
+          ]
+        },
+        "financeCosts": {
+          "page": 103,
+          "values": [
+            1135.87
+          ]
+        },
+        "depreciation": {
+          "page": 103,
+          "values": [
+            2372.34
+          ]
+        },
+        "pbt": {
+          "page": 103,
+          "values": [
+            5841.4
+          ]
+        },
+        "pat": {
+          "page": 103,
+          "values": [
+            4370.33
+          ]
+        },
+        "taxPaid": {
+          "page": 105,
+          "values": [
+            1535.17
+          ]
+        },
+        "capex": {
+          "page": 105,
+          "values": [
+            4206.2
+          ]
+        },
+        "receivables": {
+          "page": 102,
+          "values": [
+            16853.21
+          ]
+        },
+        "inventory": {
+          "page": 102,
+          "values": [
+            13253.21
+          ]
+        },
+        "payables": {
+          "page": 102,
+          "values": [
+            305.91,
+            16586.2
+          ]
+        },
+        "cash": {
+          "page": 102,
+          "values": [
+            528.41
+          ]
+        },
+        "debt": {
+          "page": 102,
+          "values": [
+            608.48,
+            8075.13
+          ]
+        },
+        "equity": {
+          "page": 102,
+          "values": [
+            32223.44
+          ]
+        },
+        "shares": {
+          "page": 122,
+          "values": [
+            61728150
+          ]
+        },
+        "totalAssets": {
+          "page": 102,
+          "values": [
+            61049.94
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 102,
+          "values": [
+            61049.94
+          ]
+        },
+        "cfo": {
+          "page": 105,
+          "values": [
+            5658.48
+          ]
+        },
+        "investing": {
+          "page": 105,
+          "values": [
+            -3704.81
+          ]
+        },
+        "financing": {
+          "page": 105,
+          "values": [
+            -1630.81
+          ]
+        },
+        "openingCash": {
+          "page": 105,
+          "values": [
+            205.55
+          ]
+        },
+        "closingCash": {
+          "page": 105,
+          "values": [
+            528.41
+          ]
+        }
+      }
+    },
+    {
+      "doc": "univ-talbros-automotive-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 103,
+          "values": [
+            57724.03
+          ]
+        },
+        "otherIncome": {
+          "page": 103,
+          "values": [
+            767.36
+          ]
+        },
+        "financeCosts": {
+          "page": 103,
+          "values": [
+            1176.73
+          ]
+        },
+        "depreciation": {
+          "page": 103,
+          "values": [
+            2288.65
+          ]
+        },
+        "pbt": {
+          "page": 103,
+          "values": [
+            4852.6
+          ]
+        },
+        "pat": {
+          "page": 103,
+          "values": [
+            3704.95
+          ]
+        },
+        "taxPaid": {
+          "page": 105,
+          "values": [
+            1842.62
+          ]
+        },
+        "capex": {
+          "page": 105,
+          "values": [
+            3441.11
+          ]
+        },
+        "receivables": {
+          "page": 102,
+          "values": [
+            15146.66
+          ]
+        },
+        "inventory": {
+          "page": 102,
+          "values": [
+            11425.41
+          ]
+        },
+        "payables": {
+          "page": 102,
+          "values": [
+            103.93,
+            15210.46
+          ]
+        },
+        "cash": {
+          "page": 102,
+          "values": [
+            205.55
+          ]
+        },
+        "debt": {
+          "page": 102,
+          "values": [
+            761.68,
+            8137.91
+          ]
+        },
+        "equity": {
+          "page": 102,
+          "values": [
+            26842.7
+          ]
+        },
+        "shares": {
+          "page": 122,
+          "values": [
+            12345630
+          ]
+        },
+        "totalAssets": {
+          "page": 102,
+          "values": [
+            53605.05
+          ]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 102,
+          "values": [
+            53605.05
+          ]
+        },
+        "cfo": {
+          "page": 105,
+          "values": [
+            5168.83
+          ]
+        },
+        "investing": {
+          "page": 105,
+          "values": [
+            -2534.61
+          ]
+        },
+        "financing": {
+          "page": 105,
+          "values": [
+            -2703.65
+          ]
+        },
+        "openingCash": {
+          "page": 105,
+          "values": [
+            274.98
+          ]
+        },
+        "closingCash": {
+          "page": 105,
+          "values": [
+            205.55
+          ]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-talbros-automotive-reg31-2026",
+    "page": 2,
+    "date": "2026-03-31",
+    "promoterShares": 36070183,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "doc": "univ-talbros-automotive-reg31-2026",
+      "page": 2,
+      "quote": "we have not made any encumbrance of the said shares held by us, directly or indirectly"
+    }
+  }
+}
