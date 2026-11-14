@@ -96,7 +96,8 @@ export async function buildCompany(
         for (const f of ["revenue", "pat"] as const) {
           const before = crore(earlier, f),
             after = crore(y, f);
-          const change = Math.abs(after - before) / Math.max(Math.abs(before), 1e-9);
+          const change =
+            Math.abs(after - before) / Math.max(Math.abs(before), 1e-9);
           if (change > 0.01)
             issues.push(
               `restatement: FY${fy} ${f} differs ${(change * 100).toFixed(1)}% between ${earlier.doc} and ${y.doc}; later filing kept`,
@@ -159,7 +160,11 @@ export async function buildCompany(
             );
       }
     // A zero pledge must be stated, not inferred from a stray "0" on the page.
-    const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const squash = (t: string) =>
+      t
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
     if (m.ownership.pledgedShares === 0) {
       const page = statement
         ? pages.get(statementDoc)!.find((p) => p.page === statement.page)
@@ -302,7 +307,12 @@ export async function buildCompany(
       m.ownership.pledgedShares > 0
         ? ref("pledgedPct", base.year, docs.get(pledgeAt.doc)!, pledgeAt.page)
         : statement
-          ? ref("pledgedPct", base.year, docs.get(statementDoc)!, statement.page)
+          ? ref(
+              "pledgedPct",
+              base.year,
+              docs.get(statementDoc)!,
+              statement.page,
+            )
           : ref("pledgedPct", base.year, ownershipDoc, m.ownership.page),
     );
     if (market)
@@ -325,8 +335,10 @@ export async function buildCompany(
       marketCap,
       promoterPct: (100 * m.ownership.promoterShares) / base.shares,
       pledgedPct: (100 * m.ownership.pledgedShares) / base.shares,
-      entryMultiple: entryMultiple > 0 && entryMultiple <= 100 ? cents(entryMultiple) : 0,
-      growthRate: Math.round(Math.min(0.15, Math.max(-0.05, cagr)) * 1000) / 1000,
+      entryMultiple:
+        entryMultiple > 0 && entryMultiple <= 100 ? cents(entryMultiple) : 0,
+      growthRate:
+        Math.round(Math.min(0.15, Math.max(-0.05, cagr)) * 1000) / 1000,
       financials,
       adjustments: [],
       sources,

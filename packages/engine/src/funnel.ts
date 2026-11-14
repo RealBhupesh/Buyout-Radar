@@ -41,16 +41,23 @@ const atLeast = (v: number | null, min: number) => v !== null && v >= min;
 const atMost = (v: number | null, max: number) => v !== null && v <= max;
 
 /** A null in the value a stage reads fails that stage. */
-const PASSES: Record<FunnelStage, (r: FunnelRow, c: FunnelCriteria) => boolean> = {
+const PASSES: Record<
+  FunnelStage,
+  (r: FunnelRow, c: FunnelCriteria) => boolean
+> = {
   data: (r) => r.dataComplete,
-  size: (r, c) => atLeast(r.marketCap, c.minMarketCap) && atMost(r.marketCap, c.maxMarketCap),
+  size: (r, c) =>
+    atLeast(r.marketCap, c.minMarketCap) && atMost(r.marketCap, c.maxMarketCap),
   quality: (r, c) => atLeast(r.fitScore, c.minFitScore),
   debt: (r, c) => atMost(r.netDebtToEbitda, c.maxNetDebtToEbitda),
   price: (r, c) => atLeast(r.hurdleDiscount, -c.maxDiscountToMarket),
   control: (r, c) => atLeast(r.promoterPct, c.minPromoterPct),
 };
 
-export function screenFunnel(rows: FunnelRow[], criteria: FunnelCriteria): FunnelResult {
+export function screenFunnel(
+  rows: FunnelRow[],
+  criteria: FunnelCriteria,
+): FunnelResult {
   const counts = Object.fromEntries(
     [...FUNNEL_STAGES, "shortlist"].map((s) => [s, 0]),
   ) as Record<FunnelExit, number>;

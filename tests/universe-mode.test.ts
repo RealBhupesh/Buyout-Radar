@@ -1,9 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  dataMode,
-  getCompanies,
-  getCompany,
-} from "../apps/web/lib/repository";
+import { dataMode, getCompanies, getCompany } from "../apps/web/lib/repository";
 import universe from "../apps/web/data/universe.json";
 
 const original = process.env.DATA_MODE;
@@ -24,7 +20,9 @@ describe("data mode", () => {
   it("default mode serves only the published real companies", async () => {
     delete process.env.DATA_MODE;
     const companies = await getCompanies();
-    expect(companies.map((c) => c.id)).toEqual((universe as { id: string }[]).map((c) => c.id));
+    expect(companies.map((c) => c.id)).toEqual(
+      (universe as { id: string }[]).map((c) => c.id),
+    );
     expect(companies.every((c) => c.dataKind === "verified")).toBe(true);
   });
   it("still opens a fictional company for the /demo pages", async () => {

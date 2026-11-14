@@ -46,149 +46,99 @@
       "figures": {
         "revenue": {
           "page": 137,
-          "values": [
-            46195.39
-          ]
+          "values": [46195.39]
         },
         "otherIncome": {
           "page": 137,
-          "values": [
-            1301.32
-          ]
+          "values": [1301.32]
         },
         "financeCosts": {
           "page": 137,
-          "values": [
-            339.59
-          ]
+          "values": [339.59]
         },
         "depreciation": {
           "page": 137,
-          "values": [
-            1159.92
-          ]
+          "values": [1159.92]
         },
         "pbt": {
           "page": 137,
-          "values": [
-            10959.71
-          ]
+          "values": [10959.71]
         },
         "pat": {
           "page": 137,
-          "values": [
-            8186.05
-          ]
+          "values": [8186.05]
         },
         "taxPaid": {
           "page": 138,
-          "values": [
-            2655.8
-          ]
+          "values": [2655.8]
         },
         "capex": {
           "page": 138,
-          "values": [
-            1746.64,
-            171.9
-          ]
+          "values": [1746.64, 171.9]
         },
         "receivables": {
           "page": 136,
-          "values": [
-            11606.41
-          ]
+          "values": [11606.41]
         },
         "inventory": {
           "page": 136,
-          "values": [
-            13043.5
-          ]
+          "values": [13043.5]
         },
         "payables": {
           "page": 136,
-          "values": [
-            346.49,
-            2344.59
-          ]
+          "values": [346.49, 2344.59]
         },
         "cash": {
           "page": 136,
-          "values": [
-            649.71
-          ]
+          "values": [649.71]
         },
         "debt": {
           "page": 136,
-          "values": [
-            2934.7
-          ]
+          "values": [2934.7]
         },
         "equity": {
           "page": 136,
-          "values": [
-            44931.25
-          ]
+          "values": [44931.25]
         },
         "shares": {
           "page": 153,
-          "values": [
-            57604200
-          ]
+          "values": [57604200]
         },
         "totalAssets": {
           "page": 136,
-          "values": [
-            53830.41
-          ]
+          "values": [53830.41]
         },
         "totalEquityAndLiabilities": {
           "page": 136,
-          "values": [
-            53830.41
-          ]
+          "values": [53830.41]
         },
         "cfo": {
           "page": 138,
-          "values": [
-            5170.21
-          ]
+          "values": [5170.21]
         },
         "investing": {
           "page": 138,
-          "values": [
-            -5402.24
-          ]
+          "values": [-5402.24]
         },
         "financing": {
           "page": 138,
-          "values": [
-            -1055.37
-          ]
+          "values": [-1055.37]
         },
         "openingCash": {
           "page": 138,
-          "values": [
-            1936.6
-          ]
+          "values": [1936.6]
         },
         "closingCash": {
           "page": 138,
-          "values": [
-            649.71
-          ]
+          "values": [649.71]
         },
         "fxEffect": {
           "page": 138,
-          "values": [
-            0.51
-          ]
+          "values": [0.51]
         },
         "exceptional": {
           "page": 137,
-          "values": [
-            -79.06
-          ]
+          "values": [-79.06]
         }
       }
     },
@@ -198,143 +148,95 @@
       "figures": {
         "revenue": {
           "page": 137,
-          "values": [
-            43721.05
-          ]
+          "values": [43721.05]
         },
         "otherIncome": {
           "page": 137,
-          "values": [
-            1237.68
-          ]
+          "values": [1237.68]
         },
         "financeCosts": {
           "page": 137,
-          "values": [
-            291.43
-          ]
+          "values": [291.43]
         },
         "depreciation": {
           "page": 137,
-          "values": [
-            980.79
-          ]
+          "values": [980.79]
         },
         "pbt": {
           "page": 137,
-          "values": [
-            9736.1
-          ]
+          "values": [9736.1]
         },
         "pat": {
           "page": 137,
-          "values": [
-            7259.85
-          ]
+          "values": [7259.85]
         },
         "taxPaid": {
           "page": 138,
-          "values": [
-            2403.89
-          ]
+          "values": [2403.89]
         },
         "capex": {
           "page": 138,
-          "values": [
-            2544.62,
-            -81.91
-          ]
+          "values": [2544.62, -81.91]
         },
         "receivables": {
           "page": 136,
-          "values": [
-            9691.38
-          ]
+          "values": [9691.38]
         },
         "inventory": {
           "page": 136,
-          "values": [
-            11786.29
-          ]
+          "values": [11786.29]
         },
         "payables": {
           "page": 136,
-          "values": [
-            222.82,
-            3031.74
-          ]
+          "values": [222.82, 3031.74]
         },
         "cash": {
           "page": 136,
-          "values": [
-            1936.6
-          ]
+          "values": [1936.6]
         },
         "debt": {
           "page": 136,
-          "values": [
-            1515.48
-          ]
+          "values": [1515.48]
         },
         "equity": {
           "page": 136,
-          "values": [
-            38767.08
-          ]
+          "values": [38767.08]
         },
         "shares": {
           "page": 153,
-          "values": [
-            57604200
-          ]
+          "values": [57604200]
         },
         "totalAssets": {
           "page": 136,
-          "values": [
-            46146.8
-          ]
+          "values": [46146.8]
         },
         "totalEquityAndLiabilities": {
           "page": 136,
-          "values": [
-            46146.8
-          ]
+          "values": [46146.8]
         },
         "cfo": {
           "page": 138,
-          "values": [
-            9260.02
-          ]
+          "values": [9260.02]
         },
         "investing": {
           "page": 138,
-          "values": [
-            -5181.14
-          ]
+          "values": [-5181.14]
         },
         "financing": {
           "page": 138,
-          "values": [
-            -3183.63
-          ]
+          "values": [-3183.63]
         },
         "openingCash": {
           "page": 138,
-          "values": [
-            1041.3
-          ]
+          "values": [1041.3]
         },
         "closingCash": {
           "page": 138,
-          "values": [
-            1936.6
-          ]
+          "values": [1936.6]
         },
         "fxEffect": {
           "page": 138,
-          "values": [
-            0.05
-          ]
+          "values": [0.05]
         }
       }
     },
@@ -344,138 +246,91 @@
       "figures": {
         "revenue": {
           "page": 67,
-          "values": [
-            44940.44
-          ]
+          "values": [44940.44]
         },
         "otherIncome": {
           "page": 67,
-          "values": [
-            2039.36
-          ]
+          "values": [2039.36]
         },
         "financeCosts": {
           "page": 67,
-          "values": [
-            436.71
-          ]
+          "values": [436.71]
         },
         "depreciation": {
           "page": 67,
-          "values": [
-            1011.46
-          ]
+          "values": [1011.46]
         },
         "pbt": {
           "page": 67,
-          "values": [
-            10828.62
-          ]
+          "values": [10828.62]
         },
         "pat": {
           "page": 67,
-          "values": [
-            8113.38
-          ]
+          "values": [8113.38]
         },
         "taxPaid": {
           "page": 68,
-          "values": [
-            2644.68
-          ]
+          "values": [2644.68]
         },
         "capex": {
           "page": 68,
-          "values": [
-            1778.87,
-            -118.51
-          ]
+          "values": [1778.87, -118.51]
         },
         "receivables": {
           "page": 67,
-          "values": [
-            10052.46
-          ]
+          "values": [10052.46]
         },
         "inventory": {
           "page": 67,
-          "values": [
-            11645.79
-          ]
+          "values": [11645.79]
         },
         "payables": {
           "page": 67,
-          "values": [
-            94.03,
-            3119.69
-          ]
+          "values": [94.03, 3119.69]
         },
         "cash": {
           "page": 67,
-          "values": [
-            3728.07
-          ]
+          "values": [3728.07]
         },
         "debt": {
           "page": 67,
-          "values": [
-            810.97,
-            2318.28
-          ]
+          "values": [810.97, 2318.28]
         },
         "equity": {
           "page": 67,
-          "values": [
-            32791.49
-          ]
+          "values": [32791.49]
         },
         "shares": {
           "page": 77,
-          "values": [
-            57604200
-          ]
+          "values": [57604200]
         },
         "totalAssets": {
           "page": 67,
-          "values": [
-            40760.59
-          ]
+          "values": [40760.59]
         },
         "totalEquityAndLiabilities": {
           "page": 67,
-          "values": [
-            40760.59
-          ]
+          "values": [40760.59]
         },
         "cfo": {
           "page": 68,
-          "values": [
-            6792.62
-          ]
+          "values": [6792.62]
         },
         "investing": {
           "page": 68,
-          "values": [
-            -1364.0
-          ]
+          "values": [-1364.0]
         },
         "financing": {
           "page": 68,
-          "values": [
-            -3384.23
-          ]
+          "values": [-3384.23]
         },
         "openingCash": {
           "page": 68,
-          "values": [
-            1683.68
-          ]
+          "values": [1683.68]
         },
         "closingCash": {
           "page": 68,
-          "values": [
-            3728.07
-          ]
+          "values": [3728.07]
         }
       }
     },
@@ -485,138 +340,91 @@
       "figures": {
         "revenue": {
           "page": 67,
-          "values": [
-            42023.01
-          ]
+          "values": [42023.01]
         },
         "otherIncome": {
           "page": 67,
-          "values": [
-            792.82
-          ]
+          "values": [792.82]
         },
         "financeCosts": {
           "page": 67,
-          "values": [
-            664.4
-          ]
+          "values": [664.4]
         },
         "depreciation": {
           "page": 67,
-          "values": [
-            847.2
-          ]
+          "values": [847.2]
         },
         "pbt": {
           "page": 67,
-          "values": [
-            9758.69
-          ]
+          "values": [9758.69]
         },
         "pat": {
           "page": 67,
-          "values": [
-            7302.68
-          ]
+          "values": [7302.68]
         },
         "taxPaid": {
           "page": 68,
-          "values": [
-            2579.14
-          ]
+          "values": [2579.14]
         },
         "capex": {
           "page": 68,
-          "values": [
-            2728.45,
-            -110.48
-          ]
+          "values": [2728.45, -110.48]
         },
         "receivables": {
           "page": 67,
-          "values": [
-            7998.04
-          ]
+          "values": [7998.04]
         },
         "inventory": {
           "page": 67,
-          "values": [
-            12187.94
-          ]
+          "values": [12187.94]
         },
         "payables": {
           "page": 67,
-          "values": [
-            21.46,
-            3434.57
-          ]
+          "values": [21.46, 3434.57]
         },
         "cash": {
           "page": 67,
-          "values": [
-            1683.68
-          ]
+          "values": [1683.68]
         },
         "debt": {
           "page": 67,
-          "values": [
-            2105.93,
-            3139.4
-          ]
+          "values": [2105.93, 3139.4]
         },
         "equity": {
           "page": 67,
-          "values": [
-            25500.89
-          ]
+          "values": [25500.89]
         },
         "shares": {
           "page": 77,
-          "values": [
-            57604200
-          ]
+          "values": [57604200]
         },
         "totalAssets": {
           "page": 67,
-          "values": [
-            36169.43
-          ]
+          "values": [36169.43]
         },
         "totalEquityAndLiabilities": {
           "page": 67,
-          "values": [
-            36169.43
-          ]
+          "values": [36169.43]
         },
         "cfo": {
           "page": 68,
-          "values": [
-            6122.14
-          ]
+          "values": [6122.14]
         },
         "investing": {
           "page": 68,
-          "values": [
-            -3746.92
-          ]
+          "values": [-3746.92]
         },
         "financing": {
           "page": 68,
-          "values": [
-            -1778.44
-          ]
+          "values": [-1778.44]
         },
         "openingCash": {
           "page": 68,
-          "values": [
-            1086.9
-          ]
+          "values": [1086.9]
         },
         "closingCash": {
           "page": 68,
-          "values": [
-            1683.68
-          ]
+          "values": [1683.68]
         }
       }
     },
@@ -626,138 +434,91 @@
       "figures": {
         "revenue": {
           "page": 111,
-          "values": [
-            32398.75
-          ]
+          "values": [32398.75]
         },
         "otherIncome": {
           "page": 111,
-          "values": [
-            544.68
-          ]
+          "values": [544.68]
         },
         "financeCosts": {
           "page": 111,
-          "values": [
-            276.36
-          ]
+          "values": [276.36]
         },
         "depreciation": {
           "page": 111,
-          "values": [
-            637.83
-          ]
+          "values": [637.83]
         },
         "pbt": {
           "page": 111,
-          "values": [
-            6978.64
-          ]
+          "values": [6978.64]
         },
         "pat": {
           "page": 111,
-          "values": [
-            5197.6
-          ]
+          "values": [5197.6]
         },
         "taxPaid": {
           "page": 112,
-          "values": [
-            1727.65
-          ]
+          "values": [1727.65]
         },
         "capex": {
           "page": 112,
-          "values": [
-            2323.97,
-            231.56
-          ]
+          "values": [2323.97, 231.56]
         },
         "receivables": {
           "page": 110,
-          "values": [
-            5928.13
-          ]
+          "values": [5928.13]
         },
         "inventory": {
           "page": 110,
-          "values": [
-            11488.48
-          ]
+          "values": [11488.48]
         },
         "payables": {
           "page": 110,
-          "values": [
-            10.32,
-            4167.39
-          ]
+          "values": [10.32, 4167.39]
         },
         "cash": {
           "page": 110,
-          "values": [
-            1086.9
-          ]
+          "values": [1086.9]
         },
         "debt": {
           "page": 110,
-          "values": [
-            1528.53,
-            4225.08
-          ]
+          "values": [1528.53, 4225.08]
         },
         "equity": {
           "page": 110,
-          "values": [
-            18718.46
-          ]
+          "values": [18718.46]
         },
         "shares": {
           "page": 131,
-          "values": [
-            38402800
-          ]
+          "values": [38402800]
         },
         "totalAssets": {
           "page": 110,
-          "values": [
-            30156.05
-          ]
+          "values": [30156.05]
         },
         "totalEquityAndLiabilities": {
           "page": 110,
-          "values": [
-            30156.05
-          ]
+          "values": [30156.05]
         },
         "cfo": {
           "page": 112,
-          "values": [
-            -347.61
-          ]
+          "values": [-347.61]
         },
         "investing": {
           "page": 112,
-          "values": [
-            -2417.8
-          ]
+          "values": [-2417.8]
         },
         "financing": {
           "page": 113,
-          "values": [
-            2286.58
-          ]
+          "values": [2286.58]
         },
         "openingCash": {
           "page": 113,
-          "values": [
-            1565.73
-          ]
+          "values": [1565.73]
         },
         "closingCash": {
           "page": 113,
-          "values": [
-            1086.9
-          ]
+          "values": [1086.9]
         }
       }
     }

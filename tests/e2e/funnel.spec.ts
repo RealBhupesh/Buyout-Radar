@@ -11,7 +11,9 @@ test("funnel counts account for every screened company", async ({ page }) => {
   await expect(funnel.getByText(`${total} screened`)).toBeVisible();
 });
 
-test("selecting the price stage shows only companies priced out of the hurdle", async ({ page }) => {
+test("selecting the price stage shows only companies priced out of the hurdle", async ({
+  page,
+}) => {
   await page.goto("/");
   const funnel = page.getByRole("region", { name: "Sourcing funnel" });
   await funnel.getByRole("button", { name: /^Price/ }).click();

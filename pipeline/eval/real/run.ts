@@ -28,17 +28,24 @@ for (const report of key.filter((r) => r.split === (dev ? "dev" : "heldout"))) {
   try {
     bytes = await readFile(path);
   } catch {
-    const response = await fetch(report.url, { signal: AbortSignal.timeout(90_000) });
+    const response = await fetch(report.url, {
+      signal: AbortSignal.timeout(90_000),
+    });
     if (!response.ok) throw new Error(`${report.id}: HTTP ${response.status}`);
     bytes = Buffer.from(await response.arrayBuffer());
     await writeFile(path, bytes);
   }
   if (createHash("sha256").update(bytes).digest("hex") !== report.pdfSha256)
     throw new Error(`${report.id}: document changed since it was labelled`);
-  runs.push({ report, routed: await processReport(await readPdfPages(new Uint8Array(bytes))) });
+  runs.push({
+    report,
+    routed: await processReport(await readPdfPages(new Uint8Array(bytes))),
+  });
   console.log(`${report.id}: ${runs.at(-1)!.routed.length} items routed`);
 }
 const result = evaluate(runs, PROMPT_VERSION);
-const out = dev ? "pipeline/output/eval/dev-latest.json" : "pipeline/eval/real-latest.json";
+const out = dev
+  ? "pipeline/output/eval/dev-latest.json"
+  : "pipeline/eval/real-latest.json";
 await writeFile(out, JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify(result, null, 2));

@@ -6,11 +6,46 @@
   "sector": "Auto components",
   "description": "Makes DC micro motors, actuators and motor sub-assemblies for automotive applications such as engine air management, electronic parking brakes and seat systems, supplied largely to global Tier-1 customers. It also sells BLDC motor solutions for ceiling fans.",
   "documents": [
-    { "id": "univ-igarashi-motors-ar2026", "title": "FY2026 annual report", "url": "https://www.igarashimotors.com/uploads/investor/pdf/17871172169IMIL-34th-Annual_Report-IMIL.pdf", "sha256": "faf859ce53be6178e3dd8b23c373b1e10d9796b0f2230c7716cd60b9e4767b1a", "units": "lakh", "basis": "standalone" },
-    { "id": "univ-igarashi-motors-ar2025", "title": "FY2025 annual report", "url": "https://www.igarashimotors.com/uploads/investor/pdf/17533525993IGARASHI_Motors_AR_24-25_CTC_10_07_25_Web_upload.pdf", "sha256": "e9eed560bfc4593ad6841cea89141a07dcf28767ee1bdffb07df99eaec41c7d1", "units": "lakh", "basis": "standalone" },
-    { "id": "univ-igarashi-motors-ar2024", "title": "FY2024 annual report", "url": "https://www.igarashimotors.com/uploads/investor/pdf/17210426776Igarashi_Motors_AR_Narrative-Hires-19mb_150724.pdf", "sha256": "93bb812fa7b10b00dcef1d24de3537cf7dafffd2320ef5d53ea87f14256af448", "units": "lakh", "basis": "standalone" },
-    { "id": "univ-igarashi-motors-ar2022", "title": "FY2022 annual report", "url": "https://www.igarashimotors.com/uploads/investor/pdf/16577034429IMIL-30thAGM-AR-13072022.pdf", "sha256": "acf5072a2694f02f110e7413cb93b0c6581e62b15958083cb2b435ee61708b7d", "units": "lakh", "basis": "standalone" },
-    { "id": "univ-igarashi-motors-shp2025q1", "title": "Shareholding pattern, quarter ended 30 June 2025", "url": "https://www.igarashimotors.com/uploads/investor/pdf/17547231099Shareholding_Pattern.pdf", "sha256": "d9c6094332ff87253a877751a073da61d580c0bd702794b7341e603276e13311", "units": "lakh", "basis": "standalone" }
+    {
+      "id": "univ-igarashi-motors-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://www.igarashimotors.com/uploads/investor/pdf/17871172169IMIL-34th-Annual_Report-IMIL.pdf",
+      "sha256": "faf859ce53be6178e3dd8b23c373b1e10d9796b0f2230c7716cd60b9e4767b1a",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-igarashi-motors-ar2025",
+      "title": "FY2025 annual report",
+      "url": "https://www.igarashimotors.com/uploads/investor/pdf/17533525993IGARASHI_Motors_AR_24-25_CTC_10_07_25_Web_upload.pdf",
+      "sha256": "e9eed560bfc4593ad6841cea89141a07dcf28767ee1bdffb07df99eaec41c7d1",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-igarashi-motors-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://www.igarashimotors.com/uploads/investor/pdf/17210426776Igarashi_Motors_AR_Narrative-Hires-19mb_150724.pdf",
+      "sha256": "93bb812fa7b10b00dcef1d24de3537cf7dafffd2320ef5d53ea87f14256af448",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-igarashi-motors-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://www.igarashimotors.com/uploads/investor/pdf/16577034429IMIL-30thAGM-AR-13072022.pdf",
+      "sha256": "acf5072a2694f02f110e7413cb93b0c6581e62b15958083cb2b435ee61708b7d",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-igarashi-motors-shp2025q1",
+      "title": "Shareholding pattern, quarter ended 30 June 2025",
+      "url": "https://www.igarashimotors.com/uploads/investor/pdf/17547231099Shareholding_Pattern.pdf",
+      "sha256": "d9c6094332ff87253a877751a073da61d580c0bd702794b7341e603276e13311",
+      "units": "lakh",
+      "basis": "standalone"
+    }
   ],
   "years": [
     {
@@ -18,9 +53,9 @@
       "periodEnd": "2026-03-31",
       "figures": {
         "revenue": { "page": 162, "values": [86591.89] },
-        "otherIncome": { "page": 162, "values": [178.00] },
+        "otherIncome": { "page": 162, "values": [178.0] },
         "financeCosts": { "page": 162, "values": [1099.71] },
-        "depreciation": { "page": 162, "values": [5700.10] },
+        "depreciation": { "page": 162, "values": [5700.1] },
         "pbt": { "page": 162, "values": [1651.37] },
         "pat": { "page": 162, "values": [1214.66] },
         "taxPaid": { "page": 163, "values": [532.89] },
@@ -55,9 +90,9 @@
         "capex": { "page": 177, "values": [8372.62, 617.69] },
         "receivables": { "page": 174, "values": [17349.25] },
         "inventory": { "page": 174, "values": [11086.85] },
-        "payables": { "page": 175, "values": [1026.35, 9967.30] },
+        "payables": { "page": 175, "values": [1026.35, 9967.3] },
         "cash": { "page": 174, "values": [289.77] },
-        "debt": { "page": 204, "values": [1000.00, 11928.77] },
+        "debt": { "page": 204, "values": [1000.0, 11928.77] },
         "equity": { "page": 174, "values": [46555.12] },
         "shares": { "page": 200, "values": [31475048] },
         "totalAssets": { "page": 174, "values": [77501.12] },
@@ -90,7 +125,7 @@
         "shares": { "page": 178, "values": [31475048] },
         "totalAssets": { "page": 152, "values": [77359.81] },
         "totalEquityAndLiabilities": { "page": 153, "values": [77359.81] },
-        "cfo": { "page": 155, "values": [5034.30] },
+        "cfo": { "page": 155, "values": [5034.3] },
         "investing": { "page": 155, "values": [-5119.07] },
         "financing": { "page": 155, "values": [11.24] },
         "openingCash": { "page": 155, "values": [493.35] },
@@ -108,7 +143,7 @@
         "pbt": { "page": 154, "values": [910.12] },
         "pat": { "page": 154, "values": [523.77] },
         "taxPaid": { "page": 155, "values": [-152.28] },
-        "capex": { "page": 155, "values": [3604.10] },
+        "capex": { "page": 155, "values": [3604.1] },
         "receivables": { "page": 152, "values": [17554.13] },
         "inventory": { "page": 152, "values": [10860.21] },
         "payables": { "page": 153, "values": [1017.71, 10336.07] },
@@ -130,23 +165,23 @@
       "periodEnd": "2022-03-31",
       "figures": {
         "revenue": { "page": 106, "values": [55640.46] },
-        "otherIncome": { "page": 106, "values": [693.30] },
+        "otherIncome": { "page": 106, "values": [693.3] },
         "financeCosts": { "page": 106, "values": [655.04] },
         "depreciation": { "page": 106, "values": [4447.16] },
         "pbt": { "page": 106, "values": [231.42] },
-        "pat": { "page": 106, "values": [119.00] },
+        "pat": { "page": 106, "values": [119.0] },
         "taxPaid": { "page": 107, "values": [681.31] },
         "capex": { "page": 107, "values": [3618.04] },
         "receivables": { "page": 104, "values": [13471.38] },
         "inventory": { "page": 104, "values": [8196.18] },
         "payables": { "page": 105, "values": [773.14, 8527.41] },
         "cash": { "page": 104, "values": [606.95] },
-        "debt": { "page": 108, "values": [3430.80, 4547.40] },
+        "debt": { "page": 108, "values": [3430.8, 4547.4] },
         "equity": { "page": 104, "values": [43828.19] },
         "shares": { "page": 128, "values": [31475048] },
         "totalAssets": { "page": 104, "values": [67662.85] },
         "totalEquityAndLiabilities": { "page": 105, "values": [67662.85] },
-        "cfo": { "page": 107, "values": [7276.70] },
+        "cfo": { "page": 107, "values": [7276.7] },
         "investing": { "page": 107, "values": [-5457.61] },
         "financing": { "page": 107, "values": [-2370.65] },
         "openingCash": { "page": 107, "values": [1158.51] },
@@ -154,5 +189,15 @@
       }
     }
   ],
-  "ownership": { "doc": "univ-igarashi-motors-shp2025q1", "page": 5, "date": "2025-06-30", "promoterShares": 23606288, "pledgedShares": 0, "pledgeStatement": { "page": 2, "quote": "Whether any shares held by promoters are encumbered under \"Pledged\"? No" } }
+  "ownership": {
+    "doc": "univ-igarashi-motors-shp2025q1",
+    "page": 5,
+    "date": "2025-06-30",
+    "promoterShares": 23606288,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "page": 2,
+      "quote": "Whether any shares held by promoters are encumbered under \"Pledged\"? No"
+    }
+  }
 }

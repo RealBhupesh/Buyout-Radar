@@ -10,14 +10,20 @@ import type { BuyBox, Research } from "./research";
 /** Funnel settings not already in the Buy Box. Size comes from the Buy Box. */
 /** Browser storage key; included in research backups. */
 export const FUNNEL_KEY = "buyout:funnel:v1";
-export type FunnelSettings = Omit<FunnelCriteria, "minMarketCap" | "maxMarketCap">;
+export type FunnelSettings = Omit<
+  FunnelCriteria,
+  "minMarketCap" | "maxMarketCap"
+>;
 export const DEFAULT_FUNNEL: FunnelSettings = {
   minFitScore: 60,
   maxNetDebtToEbitda: 2,
   maxDiscountToMarket: 0.1,
   minPromoterPct: 40,
 };
-export const funnelCriteria = (box: BuyBox, s: FunnelSettings): FunnelCriteria => ({
+export const funnelCriteria = (
+  box: BuyBox,
+  s: FunnelSettings,
+): FunnelCriteria => ({
   ...s,
   minMarketCap: box.minCap,
   maxMarketCap: box.maxCap,
@@ -27,7 +33,10 @@ export function isFunnelSettings(x: unknown): x is FunnelSettings {
   if (typeof x !== "object" || x === null) return false;
   const s = x as Record<string, unknown>;
   return (Object.keys(DEFAULT_FUNNEL) as (keyof FunnelSettings)[]).every(
-    (k) => typeof s[k] === "number" && Number.isFinite(s[k]) && (s[k] as number) >= 0,
+    (k) =>
+      typeof s[k] === "number" &&
+      Number.isFinite(s[k]) &&
+      (s[k] as number) >= 0,
   );
 }
 
@@ -52,7 +61,11 @@ export function funnelRow(r: Research): FunnelRow {
     complete && r.company.marketCap > 0
       ? (() => {
           try {
-            return maxEntryPrice(r.latest, r.company.adjustments, r.assumptions);
+            return maxEntryPrice(
+              r.latest,
+              r.company.adjustments,
+              r.assumptions,
+            );
           } catch {
             return null;
           }
@@ -63,8 +76,12 @@ export function funnelRow(r: Research): FunnelRow {
     dataComplete: complete,
     marketCap: r.company.marketCap > 0 ? r.company.marketCap : null,
     fitScore: complete ? r.fitScore : null,
-    netDebtToEbitda: complete ? qualityMetrics(r.company.financials).netDebtToEbitda : null,
-    hurdleDiscount: hurdle ? hurdle.equityValue / r.company.marketCap - 1 : null,
+    netDebtToEbitda: complete
+      ? qualityMetrics(r.company.financials).netDebtToEbitda
+      : null,
+    hurdleDiscount: hurdle
+      ? hurdle.equityValue / r.company.marketCap - 1
+      : null,
     promoterPct: r.company.promoterPct,
   };
 }

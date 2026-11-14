@@ -121,9 +121,13 @@ export function parsePdfManifest(input: unknown): PdfManifest {
     if (!/^[0-9a-f]{64}$/.test(sha256))
       throw new Error(`documents[${i}].sha256 must be 64 hex characters`);
     if (!Object.hasOwn(UNITS, d.units as string))
-      throw new Error(`documents[${i}].units must be one of ${Object.keys(UNITS).join(", ")}`);
+      throw new Error(
+        `documents[${i}].units must be one of ${Object.keys(UNITS).join(", ")}`,
+      );
     if (d.basis !== "standalone" && d.basis !== "consolidated")
-      throw new Error(`documents[${i}].basis must be standalone or consolidated`);
+      throw new Error(
+        `documents[${i}].basis must be standalone or consolidated`,
+      );
     return {
       id: text(d.id, `documents[${i}].id`),
       title: text(d.title, `documents[${i}].title`),
@@ -134,7 +138,8 @@ export function parsePdfManifest(input: unknown): PdfManifest {
     };
   });
   const docIds = new Set(documents.map((d) => d.id));
-  if (docIds.size !== documents.length) throw new Error("Duplicate document id");
+  if (docIds.size !== documents.length)
+    throw new Error("Duplicate document id");
   const knownDoc = (x: unknown, label: string) => {
     const s = text(x, label);
     if (!docIds.has(s)) throw new Error(`${label} names unknown document ${s}`);
@@ -148,7 +153,11 @@ export function parsePdfManifest(input: unknown): PdfManifest {
     const figures = {} as ManifestYear["figures"];
     for (const field of [...FIGURE_FIELDS, ...OPTIONAL_FIELDS]) {
       const f = y.figures[field];
-      if (f === undefined && (OPTIONAL_FIELDS as readonly string[]).includes(field)) continue;
+      if (
+        f === undefined &&
+        (OPTIONAL_FIELDS as readonly string[]).includes(field)
+      )
+        continue;
       if (!isRecord(f) || !Array.isArray(f.values))
         throw new Error(`years[${i}].figures.${field} required`);
       if (!f.values.every((v) => typeof v === "number" && Number.isFinite(v)))
@@ -173,8 +182,10 @@ export function parsePdfManifest(input: unknown): PdfManifest {
       throw new Error(`ownership.${k} must be a whole share count`);
   const ps = o.pledgeStatement,
     src = o.pledgeSource;
-  if (src !== undefined && !isRecord(src)) throw new Error("ownership.pledgeSource must be an object");
-  if (ps !== undefined && !isRecord(ps)) throw new Error("ownership.pledgeStatement must be an object");
+  if (src !== undefined && !isRecord(src))
+    throw new Error("ownership.pledgeSource must be an object");
+  if (ps !== undefined && !isRecord(ps))
+    throw new Error("ownership.pledgeStatement must be an object");
   return {
     id,
     name: text(input.name, "name"),
@@ -201,7 +212,9 @@ export function parsePdfManifest(input: unknown): PdfManifest {
       ...(isRecord(ps)
         ? {
             pledgeStatement: {
-              ...(ps.doc === undefined ? {} : { doc: knownDoc(ps.doc, "ownership.pledgeStatement.doc") }),
+              ...(ps.doc === undefined
+                ? {}
+                : { doc: knownDoc(ps.doc, "ownership.pledgeStatement.doc") }),
               page: positiveInt(ps.page, "ownership.pledgeStatement.page"),
               quote: text(ps.quote, "ownership.pledgeStatement.quote"),
             },

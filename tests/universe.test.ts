@@ -77,7 +77,10 @@ function fixture(years: number[], endMonth = "03-31"): PdfManifest {
       date: `${years.at(-1)}-${endMonth}`,
       promoterShares: 6_000_000,
       pledgedShares: 0,
-      pledgeStatement: { page: 9, quote: "No promoter shares are pledged or encumbered." },
+      pledgeStatement: {
+        page: 9,
+        quote: "No promoter shares are pledged or encumbered.",
+      },
     },
   });
 }
@@ -162,7 +165,9 @@ describe("buildCompany", () => {
 
   it("holds a hundredfold revenue year", async () => {
     const m = fixture(FIVE);
-    m.years[2].figures.revenue.values = [m.years[2].figures.revenue.values[0] * 100];
+    m.years[2].figures.revenue.values = [
+      m.years[2].figures.revenue.values[0] * 100,
+    ];
     const r = await buildCompany(m, pagesFor(m), price);
     expect(r.status).toBe("held");
     if (r.status === "held")
@@ -182,14 +187,19 @@ describe("buildCompany", () => {
     const m = fixture(FIVE);
     const restated = structuredClone(m.years[3]);
     restated.doc = "ar2026";
-    restated.figures.revenue.values = [restated.figures.revenue.values[0] * 1.03];
+    restated.figures.revenue.values = [
+      restated.figures.revenue.values[0] * 1.03,
+    ];
     m.years.push(restated);
     const r = await buildCompany(m, pagesFor(m), price);
     expect(r.status).toBe("held");
     if (r.status !== "held") return;
     expect(r.issues.some((i) => i.startsWith("restatement"))).toBe(true);
     const fy25 = r.company.financials.find((f) => f.year === 2025)!;
-    expect(fy25.revenue).toBeCloseTo(restated.figures.revenue.values[0] / 100, 2);
+    expect(fy25.revenue).toBeCloseTo(
+      restated.figures.revenue.values[0] / 100,
+      2,
+    );
   });
 
   it("labels a December year end by its period end", async () => {
@@ -302,7 +312,10 @@ describe("buildCompany disclosures", () => {
     expect(r.status).toBe("published");
     if (r.status !== "published") return;
     const debt = m.years[4].figures.debt.values.reduce((s, v) => s + v, 0);
-    expect(r.company.financials[4].debt).toBeCloseTo((debt + 13783.05) / 100, 2);
+    expect(r.company.financials[4].debt).toBeCloseTo(
+      (debt + 13783.05) / 100,
+      2,
+    );
   });
 
   it("keeps a tax refund negative", async () => {
@@ -326,7 +339,10 @@ describe("buildCompany disclosures", () => {
   it("holds a pledge statement that is not on its page", async () => {
     const m = fixture(FIVE);
     const source = pagesFor(m);
-    m.ownership.pledgeStatement = { page: 9, quote: "Promoter shares are pledged with lenders." };
+    m.ownership.pledgeStatement = {
+      page: 9,
+      quote: "Promoter shares are pledged with lenders.",
+    };
     const r = await buildCompany(m, source, price);
     expect(r.status).toBe("held");
     if (r.status === "held")
@@ -343,7 +359,9 @@ describe("buildCompany statements and exceptional items", () => {
       return {
         ...read,
         pages: read.pages.map((p) =>
-          p.page === 9 ? { ...p, text: p.text.replace(/(^|\s)0(\s|$)/g, " ") } : p,
+          p.page === 9
+            ? { ...p, text: p.text.replace(/(^|\s)0(\s|$)/g, " ") }
+            : p,
         ),
       };
     };
@@ -359,9 +377,15 @@ describe("buildCompany statements and exceptional items", () => {
     expect(r.status).toBe("published");
     if (r.status !== "published") return;
     const y = m.years[2].figures;
-    const v = (k: keyof typeof y) => (y[k]?.values ?? []).reduce((s, x) => s + x, 0);
+    const v = (k: keyof typeof y) =>
+      (y[k]?.values ?? []).reduce((s, x) => s + x, 0);
     expect(r.company.financials[2].ebitda).toBeCloseTo(
-      (v("pbt") + v("financeCosts") + v("depreciation") - v("otherIncome") - 7653.48) / 100,
+      (v("pbt") +
+        v("financeCosts") +
+        v("depreciation") -
+        v("otherIncome") -
+        7653.48) /
+        100,
       2,
     );
   });
@@ -373,13 +397,22 @@ describe("buildCompany pledge citations", () => {
     m.ownership.pledgedShares = 1_280_000;
     delete m.ownership.pledgeStatement;
     m.ownership.pledgeSource = { doc: "ar2025", page: 7 };
-    const base = pagesFor({ ...m, ownership: { ...m.ownership, pledgedShares: 0 } });
+    const base = pagesFor({
+      ...m,
+      ownership: { ...m.ownership, pledgedShares: 0 },
+    });
     const source: DocumentSource = async (doc) => {
       const read = await base(doc);
       const pages = read.pages.map((p) =>
-        p.page === 9 ? { ...p, text: p.text.replace(/(^|\s)0(\s|$)/g, " ") } : p,
+        p.page === 9
+          ? { ...p, text: p.text.replace(/(^|\s)0(\s|$)/g, " ") }
+          : p,
       );
-      if (doc.id === "ar2025") pages.push({ page: 7, text: "encumbrances on 12,80,000 equity shares" });
+      if (doc.id === "ar2025")
+        pages.push({
+          page: 7,
+          text: "encumbrances on 12,80,000 equity shares",
+        });
       return { ...read, pages };
     };
     const r = await buildCompany(m, source, price);

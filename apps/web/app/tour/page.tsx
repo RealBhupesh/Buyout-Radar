@@ -15,7 +15,11 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Start here" };
 
 export default async function Tour() {
-  const facts = tourFacts(await getCompanies(), COVERAGE, evaluation as RealEval);
+  const facts = tourFacts(
+    await getCompanies(),
+    COVERAGE,
+    evaluation as RealEval,
+  );
   const proofs = [
     {
       title: "Real companies, every figure sourced",
@@ -27,21 +31,24 @@ export default async function Tour() {
     {
       title: "A sourcing funnel, not a ranking",
       fact: `${facts.funnel.screened} screened → ${facts.funnel.shortlisted} shortlisted`,
-      detail: "Each company leaves at the first test it fails: data, size, quality, existing debt, price for a 20% IRR, or no control seller.",
+      detail:
+        "Each company leaves at the first test it fails: data, size, quality, existing debt, price for a 20% IRR, or no control seller.",
       href: "/#funnel-title",
       cta: "See the funnel",
     },
     {
-      title: "Measured AI extraction",
+      title: "AI extraction you can audit",
       fact: facts.accuracy,
-      detail: "Two models extract one-off items from annual-report notes; every amount must match its quoted sentence on the cited page. Accuracy is scored against a hand-labelled key on held-out reports.",
+      detail:
+        "Two models extract one-off items from annual-report notes; every amount must match its quoted sentence on the cited page. Accuracy is scored against a hand-labelled key on held-out reports.",
       href: "/methodology#evaluation",
       cta: "Read the method",
     },
     {
       title: "An investment judgment",
       fact: shanthiVerdict(shanthiScenario("base", DEFAULT_PREMIUM)),
-      detail: "Shanthi Gears, underwritten from five years of filings with a live, editable model and a formula-driven Excel export.",
+      detail:
+        "Shanthi Gears, underwritten from five years of filings with a live, editable model and a formula-driven Excel export.",
       href: SHANTHI_MODEL_PATH,
       cta: "Open the underwriting",
     },

@@ -26,10 +26,11 @@ export default function Methodology() {
         <section className="method-card">
           <h2>What is in this universe?</h2>
           <p>
-            Radar screens <strong>{coverage.published} listed Indian companies</strong>{" "}
-            with five years of standalone financials taken from their annual
-            reports. {coverage.method} A company with any open issue is held
-            back and listed <a href="#coverage">below</a>.
+            Radar screens{" "}
+            <strong>{coverage.published} listed Indian companies</strong> with
+            five years of standalone financials taken from their annual reports.{" "}
+            {coverage.method} A company with any open issue is held back and
+            listed <a href="#coverage">below</a>.
           </p>
           <p>
             The original <Link href="/demo">50-company fictional universe</Link>{" "}
@@ -159,8 +160,8 @@ export default function Methodology() {
         <h2>Coverage and held companies.</h2>
         <p>
           {coverage.attempted} companies attempted, {coverage.published}{" "}
-          published{coverage.builtAt ? `, built ${coverage.builtAt}` : ""}.
-          Held companies stay off Radar until every issue below is resolved.
+          published{coverage.builtAt ? `, built ${coverage.builtAt}` : ""}. Held
+          companies stay off Radar until every issue below is resolved.
         </p>
         {coverage.held.length + coverage.failed.length > 0 && (
           <ul className="coverage-list">

@@ -44,7 +44,9 @@ async function loadCompanies(id?: string): Promise<Company[]> {
   if (dataMode() === "universe") {
     if (!id) return UNIVERSE_COMPANIES;
     // Fictional companies stay reachable from the labelled /demo screen.
-    return [...UNIVERSE_COMPANIES, ...DEMO_COMPANIES].filter((c) => c.id === id);
+    return [...UNIVERSE_COMPANIES, ...DEMO_COMPANIES].filter(
+      (c) => c.id === id,
+    );
   }
   let query = researchDatabase()
     .from("companies")

@@ -102,7 +102,6 @@ it("exports the selected scenario with formula-backed results and explicit draft
   ).toBe(404);
 });
 
-
 it("states a pass verdict when the hurdle price is below the offer", () => {
   const s = shanthiScenario("base", 20);
   expect(shanthiVerdict(s)).toBe(

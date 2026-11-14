@@ -13,7 +13,16 @@ const criteria: FunnelCriteria = {
   maxDiscountToMarket: 0.1,
   minPromoterPct: 40,
 };
-type Cells = [string, boolean, number | null, number | null, number | null, number | null, number | null, string];
+type Cells = [
+  string,
+  boolean,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
+  number | null,
+  string,
+];
 const table: Cells[] = [
   ["r1", false, 1000, 70, 0.5, 0.08, 62, "data"],
   ["r2", true, 9000, 70, 0.5, 0.08, 62, "size"],
@@ -26,7 +35,15 @@ const table: Cells[] = [
   ["r9", true, 1000, 70, 0.5, 0.08, 62, "shortlist"],
 ];
 const rows: FunnelRow[] = table.map(
-  ([id, dataComplete, marketCap, fitScore, netDebtToEbitda, hurdleDiscount, promoterPct]) => ({
+  ([
+    id,
+    dataComplete,
+    marketCap,
+    fitScore,
+    netDebtToEbitda,
+    hurdleDiscount,
+    promoterPct,
+  ]) => ({
     id,
     dataComplete,
     marketCap,
@@ -40,7 +57,9 @@ const rows: FunnelRow[] = table.map(
 describe("screenFunnel", () => {
   it("places each company at its first failing stage", () => {
     const result = screenFunnel(rows, criteria);
-    expect(result.rows).toEqual(table.map(([id, , , , , , , exit]) => ({ id, exit })));
+    expect(result.rows).toEqual(
+      table.map(([id, , , , , , , exit]) => ({ id, exit })),
+    );
     expect(result.counts).toEqual({
       data: 1,
       size: 1,
@@ -68,17 +87,30 @@ import { funnelRow } from "../apps/web/lib/funnel";
 describe("funnelRow", () => {
   it("prices the hurdle against market value", () => {
     const r = analyze(DEMO_COMPANIES[0]);
-    const hurdle = maxEntryPrice(r.latest, r.company.adjustments, r.assumptions)!;
+    const hurdle = maxEntryPrice(
+      r.latest,
+      r.company.adjustments,
+      r.assumptions,
+    )!;
     const row = funnelRow(r);
     expect(row.dataComplete).toBe(true);
-    expect(row.hurdleDiscount).toBeCloseTo(hurdle.equityValue / r.company.marketCap - 1, 10);
+    expect(row.hurdleDiscount).toBeCloseTo(
+      hurdle.equityValue / r.company.marketCap - 1,
+      10,
+    );
     expect(row.fitScore).toBe(r.fitScore);
     expect(row.promoterPct).toBe(r.company.promoterPct);
-    expect(row.netDebtToEbitda).toBeCloseTo((r.latest.debt - r.latest.cash) / r.latest.ebitda, 10);
+    expect(row.netDebtToEbitda).toBeCloseTo(
+      (r.latest.debt - r.latest.cash) / r.latest.ebitda,
+      10,
+    );
   });
 
   it("marks a company with open issues as incomplete", () => {
-    const company = { ...DEMO_COMPANIES[1], qualityIssues: ["FY2026: missing revenue provenance"] };
+    const company = {
+      ...DEMO_COMPANIES[1],
+      qualityIssues: ["FY2026: missing revenue provenance"],
+    };
     const row = funnelRow(analyze(company));
     expect(row).toMatchObject({
       dataComplete: false,

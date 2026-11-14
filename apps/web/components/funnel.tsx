@@ -17,10 +17,20 @@ const LABELS: Record<FunnelExit, string> = {
   shortlist: "Shortlist",
 };
 
-const FIELDS: { key: keyof FunnelSettings; label: string; step: number; scale?: number }[] = [
+const FIELDS: {
+  key: keyof FunnelSettings;
+  label: string;
+  step: number;
+  scale?: number;
+}[] = [
   { key: "minFitScore", label: "Min fit score", step: 5 },
   { key: "maxNetDebtToEbitda", label: "Max net debt / EBITDA", step: 0.25 },
-  { key: "maxDiscountToMarket", label: "Max discount to market %", step: 5, scale: 100 },
+  {
+    key: "maxDiscountToMarket",
+    label: "Max discount to market %",
+    step: 5,
+    scale: 100,
+  },
   { key: "minPromoterPct", label: "Min promoter holding %", step: 5 },
 ];
 
@@ -66,10 +76,14 @@ export function SourcingFunnel({
               >
                 <span className="funnel-label">{LABELS[stage]}</span>
                 <span className="funnel-bar" aria-hidden>
-                  <i style={{ width: `${total ? (100 * before) / total : 0}%` }} />
+                  <i
+                    style={{ width: `${total ? (100 * before) / total : 0}%` }}
+                  />
                 </span>
                 <strong className="funnel-count">{left}</strong>
-                <span className="funnel-rule">{stageRule(stage, criteria)}</span>
+                <span className="funnel-rule">
+                  {stageRule(stage, criteria)}
+                </span>
               </button>
             </li>
           );
@@ -79,7 +93,8 @@ export function SourcingFunnel({
         <summary>Funnel tests</summary>
         <p className="fine-print">
           Size uses the Buy Box market-value range. Price is the hurdle equity
-          value for a 20% IRR under base assumptions against recorded market value.
+          value for a 20% IRR under base assumptions against recorded market
+          value.
         </p>
         <div className="funnel-inputs">
           {FIELDS.map(({ key, label, step, scale = 1 }) => (

@@ -105,7 +105,11 @@ export function Radar({
   }, []);
   const set = (next: Partial<BuyBox>) =>
     box.setValue({ ...box.value, ...next });
-  const funnelSettings = useStored(FUNNEL_KEY, DEFAULT_FUNNEL, isFunnelSettings);
+  const funnelSettings = useStored(
+    FUNNEL_KEY,
+    DEFAULT_FUNNEL,
+    isFunnelSettings,
+  );
   const [exit, setExit] = useState<FunnelExit | null>(null);
   const funnelInputs = useMemo(() => research.map(funnelRow), [research]);
   const criteria = funnelCriteria(box.value, funnelSettings.value);
@@ -113,8 +117,12 @@ export function Radar({
   const exitIds = exit
     ? new Set(funnel.rows.filter((r) => r.exit === exit).map((r) => r.id))
     : null;
-  const visible = exitIds ? rows.filter((r) => exitIds.has(r.company.id)) : rows;
-  const hurdleDiscounts = new Map(funnelInputs.map((f) => [f.id, f.hurdleDiscount]));
+  const visible = exitIds
+    ? rows.filter((r) => exitIds.has(r.company.id))
+    : rows;
+  const hurdleDiscounts = new Map(
+    funnelInputs.map((f) => [f.id, f.hurdleDiscount]),
+  );
   return (
     <div className="page radar-page">
       <header className="page-heading">

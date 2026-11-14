@@ -55,7 +55,9 @@ async function main() {
       const pattern = new RegExp(rest.join(" "), "i");
       for (const p of pages)
         if (pattern.test(p.text))
-          console.log(`p.${p.page}: ${p.text.replace(/\s+/g, " ").slice(0, 160)}`);
+          console.log(
+            `p.${p.page}: ${p.text.replace(/\s+/g, " ").slice(0, 160)}`,
+          );
     } else {
       const [from, to = from] = rest.map(Number);
       for (const p of pages.filter((p) => p.page >= from && p.page <= to))
@@ -64,7 +66,8 @@ async function main() {
     return;
   }
   if (command === "check") {
-    if (!path) throw new Error("Usage: npm run universe -- check <manifest.json>");
+    if (!path)
+      throw new Error("Usage: npm run universe -- check <manifest.json>");
     const r = await checkOne(path);
     console.log(
       JSON.stringify(

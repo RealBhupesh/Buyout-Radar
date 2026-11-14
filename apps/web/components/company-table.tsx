@@ -58,7 +58,10 @@ export function CompanyTable({
               <th scope="col">Cash conversion</th>
               <th scope="col">Model IRR</th>
               {hurdleDiscounts && (
-                <th scope="col" title="Equity value that earns a 20% IRR under base assumptions, against recorded market value">
+                <th
+                  scope="col"
+                  title="Equity value that earns a 20% IRR under base assumptions, against recorded market value"
+                >
                   Price for 20% IRR vs market
                 </th>
               )}

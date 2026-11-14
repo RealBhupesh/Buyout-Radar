@@ -16,7 +16,11 @@ export interface RealEval {
   promptVersion: string;
   reports: number;
   labels: number;
-  accepted: { precision: number | null; recall: number | null; f1: number | null };
+  accepted: {
+    precision: number | null;
+    recall: number | null;
+    f1: number | null;
+  };
   acceptedOrReview: { recall: number | null };
   reviewRate: number | null;
   /** Counted automatically; classify each by hand in `notes` after the run. */
@@ -37,7 +41,10 @@ export function evaluate(
   promptVersion: string,
 ): RealEval {
   const expected = runs.flatMap((r) =>
-    r.report.labels.map(({ key, amount }) => ({ key: `${r.report.id}/${key}`, amount })),
+    r.report.labels.map(({ key, amount }) => ({
+      key: `${r.report.id}/${key}`,
+      amount,
+    })),
   );
   const pick = (statuses: RoutedItem["status"][]) =>
     runs.flatMap((r) =>
@@ -57,7 +64,11 @@ export function evaluate(
     promptVersion,
     reports: runs.length,
     labels: expected.length,
-    accepted: { precision: accepted.precision, recall: accepted.recall, f1: accepted.f1 },
+    accepted: {
+      precision: accepted.precision,
+      recall: accepted.recall,
+      f1: accepted.f1,
+    },
     acceptedOrReview: { recall: broad.recall },
     reviewRate: routed.length
       ? routed.filter((r) => r.status === "review").length / routed.length
@@ -77,21 +88,30 @@ export function evaluate(
  */
 export function validateKey(key: KeyReport[]): string[] {
   const issues: string[] = [];
-  if (key.length !== 12) issues.push(`Answer key needs 12 reports, has ${key.length}`);
-  if (new Set(key.map((r) => r.id)).size !== key.length) issues.push("Duplicate report id");
+  if (key.length !== 12)
+    issues.push(`Answer key needs 12 reports, has ${key.length}`);
+  if (new Set(key.map((r) => r.id)).size !== key.length)
+    issues.push("Duplicate report id");
   const bySha = [...key].sort((a, b) => a.pdfSha256.localeCompare(b.pdfSha256));
   bySha.forEach((r, i) => {
     const want = i < 4 ? "dev" : "heldout";
     if (r.split !== want)
-      issues.push(`${r.id}: split must be ${want} (four lowest fingerprints are dev)`);
+      issues.push(
+        `${r.id}: split must be ${want} (four lowest fingerprints are dev)`,
+      );
   });
   for (const r of key) {
-    if (!/^[0-9a-f]{64}$/.test(r.pdfSha256)) issues.push(`${r.id}: pdfSha256 invalid`);
-    if (!r.url.startsWith("https://")) issues.push(`${r.id}: url must be https`);
+    if (!/^[0-9a-f]{64}$/.test(r.pdfSha256))
+      issues.push(`${r.id}: pdfSha256 invalid`);
+    if (!r.url.startsWith("https://"))
+      issues.push(`${r.id}: url must be https`);
     for (const l of r.labels) {
-      if (!Number.isInteger(l.page) || l.page < 1) issues.push(`${r.id}: label page invalid`);
-      if (!l.quote.trim()) issues.push(`${r.id}: label on p.${l.page} has no quote`);
-      if (!Number.isFinite(l.amount)) issues.push(`${r.id}: label amount invalid`);
+      if (!Number.isInteger(l.page) || l.page < 1)
+        issues.push(`${r.id}: label page invalid`);
+      if (!l.quote.trim())
+        issues.push(`${r.id}: label on p.${l.page} has no quote`);
+      if (!Number.isFinite(l.amount))
+        issues.push(`${r.id}: label amount invalid`);
     }
   }
   return issues;
