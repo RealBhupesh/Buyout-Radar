@@ -1,0 +1,302 @@
+import type {
+  Company,
+  FinancialYear,
+  SourceRef,
+} from "../../packages/engine/src/types";
+import { impliedEntryMultiple } from "../../packages/engine/src/takeprivate";
+import { validateCompany, type AccountingCheck } from "../ingest/checks";
+import type { Page } from "../ai/schema";
+import {
+  FIGURE_FIELDS,
+  UNITS,
+  numberPattern,
+  type FigureField,
+  type ManifestDocument,
+  type ManifestYear,
+  type PdfManifest,
+} from "./manifest";
+
+/** Reads one document: its actual fingerprint and its pages. */
+export type DocumentSource = (
+  doc: ManifestDocument,
+) => Promise<{ sha256: string; pages: Page[] }>;
+export interface MarketPrice {
+  date: string;
+  close: number;
+  url: string;
+  sha256: string;
+}
+/** Closing price on, or within seven days before, `periodEnd`; null if none. */
+export type PriceSource = (
+  m: PdfManifest,
+  periodEnd: string,
+) => Promise<MarketPrice | null>;
+
+export type BuildResult =
+  | { status: "published"; company: Company }
+  | { status: "held"; company: Company; issues: string[] }
+  | { status: "failed"; id: string; reason: string };
+
+const cents = (x: number) => Math.round(x * 100) / 100;
+const sum = (xs: number[]) => xs.reduce((s, x) => s + x, 0);
+const fiscalYear = (periodEnd: string) => Number(periodEnd.slice(0, 4));
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b),
+    m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/** Which manifest figure each engine field is read from (and cited to). */
+const CITED: Record<Exclude<keyof FinancialYear, "year">, FigureField> = {
+  revenue: "revenue",
+  ebitda: "pbt",
+  depreciation: "depreciation",
+  interest: "financeCosts",
+  taxPaid: "taxPaid",
+  pat: "pat",
+  receivables: "receivables",
+  inventory: "inventory",
+  payables: "payables",
+  capex: "capex",
+  cash: "cash",
+  debt: "debt",
+  equity: "equity",
+  shares: "shares",
+};
+
+export async function buildCompany(
+  m: PdfManifest,
+  source: DocumentSource,
+  price: PriceSource,
+): Promise<BuildResult> {
+  try {
+    const docs = new Map(m.documents.map((d) => [d.id, d]));
+    const issues: string[] = [];
+    const crore = (y: ManifestYear, f: FigureField) =>
+      f === "shares"
+        ? sum(y.figures.shares.values)
+        : sum(y.figures[f].values) * UNITS[docs.get(y.doc)!.units];
+
+    // One entry per fiscal year; a later filing replaces an earlier one.
+    const docEnd = (id: string) =>
+      m.years
+        .filter((y) => y.doc === id)
+        .map((y) => y.periodEnd)
+        .sort()
+        .at(-1)!;
+    const byYear = new Map<number, ManifestYear>();
+    for (const y of [...m.years].sort((a, b) =>
+      docEnd(a.doc).localeCompare(docEnd(b.doc)),
+    )) {
+      const fy = fiscalYear(y.periodEnd),
+        earlier = byYear.get(fy);
+      if (earlier)
+        for (const f of ["revenue", "pat"] as const) {
+          const before = crore(earlier, f),
+            after = crore(y, f);
+          const change = Math.abs(after - before) / Math.max(Math.abs(before), 1e-9);
+          if (change > 0.01)
+            issues.push(
+              `restatement: FY${fy} ${f} differs ${(change * 100).toFixed(1)}% between ${earlier.doc} and ${y.doc}; later filing kept`,
+            );
+        }
+      byYear.set(fy, y);
+    }
+    const kept = [...byYear.entries()]
+      .sort(([a], [b]) => a - b)
+      .slice(-5)
+      .map(([, y]) => y);
+    if (kept.length < 3)
+      return {
+        status: "failed",
+        id: m.id,
+        reason: `only ${kept.length} fiscal years`,
+      };
+    if (kept.length < 5)
+      issues.push(`history: only ${kept.length} fiscal years`);
+
+    // Fingerprints first: nothing is read from a document that changed.
+    const needed = new Set([...kept.map((y) => y.doc), m.ownership.doc]);
+    const pages = new Map<string, Page[]>();
+    for (const id of needed) {
+      const doc = docs.get(id)!;
+      const read = await source(doc);
+      if (read.sha256.toLowerCase() !== doc.sha256)
+        return {
+          status: "failed",
+          id: m.id,
+          reason: `fingerprint mismatch for ${id}; re-check the document before updating its fingerprint`,
+        };
+      pages.set(id, read.pages);
+    }
+    const printed = (docId: string, page: number, value: number) => {
+      const text = pages
+        .get(docId)!
+        .find((p) => p.page === page)
+        ?.text.replaceAll(",", "");
+      return text !== undefined && numberPattern(value).test(text);
+    };
+    for (const y of kept)
+      for (const f of FIGURE_FIELDS)
+        for (const v of y.figures[f].values)
+          if (!printed(y.doc, y.figures[f].page, v))
+            issues.push(
+              `unverified: FY${fiscalYear(y.periodEnd)} ${f} ${v} not found on ${y.doc} p.${y.figures[f].page}`,
+            );
+    for (const k of ["promoterShares", "pledgedShares"] as const)
+      if (!printed(m.ownership.doc, m.ownership.page, m.ownership[k]))
+        issues.push(
+          `unverified: ${k} ${m.ownership[k]} not found on ${m.ownership.doc} p.${m.ownership.page}`,
+        );
+
+    const bases = new Set(kept.map((y) => docs.get(y.doc)!.basis));
+    if (bases.size > 1) issues.push("basis: mixes standalone and consolidated");
+    const mid = median(kept.map((y) => crore(y, "revenue")));
+    for (const y of kept) {
+      const ratio = crore(y, "revenue") / mid;
+      if (ratio > 50 || ratio < 1 / 50)
+        issues.push(
+          `unit: FY${fiscalYear(y.periodEnd)} revenue is ${ratio.toFixed(1)}× the median year`,
+        );
+    }
+
+    const financials: FinancialYear[] = kept.map((y) => {
+      const c = (f: FigureField) => cents(crore(y, f));
+      return {
+        year: fiscalYear(y.periodEnd),
+        revenue: c("revenue"),
+        ebitda: cents(
+          crore(y, "pbt") +
+            crore(y, "financeCosts") +
+            crore(y, "depreciation") -
+            crore(y, "otherIncome"),
+        ),
+        depreciation: c("depreciation"),
+        interest: c("financeCosts"),
+        taxPaid: Math.abs(c("taxPaid")),
+        pat: c("pat"),
+        receivables: c("receivables"),
+        inventory: c("inventory"),
+        payables: c("payables"),
+        capex: Math.abs(c("capex")),
+        cash: c("cash"),
+        debt: c("debt"),
+        equity: c("equity"),
+        shares: crore(y, "shares"),
+      };
+    });
+    const checks: AccountingCheck[] = kept.flatMap((y) => {
+      const fy = fiscalYear(y.periodEnd);
+      return [
+        {
+          label: `FY${fy} balance sheet`,
+          kind: "balance-sheet" as const,
+          actual: crore(y, "totalAssets"),
+          expected: crore(y, "totalEquityAndLiabilities"),
+          tolerance: 0.02,
+        },
+        {
+          label: `FY${fy} cash roll-forward`,
+          kind: "cash-rollforward" as const,
+          actual: crore(y, "closingCash"),
+          expected:
+            crore(y, "openingCash") +
+            crore(y, "cfo") +
+            crore(y, "investing") +
+            crore(y, "financing"),
+          tolerance: 0.05,
+        },
+      ];
+    });
+
+    const latest = kept.at(-1)!,
+      base = financials.at(-1)!;
+    const market = await price(m, latest.periodEnd);
+    if (!market)
+      issues.push(
+        `price-date: no NSE close within seven days before ${latest.periodEnd}`,
+      );
+    const marketCap = market ? cents((market.close * base.shares) / 1e7) : 0;
+    let entryMultiple = 0;
+    if (marketCap > 0 && base.ebitda > 0)
+      entryMultiple = impliedEntryMultiple(
+        { marketCap, debt: base.debt, cash: base.cash, ebitda: base.ebitda },
+        0.2,
+      );
+    if (!(entryMultiple > 0 && entryMultiple <= 100))
+      issues.push(
+        "valuation: no usable market multiple (latest EBITDA or market value not positive)",
+      );
+    const first = financials[0];
+    const span = base.year - first.year;
+    const cagr =
+      span > 0 && first.revenue > 0
+        ? (base.revenue / first.revenue) ** (1 / span) - 1
+        : 0;
+
+    const ref = (
+      field: SourceRef["field"],
+      year: number,
+      doc: ManifestDocument,
+      page: number,
+    ): SourceRef => ({
+      field,
+      year,
+      filingId: doc.sha256,
+      page,
+      url: `${doc.url}#page=${page}`,
+      title: doc.title,
+      kind: "filing",
+    });
+    const sources: SourceRef[] = kept.flatMap((y) =>
+      (Object.keys(CITED) as (keyof typeof CITED)[]).map((field) =>
+        ref(
+          field,
+          fiscalYear(y.periodEnd),
+          docs.get(y.doc)!,
+          y.figures[CITED[field]].page,
+        ),
+      ),
+    );
+    const ownershipDoc = docs.get(m.ownership.doc)!;
+    sources.push(
+      ref("promoterPct", base.year, ownershipDoc, m.ownership.page),
+      ref("pledgedPct", base.year, ownershipDoc, m.ownership.page),
+    );
+    if (market)
+      sources.push({
+        field: "marketCap",
+        year: base.year,
+        filingId: market.sha256,
+        page: 1,
+        url: market.url,
+        title: `NSE closing price ${market.date}`,
+        kind: "filing",
+      });
+
+    const company: Company = {
+      id: m.id,
+      name: m.name,
+      ticker: m.ticker,
+      sector: m.sector,
+      description: m.description,
+      marketCap,
+      promoterPct: (100 * m.ownership.promoterShares) / base.shares,
+      pledgedPct: (100 * m.ownership.pledgedShares) / base.shares,
+      entryMultiple: entryMultiple > 0 && entryMultiple <= 100 ? cents(entryMultiple) : 0,
+      growthRate: Math.round(Math.min(0.15, Math.max(-0.05, cagr)) * 1000) / 1000,
+      financials,
+      adjustments: [],
+      sources,
+      dataKind: "verified",
+      qualityIssues: [],
+    };
+    const all = [...new Set([...issues, ...validateCompany(company, checks)])];
+    company.qualityIssues = all;
+    return all.length
+      ? { status: "held", company, issues: all }
+      : { status: "published", company };
+  } catch (e) {
+    return { status: "failed", id: m.id, reason: (e as Error).message };
+  }
+}

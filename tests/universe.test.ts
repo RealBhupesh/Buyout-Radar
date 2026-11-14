@@ -1,0 +1,277 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildCompany,
+  type DocumentSource,
+  type PriceSource,
+} from "../pipeline/universe/build";
+import {
+  FIGURE_FIELDS,
+  numberPattern,
+  parsePdfManifest,
+  type FigureField,
+  type PdfManifest,
+} from "../pipeline/universe/manifest";
+import type { Page } from "../pipeline/ai/schema";
+
+const SHA = (n: number) => String(n).padStart(64, "a");
+
+/** One year of internally consistent figures, printed in lakhs. */
+function yearFigures(revenueLakh: number): Record<FigureField, number[]> {
+  const r = revenueLakh;
+  return {
+    revenue: [r],
+    otherIncome: [r * 0.02],
+    financeCosts: [r * 0.01],
+    depreciation: [r * 0.03],
+    pbt: [r * 0.15],
+    pat: [r * 0.11],
+    taxPaid: [r * 0.04],
+    capex: [r * 0.05],
+    receivables: [r * 0.2],
+    inventory: [r * 0.15],
+    payables: [r * 0.06, r * 0.04],
+    cash: [r * 0.05],
+    debt: [r * 0.1, r * 0.05],
+    equity: [r * 0.6],
+    shares: [10_000_000],
+    totalAssets: [r * 1.1],
+    totalEquityAndLiabilities: [r * 1.1],
+    cfo: [r * 0.12],
+    investing: [-r * 0.05],
+    financing: [-r * 0.06],
+    openingCash: [r * 0.04],
+    closingCash: [r * 0.05],
+  };
+}
+
+function fixture(years: number[], endMonth = "03-31"): PdfManifest {
+  return parsePdfManifest({
+    id: "univ-test",
+    name: "Test Gears",
+    ticker: "TESTGEAR",
+    isin: "INE000A01000",
+    sector: "Industrials",
+    description: "Fixture company.",
+    documents: years.map((y, i) => ({
+      id: `ar${y}`,
+      title: `Annual report FY${y}`,
+      url: `https://example.com/ar${y}.pdf`,
+      sha256: SHA(i),
+      units: "lakh",
+      basis: "standalone",
+    })),
+    years: years.map((y, i) => ({
+      doc: `ar${y}`,
+      periodEnd: `${y}-${endMonth}`,
+      figures: Object.fromEntries(
+        Object.entries(yearFigures(30_000 * 1.08 ** i)).map(([k, values]) => [
+          k,
+          { page: 5, values: values.map((v) => Math.round(v * 100) / 100) },
+        ]),
+      ),
+    })),
+    ownership: {
+      doc: `ar${years.at(-1)}`,
+      page: 9,
+      date: `${years.at(-1)}-${endMonth}`,
+      promoterShares: 6_000_000,
+      pledgedShares: 0,
+    },
+  });
+}
+
+/** Prints every figure of the manifest on its cited page, so all verify. */
+function pagesFor(manifest: PdfManifest): DocumentSource {
+  const m = structuredClone(manifest); // pages as printed now, not after later edits
+  return async (doc) => {
+    const printed: Record<number, string[]> = {};
+    for (const y of m.years.filter((y) => y.doc === doc.id))
+      for (const f of FIGURE_FIELDS)
+        for (const v of y.figures[f].values)
+          (printed[y.figures[f].page] ??= []).push(
+            Math.abs(v).toLocaleString("en-IN", { minimumFractionDigits: 2 }),
+          );
+    if (m.ownership.doc === doc.id)
+      (printed[m.ownership.page] ??= []).push(
+        String(m.ownership.promoterShares),
+        String(m.ownership.pledgedShares),
+      );
+    const pages: Page[] = Object.entries(printed).map(([page, text]) => ({
+      page: Number(page),
+      text: text.join("  "),
+    }));
+    return { sha256: doc.sha256, pages };
+  };
+}
+
+const price: PriceSource = async (_m, periodEnd) => ({
+  date: periodEnd,
+  close: 450,
+  url: "https://archives.nseindia.com/content/cm/x.csv.zip",
+  sha256: SHA(99),
+});
+const FIVE = [2022, 2023, 2024, 2025, 2026];
+
+describe("numberPattern", () => {
+  it("matches a printed amount with Indian grouping and trailing zero", () => {
+    expect(numberPattern(43.1).test("Revenue 43.10 rest")).toBe(true);
+    expect(numberPattern(33707.12).test("33707.12")).toBe(true);
+    expect(numberPattern(33707.12).test("133707.12")).toBe(false);
+    expect(numberPattern(-5.5).test("(5.50)")).toBe(true);
+  });
+});
+
+describe("buildCompany", () => {
+  it("publishes five clean years", async () => {
+    const m = fixture(FIVE);
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("published");
+    if (r.status !== "published") return;
+    expect(r.company.financials.map((f) => f.year)).toEqual(FIVE);
+    expect(r.company.sources.every((s) => s.kind === "filing")).toBe(true);
+    expect(r.company.dataKind).toBe("verified");
+    expect(r.company.qualityIssues).toEqual([]);
+    // 30,000 lakh = 300 crore; EBITDA = PBT + finance costs + D&A - other income
+    expect(r.company.financials[0].revenue).toBeCloseTo(300, 2);
+    expect(r.company.financials[0].ebitda).toBeCloseTo(300 * 0.17, 2);
+    expect(r.company.marketCap).toBeCloseTo((450 * 10_000_000) / 1e7, 6);
+    expect(r.company.promoterPct).toBeCloseTo(60, 6);
+  });
+
+  it("holds four clean years", async () => {
+    const m = fixture(FIVE.slice(1));
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.join(" ")).toMatch(/four|4 fiscal years/i);
+  });
+
+  it("fails two years", async () => {
+    const m = fixture([2025, 2026]);
+    expect((await buildCompany(m, pagesFor(m), price)).status).toBe("failed");
+  });
+
+  it("holds a hundredfold revenue year", async () => {
+    const m = fixture(FIVE);
+    m.years[2].figures.revenue.values = [m.years[2].figures.revenue.values[0] * 100];
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("unit"))).toBe(true);
+  });
+
+  it("holds mixed standalone and consolidated", async () => {
+    const m = fixture(FIVE);
+    m.documents[0].basis = "consolidated";
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("basis"))).toBe(true);
+  });
+
+  it("keeps the later filing on a 3% restatement", async () => {
+    const m = fixture(FIVE);
+    const restated = structuredClone(m.years[3]);
+    restated.doc = "ar2026";
+    restated.figures.revenue.values = [restated.figures.revenue.values[0] * 1.03];
+    m.years.push(restated);
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status !== "held") return;
+    expect(r.issues.some((i) => i.startsWith("restatement"))).toBe(true);
+    const fy25 = r.company.financials.find((f) => f.year === 2025)!;
+    expect(fy25.revenue).toBeCloseTo(restated.figures.revenue.values[0] / 100, 2);
+  });
+
+  it("labels a December year end by its period end", async () => {
+    const m = fixture([2021, 2022, 2023, 2024, 2025], "12-31");
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("published");
+    if (r.status === "published")
+      expect(r.company.financials.at(-1)!.year).toBe(2025);
+  });
+
+  it("fails on a fingerprint mismatch", async () => {
+    const m = fixture(FIVE);
+    const source: DocumentSource = async (doc) => ({
+      ...(await pagesFor(m)(doc)),
+      sha256: SHA(42),
+    });
+    const r = await buildCompany(m, source, price);
+    expect(r.status).toBe("failed");
+    if (r.status === "failed") expect(r.reason).toMatch(/fingerprint/);
+  });
+
+  it("holds a figure that is not on its cited page", async () => {
+    const m = fixture(FIVE);
+    const source = pagesFor(m);
+    m.years[4].figures.pat.values = [12345.67];
+    const r = await buildCompany(m, source, price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("unverified"))).toBe(true);
+  });
+
+  it("holds a year whose cash does not roll forward", async () => {
+    const m = fixture(FIVE);
+    m.years[1].figures.cfo.values = [m.years[1].figures.cfo.values[0] + 500];
+    const r = await buildCompany(m, pagesFor(m), price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.join(" ")).toMatch(/reconciliation failed/);
+  });
+
+  it("holds when no market price is available", async () => {
+    const m = fixture(FIVE);
+    const r = await buildCompany(m, pagesFor(m), async () => null);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.some((i) => i.startsWith("price-date"))).toBe(true);
+  });
+
+  it("rejects a manifest with a missing figure", () => {
+    const m = fixture(FIVE) as unknown as { years: { figures: object }[] };
+    delete (m.years[0].figures as Record<string, unknown>).pat;
+    expect(() => parsePdfManifest(m)).toThrow(/pat/);
+  });
+});
+
+import { nseClose } from "../pipeline/universe/sources";
+import { summarize } from "../pipeline/universe/run";
+
+describe("nseClose", () => {
+  const csv = [
+    "TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,ClsPric",
+    "2026-03-30,2026-03-30,CM,NSE,STK,1,INE631A01022,SHANTIGEAR,EQ,431.30",
+    "2026-03-30,2026-03-30,CM,NSE,STK,2,INE631A01022,SHANTIGEAR,BE,430.00",
+  ].join("\n");
+  it("reads the EQ close for an ISIN", () => {
+    expect(nseClose(csv, "INE631A01022")).toBe(431.3);
+  });
+  it("returns null for an absent ISIN", () => {
+    expect(nseClose(csv, "INE000000000")).toBeNull();
+  });
+});
+
+describe("summarize", () => {
+  it("report counts add up", () => {
+    const m = fixture(FIVE);
+    const company = { id: "a" } as never;
+    const report = summarize(
+      [
+        { status: "published", company },
+        { status: "held", company: { id: "b" } as never, issues: ["x"] },
+        { status: "failed", id: "c", reason: "y" },
+      ],
+      "2026-11-14",
+    );
+    expect(m.id).toBe("univ-test");
+    expect(report).toMatchObject({
+      builtAt: "2026-11-14",
+      attempted: 3,
+      published: 1,
+      held: [{ id: "b", issues: ["x"] }],
+      failed: [{ id: "c", reason: "y" }],
+    });
+  });
+});
