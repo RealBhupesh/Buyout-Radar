@@ -6,6 +6,7 @@ import { Glyph, Mark } from "./icons";
 import { PanelDialog } from "./dialog";
 import { COVERAGE as coverage } from "../lib/coverage";
 const destinations = [
+  { href: "/tour", label: "Start here", icon: "arrow" as const },
   { href: "/", label: "Opportunity radar", icon: "radar" as const },
   { href: "/pilot", label: "Filing pilot", icon: "book" as const },
   { href: "/watchlist", label: "Saved research", icon: "save" as const },

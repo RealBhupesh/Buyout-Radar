@@ -2152,3 +2152,19 @@ button:disabled {
   padding-left: 18px;
   font-size: 14px;
 }
+.tour-proofs {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+.tour-step {
+  font-variant-numeric: tabular-nums;
+  color: var(--rust);
+  font-weight: 500;
+}
+.tour-fact {
+  font-size: 17px;
+  line-height: 1.35;
+}

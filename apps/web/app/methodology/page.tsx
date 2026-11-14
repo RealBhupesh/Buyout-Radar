@@ -229,7 +229,7 @@ export default function Methodology() {
           </tbody>
         </table>
       </section>
-      <section className="method-section">
+      <section className="method-section" id="evaluation">
         <h2>Quote it, or it does not count.</h2>
         <p>
           The annual-report pipeline selects relevant pages in code, then sends
