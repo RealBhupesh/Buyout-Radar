@@ -234,3 +234,19 @@ describe("backup validation and merging", () => {
     expect(local[note]).toBe("Local note");
   });
 });
+
+import { DEFAULT_FUNNEL } from "../apps/web/lib/funnel";
+
+it("backs up and restores the funnel thresholds", () => {
+  const settings = { ...DEFAULT_FUNNEL, minFitScore: 70 };
+  const backup = createBackup({ "buyout:funnel:v1": settings });
+  expect(backup.values["buyout:funnel:v1"]).toEqual(settings);
+  const merged = mergeBackup({ "buyout:funnel:v1": DEFAULT_FUNNEL }, backup);
+  expect(merged.conflicts).toEqual(["Funnel tests"]);
+});
+
+it("refuses malformed funnel thresholds in a backup", () => {
+  expect(() =>
+    createBackup({ "buyout:funnel:v1": { minFitScore: "high" } }),
+  ).toThrow(/unsupported research/);
+});

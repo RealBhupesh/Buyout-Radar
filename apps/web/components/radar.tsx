@@ -33,6 +33,7 @@ import { PilotShortlist } from "./pilot-shortlist";
 import { SourcingFunnel } from "./funnel";
 import {
   DEFAULT_FUNNEL,
+  FUNNEL_KEY,
   funnelCriteria,
   funnelRow,
   isFunnelSettings,
@@ -104,7 +105,7 @@ export function Radar({
   }, []);
   const set = (next: Partial<BuyBox>) =>
     box.setValue({ ...box.value, ...next });
-  const funnelSettings = useStored("buyout:funnel:v1", DEFAULT_FUNNEL, isFunnelSettings);
+  const funnelSettings = useStored(FUNNEL_KEY, DEFAULT_FUNNEL, isFunnelSettings);
   const [exit, setExit] = useState<FunnelExit | null>(null);
   const funnelInputs = useMemo(() => research.map(funnelRow), [research]);
   const criteria = funnelCriteria(box.value, funnelSettings.value);

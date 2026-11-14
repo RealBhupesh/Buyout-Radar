@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import universe from "../../apps/web/data/universe.json";
+import { readFileSync } from "node:fs";
+const universe = JSON.parse(readFileSync("apps/web/data/universe.json", "utf8"));
 
 // Runs against a server with no DATA_MODE: the real universe is the default.
 test("Radar lists real companies and each figure opens its filing", async ({ page }) => {

@@ -8,6 +8,8 @@ import {
 import type { BuyBox, Research } from "./research";
 
 /** Funnel settings not already in the Buy Box. Size comes from the Buy Box. */
+/** Browser storage key; included in research backups. */
+export const FUNNEL_KEY = "buyout:funnel:v1";
 export type FunnelSettings = Omit<FunnelCriteria, "minMarketCap" | "maxMarketCap">;
 export const DEFAULT_FUNNEL: FunnelSettings = {
   minFitScore: 60,
@@ -37,7 +39,7 @@ export function stageRule(stage: FunnelStage | "shortlist", c: FunnelCriteria) {
     size: `Wrong size: market value outside ${cr(c.minMarketCap)}–${cr(c.maxMarketCap)}`,
     quality: `Weak fit: screening score below ${c.minFitScore}`,
     debt: `Already levered: net debt above ${c.maxNetDebtToEbitda}× EBITDA, or EBITDA not positive`,
-    price: `Too expensive: a 20% IRR needs more than ${Math.round(c.maxDiscountToMarket * 100)}% below market`,
+    price: `Too expensive: a 20% IRR needs more than ${Math.round(c.maxDiscountToMarket * 100)}% below market, or no price earns it`,
     control: `No control seller: promoters hold under ${c.minPromoterPct}%`,
     shortlist: "Shortlist: passes every test",
   }[stage];
