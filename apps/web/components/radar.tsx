@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import type { Company } from "@buyout/engine";
+import { screenFunnel, type Company, type FunnelExit } from "@buyout/engine";
 import {
   analyze,
   DEFAULT_BUY_BOX,
@@ -30,6 +30,13 @@ import { downloadText, researchCsv } from "../lib/research-export";
 import { researchWorkload, screenPilotResearch } from "../lib/analyst";
 import { PILOT_COMPANIES } from "../lib/pilot";
 import { PilotShortlist } from "./pilot-shortlist";
+import { SourcingFunnel } from "./funnel";
+import {
+  DEFAULT_FUNNEL,
+  funnelCriteria,
+  funnelRow,
+  isFunnelSettings,
+} from "../lib/funnel";
 export function Radar({
   companies,
   savedOnly = false,
@@ -97,6 +104,16 @@ export function Radar({
   }, []);
   const set = (next: Partial<BuyBox>) =>
     box.setValue({ ...box.value, ...next });
+  const funnelSettings = useStored("buyout:funnel:v1", DEFAULT_FUNNEL, isFunnelSettings);
+  const [exit, setExit] = useState<FunnelExit | null>(null);
+  const funnelInputs = useMemo(() => research.map(funnelRow), [research]);
+  const criteria = funnelCriteria(box.value, funnelSettings.value);
+  const funnel = screenFunnel(funnelInputs, criteria);
+  const exitIds = exit
+    ? new Set(funnel.rows.filter((r) => r.exit === exit).map((r) => r.id))
+    : null;
+  const visible = exitIds ? rows.filter((r) => exitIds.has(r.company.id)) : rows;
+  const hurdleDiscounts = new Map(funnelInputs.map((f) => [f.id, f.hurdleDiscount]));
   return (
     <div className="page radar-page">
       <header className="page-heading">
@@ -266,6 +283,16 @@ export function Radar({
           </section>
         </div>
       )}
+      {!savedOnly && (
+        <SourcingFunnel
+          result={funnel}
+          criteria={criteria}
+          settings={funnelSettings.value}
+          onSettings={funnelSettings.setValue}
+          selected={exit}
+          onSelect={setExit}
+        />
+      )}
       <section className="screen-section" aria-labelledby="screen-title">
         <div className="section-toolbar">
           <div>
@@ -275,7 +302,7 @@ export function Radar({
             <p>
               {savedOnly
                 ? `${workload.saved} saved in this browser`
-                : `${rows.length} companies in this view`}
+                : `${visible.length} companies in this view${exit ? " · funnel filter on" : ""}`}
             </p>
           </div>
           <label className="qualified-toggle">
@@ -422,7 +449,8 @@ export function Radar({
         </p>
         {(rows.length > 0 || pilotRows.length === 0) && (
           <CompanyTable
-            rows={rows}
+            rows={visible}
+            hurdleDiscounts={hurdleDiscounts}
             selected={selected}
             onCompare={(id) =>
               setSelected((p) =>

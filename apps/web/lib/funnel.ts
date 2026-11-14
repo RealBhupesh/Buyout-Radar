@@ -1,0 +1,68 @@
+import {
+  maxEntryPrice,
+  qualityMetrics,
+  type FunnelCriteria,
+  type FunnelRow,
+  type FunnelStage,
+} from "@buyout/engine";
+import type { BuyBox, Research } from "./research";
+
+/** Funnel settings not already in the Buy Box. Size comes from the Buy Box. */
+export type FunnelSettings = Omit<FunnelCriteria, "minMarketCap" | "maxMarketCap">;
+export const DEFAULT_FUNNEL: FunnelSettings = {
+  minFitScore: 60,
+  maxNetDebtToEbitda: 2,
+  maxDiscountToMarket: 0.1,
+  minPromoterPct: 40,
+};
+export const funnelCriteria = (box: BuyBox, s: FunnelSettings): FunnelCriteria => ({
+  ...s,
+  minMarketCap: box.minCap,
+  maxMarketCap: box.maxCap,
+});
+
+export function isFunnelSettings(x: unknown): x is FunnelSettings {
+  if (typeof x !== "object" || x === null) return false;
+  const s = x as Record<string, unknown>;
+  return (Object.keys(DEFAULT_FUNNEL) as (keyof FunnelSettings)[]).every(
+    (k) => typeof s[k] === "number" && Number.isFinite(s[k]) && (s[k] as number) >= 0,
+  );
+}
+
+/** Plain-English reason a company leaves at each stage. */
+export function stageRule(stage: FunnelStage | "shortlist", c: FunnelCriteria) {
+  const cr = (n: number) => `₹${n.toLocaleString("en-IN")} Cr`;
+  return {
+    data: "Data incomplete: open evidence or accounting issues",
+    size: `Wrong size: market value outside ${cr(c.minMarketCap)}–${cr(c.maxMarketCap)}`,
+    quality: `Weak fit: screening score below ${c.minFitScore}`,
+    debt: `Already levered: net debt above ${c.maxNetDebtToEbitda}× EBITDA, or EBITDA not positive`,
+    price: `Too expensive: a 20% IRR needs more than ${Math.round(c.maxDiscountToMarket * 100)}% below market`,
+    control: `No control seller: promoters hold under ${c.minPromoterPct}%`,
+    shortlist: "Shortlist: passes every test",
+  }[stage];
+}
+
+/** The funnel's view of one analysed company. Unknown values are null, never guessed. */
+export function funnelRow(r: Research): FunnelRow {
+  const complete = r.issues.length === 0;
+  const hurdle =
+    complete && r.company.marketCap > 0
+      ? (() => {
+          try {
+            return maxEntryPrice(r.latest, r.company.adjustments, r.assumptions);
+          } catch {
+            return null;
+          }
+        })()
+      : null;
+  return {
+    id: r.company.id,
+    dataComplete: complete,
+    marketCap: r.company.marketCap > 0 ? r.company.marketCap : null,
+    fitScore: complete ? r.fitScore : null,
+    netDebtToEbitda: complete ? qualityMetrics(r.company.financials).netDebtToEbitda : null,
+    hurdleDiscount: hurdle ? hurdle.equityValue / r.company.marketCap - 1 : null,
+    promoterPct: r.company.promoterPct,
+  };
+}

@@ -188,3 +188,23 @@ export function shanthiScenario(scenario: ShanthiCase, premium: number) {
 export function isShanthiCase(value: string): value is ShanthiCase {
   return Object.hasOwn(shanthiCases, value);
 }
+
+/** One-line investment verdict for the selected scenario, from the model result. */
+export function shanthiVerdict(s: ReturnType<typeof shanthiScenario>) {
+  const hurdle = `${Math.round(s.assumptions.hurdleRate * 100)}% IRR`;
+  if (s.hurdleSharePrice === null)
+    return `Pass at this price. The structure does not fund, so no price earns a ${hurdle}.`;
+  const close = data.market.close,
+    gap = s.hurdleSharePrice / close - 1;
+  const when = new Date(`${data.market.date}T00:00:00Z`).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const price = `₹${Math.round(s.hurdleSharePrice).toLocaleString("en-IN")}`;
+  const vs = `${Math.abs(Math.round(gap * 100))}% ${gap < 0 ? "below" : "above"} the ${when} close`;
+  return s.hurdleSharePrice < s.entrySharePrice
+    ? `Pass at this price. A ${hurdle} needs about ${price} a share, ${vs}.`
+    : `Meets the hurdle at this price. A ${hurdle} is earned up to about ${price} a share, ${vs}.`;
+}

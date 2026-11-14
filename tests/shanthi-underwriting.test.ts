@@ -6,6 +6,7 @@ import {
   shanthiBase,
   shanthiHistory,
   shanthiScenario,
+  shanthiVerdict,
   underwritingIssues,
 } from "../apps/web/lib/shanthi-underwriting";
 import { GET } from "../apps/web/app/pilot/[id]/underwriting/export/route";
@@ -99,4 +100,20 @@ it("exports the selected scenario with formula-backed results and explicit draft
       })
     ).status,
   ).toBe(404);
+});
+
+
+it("states a pass verdict when the hurdle price is below the offer", () => {
+  const s = shanthiScenario("base", 20);
+  expect(shanthiVerdict(s)).toBe(
+    "Pass at this price. A 20% IRR needs about ₹161 a share, 63% below the 30 March 2026 close.",
+  );
+});
+
+it("states a pass verdict when the structure does not fund", () => {
+  const s = shanthiScenario("downside", 20);
+  expect(s.hurdleSharePrice).toBeNull();
+  expect(shanthiVerdict(s)).toBe(
+    "Pass at this price. The structure does not fund, so no price earns a 20% IRR.",
+  );
 });

@@ -59,3 +59,37 @@ describe("screenFunnel", () => {
     expect(Object.keys(result.counts)).toHaveLength(7);
   });
 });
+
+import { maxEntryPrice } from "../packages/engine/src/index";
+import { analyze } from "../apps/web/lib/research";
+import { DEMO_COMPANIES } from "../apps/web/lib/demo";
+import { funnelRow } from "../apps/web/lib/funnel";
+
+describe("funnelRow", () => {
+  it("prices the hurdle against market value", () => {
+    const r = analyze(DEMO_COMPANIES[0]);
+    const hurdle = maxEntryPrice(r.latest, r.company.adjustments, r.assumptions)!;
+    const row = funnelRow(r);
+    expect(row.dataComplete).toBe(true);
+    expect(row.hurdleDiscount).toBeCloseTo(hurdle.equityValue / r.company.marketCap - 1, 10);
+    expect(row.fitScore).toBe(r.fitScore);
+    expect(row.promoterPct).toBe(r.company.promoterPct);
+    expect(row.netDebtToEbitda).toBeCloseTo((r.latest.debt - r.latest.cash) / r.latest.ebitda, 10);
+  });
+
+  it("marks a company with open issues as incomplete", () => {
+    const company = { ...DEMO_COMPANIES[1], qualityIssues: ["FY2026: missing revenue provenance"] };
+    const row = funnelRow(analyze(company));
+    expect(row).toMatchObject({
+      dataComplete: false,
+      fitScore: null,
+      netDebtToEbitda: null,
+      hurdleDiscount: null,
+    });
+  });
+
+  it("withholds the discount when there is no market value", () => {
+    const row = funnelRow(analyze({ ...DEMO_COMPANIES[2], marketCap: 0 }));
+    expect(row.hurdleDiscount).toBeNull();
+  });
+});
