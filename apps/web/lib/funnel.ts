@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ASSUMPTIONS,
   maxEntryPrice,
   qualityMetrics,
   type FunnelCriteria,
@@ -52,15 +53,24 @@ export function isFunnelSettings(x: unknown): x is FunnelSettings {
   );
 }
 
+/** The base-case hurdle every company's price test uses. */
+export const BASE_HURDLE = DEFAULT_ASSUMPTIONS.hurdleRate;
+export const hurdleLabel = (rate: number = BASE_HURDLE) =>
+  `${Math.round(rate * 100)}% IRR`;
+
 /** Plain-English reason a company leaves at each stage. */
-export function stageRule(stage: FunnelStage | "shortlist", c: FunnelCriteria) {
+export function stageRule(
+  stage: FunnelStage | "shortlist",
+  c: FunnelCriteria,
+  hurdleRate: number = BASE_HURDLE,
+) {
   const cr = (n: number) => `₹${n.toLocaleString("en-IN")} Cr`;
   return {
     data: "Data incomplete: open evidence or accounting issues",
     size: `Wrong size: market value outside ${cr(c.minMarketCap)}–${cr(c.maxMarketCap)}`,
     quality: `Weak fit: screening score below ${c.minFitScore}`,
     debt: `Already levered: net debt above ${c.maxNetDebtToEbitda}× EBITDA, or EBITDA not positive`,
-    price: `Too expensive: a 20% IRR needs more than ${Math.round(c.maxDiscountToMarket * 100)}% below market, or no price earns it`,
+    price: `Too expensive: a ${hurdleLabel(hurdleRate)} needs more than ${Math.round(c.maxDiscountToMarket * 100)}% below market, or no price earns it`,
     control: `No control seller: promoters hold under ${c.minPromoterPct}%`,
     shortlist: "Shortlist: passes every test",
   }[stage];

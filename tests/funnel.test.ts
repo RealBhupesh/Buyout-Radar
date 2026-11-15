@@ -147,3 +147,13 @@ describe("isFunnelSettings", () => {
     ).toBe(false);
   });
 });
+
+import { stageRule, funnelCriteria } from "../apps/web/lib/funnel";
+import { DEFAULT_BUY_BOX } from "../apps/web/lib/research";
+describe("stageRule", () => {
+  it("names the hurdle rate it was given", () => {
+    const c = funnelCriteria(DEFAULT_BUY_BOX, DEFAULT_FUNNEL);
+    expect(stageRule("price", c, 0.25)).toContain("a 25% IRR");
+    expect(stageRule("price", c)).toContain("a 20% IRR");
+  });
+});

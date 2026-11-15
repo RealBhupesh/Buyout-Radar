@@ -5,6 +5,7 @@ import type { Research, BuyBox } from "../lib/research";
 import { inBuyBox } from "../lib/research";
 import { crore, multiple, pct } from "../lib/format";
 import { CompanyWorkflowSummary } from "./company-workflow";
+import { hurdleLabel } from "../lib/funnel";
 import { Glyph } from "./icons";
 export function CompanyTable({
   rows,
@@ -60,9 +61,9 @@ export function CompanyTable({
               {hurdleDiscounts && (
                 <th
                   scope="col"
-                  title="Equity value that earns a 20% IRR under base assumptions, against recorded market value"
+                  title={`Equity value that earns a ${hurdleLabel()} under base assumptions, against recorded market value`}
                 >
-                  Price for 20% IRR vs market
+                  Price for {hurdleLabel()} vs market
                 </th>
               )}
               <th scope="col">Research signal</th>

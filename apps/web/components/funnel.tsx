@@ -5,7 +5,7 @@ import {
   type FunnelExit,
   type FunnelResult,
 } from "@buyout/engine";
-import { stageRule, type FunnelSettings } from "../lib/funnel";
+import { hurdleLabel, stageRule, type FunnelSettings } from "../lib/funnel";
 
 const LABELS: Record<FunnelExit, string> = {
   data: "Data",
@@ -93,8 +93,8 @@ export function SourcingFunnel({
         <summary>Funnel tests</summary>
         <p className="fine-print">
           Size uses the Buy Box market-value range. Price is the hurdle equity
-          value for a 20% IRR under base assumptions against recorded market
-          value.
+          value for a {hurdleLabel()} under base assumptions against recorded
+          market value.
         </p>
         <div className="funnel-inputs">
           {FIELDS.map(({ key, label, step, scale = 1 }) => (
