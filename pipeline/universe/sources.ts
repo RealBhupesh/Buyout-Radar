@@ -7,9 +7,21 @@ import type { DocumentSource, PriceSource } from "./build";
 
 const MAX_BYTES = 60 * 1024 * 1024;
 
+export class HttpError extends Error {
+  constructor(
+    readonly status: number,
+    url: string,
+  ) {
+    super(`HTTP ${status} for ${url}`);
+  }
+}
+/** A missing daily archive (weekend or holiday) is a 404; anything else is a real failure. */
+export const archiveMissing = (e: unknown) =>
+  e instanceof HttpError && e.status === 404;
+
 async function download(url: string): Promise<Buffer> {
   const response = await fetch(url, { signal: AbortSignal.timeout(90_000) });
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
+  if (!response.ok) throw new HttpError(response.status, url);
   if (!response.body) throw new Error(`No body for ${url}`);
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -48,14 +60,27 @@ export function pdfSource(cacheDir: string): DocumentSource {
   };
 }
 
-/** The equity-series close for one ISIN in an NSE UDiFF bhavcopy CSV. */
-export function nseClose(csv: string, isin: string): number | null {
+/**
+ * The equity-series close for one ISIN in an NSE UDiFF bhavcopy CSV. With a
+ * ticker, the row must also carry that symbol, so a wrong ISIN cannot price
+ * a different company.
+ */
+export function nseClose(
+  csv: string,
+  isin: string,
+  ticker?: string,
+): number | null {
   const [heading, ...rows] = csv.trim().split(/\r?\n/);
   const cols = heading.split(",");
   const at = (row: string[], key: string) => row[cols.indexOf(key)];
   const hits = rows
     .map((r) => r.split(","))
-    .filter((r) => at(r, "ISIN") === isin && at(r, "SctySrs") === "EQ");
+    .filter(
+      (r) =>
+        at(r, "ISIN") === isin &&
+        at(r, "SctySrs") === "EQ" &&
+        (ticker === undefined || at(r, "TckrSymb") === ticker),
+    );
   if (hits.length !== 1) return null;
   const close = Number(at(hits[0], "ClsPric"));
   return Number.isFinite(close) && close > 0 ? close : null;
@@ -78,14 +103,15 @@ export function nsePriceSource(cacheDir: string): PriceSource {
       let bytes: Buffer;
       try {
         bytes = await cachedBytes(path, url);
-      } catch {
-        continue; // market holiday or weekend: no archive for that date
+      } catch (e) {
+        if (archiveMissing(e)) continue; // weekend or market holiday
+        throw e; // a network or server failure must not silently pick an earlier day
       }
       const csv = execFileSync("unzip", ["-p", path], {
         encoding: "utf8",
         maxBuffer: 32 * 1024 * 1024,
       });
-      const close = nseClose(csv, m.isin);
+      const close = nseClose(csv, m.isin, m.ticker);
       if (close !== null)
         return {
           date,

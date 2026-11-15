@@ -182,6 +182,13 @@ export async function buildCompany(
         : undefined;
       if (!statement)
         issues.push("unverified: zero pledged shares needs a pledge statement");
+      else if (
+        !/pledg|encumb/i.test(statement.quote) ||
+        statement.quote.length < 20
+      )
+        issues.push(
+          "unverified: pledge statement must quote a sentence about pledged or encumbered shares",
+        );
       else if (!page || !squash(page.text).includes(squash(statement.quote)))
         issues.push(
           `unverified: pledge statement not found on ${statementDoc} p.${statement.page}`,

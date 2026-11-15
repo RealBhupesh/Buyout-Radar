@@ -542,3 +542,40 @@ describe("final review fixes", () => {
       expect(r.issues.some((i) => i.startsWith("ownership"))).toBe(true);
   });
 });
+
+describe("deferred review minors", () => {
+  it("rejects a pledge statement that does not mention a pledge or encumbrance", async () => {
+    const m = fixture(FIVE);
+    const base = pagesFor(m);
+    m.ownership.pledgeStatement = { page: 9, quote: "No" };
+    const r = await buildCompany(m, base, price);
+    expect(r.status).toBe("held");
+    if (r.status === "held")
+      expect(r.issues.join(" ")).toMatch(/pledge statement/);
+  });
+});
+
+import { nseClose as closeFor } from "../pipeline/universe/sources";
+describe("nseClose ticker cross-check", () => {
+  const csv = [
+    "TradDt,ISIN,TckrSymb,SctySrs,ClsPric",
+    "2026-03-30,INE631A01022,SHANTIGEAR,EQ,431.30",
+  ].join("\n");
+  it("returns null when the ISIN row belongs to a different ticker", () => {
+    expect(closeFor(csv, "INE631A01022", "OTHERCO")).toBeNull();
+  });
+  it("returns the close when ISIN and ticker agree", () => {
+    expect(closeFor(csv, "INE631A01022", "SHANTIGEAR")).toBe(431.3);
+  });
+});
+
+import { archiveMissing, HttpError } from "../pipeline/universe/sources";
+describe("archiveMissing", () => {
+  it("treats only a 404 as a day with no archive", () => {
+    expect(archiveMissing(new HttpError(404, "https://x"))).toBe(true);
+    expect(archiveMissing(new HttpError(503, "https://x"))).toBe(false);
+    expect(
+      archiveMissing(new Error("The operation was aborted due to timeout")),
+    ).toBe(false);
+  });
+});

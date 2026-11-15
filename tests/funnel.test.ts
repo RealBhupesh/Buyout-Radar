@@ -125,3 +125,25 @@ describe("funnelRow", () => {
     expect(row.hurdleDiscount).toBeNull();
   });
 });
+
+import { DEFAULT_FUNNEL, isFunnelSettings } from "../apps/web/lib/funnel";
+describe("isFunnelSettings", () => {
+  it("accepts the defaults", () =>
+    expect(isFunnelSettings(DEFAULT_FUNNEL)).toBe(true));
+  it("rejects extra keys", () =>
+    expect(isFunnelSettings({ ...DEFAULT_FUNNEL, extra: 1 })).toBe(false));
+  it("rejects out-of-range thresholds", () => {
+    expect(isFunnelSettings({ ...DEFAULT_FUNNEL, minFitScore: 101 })).toBe(
+      false,
+    );
+    expect(isFunnelSettings({ ...DEFAULT_FUNNEL, minPromoterPct: 150 })).toBe(
+      false,
+    );
+    expect(
+      isFunnelSettings({ ...DEFAULT_FUNNEL, maxDiscountToMarket: 2 }),
+    ).toBe(false);
+    expect(
+      isFunnelSettings({ ...DEFAULT_FUNNEL, maxNetDebtToEbitda: 50 }),
+    ).toBe(false);
+  });
+});

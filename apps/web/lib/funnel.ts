@@ -29,14 +29,26 @@ export const funnelCriteria = (
   maxMarketCap: box.maxCap,
 });
 
+/** Upper bound for each threshold; all are at least 0. */
+const MAX_FUNNEL: FunnelSettings = {
+  minFitScore: 100,
+  maxNetDebtToEbitda: 20,
+  maxDiscountToMarket: 1,
+  minPromoterPct: 100,
+};
 export function isFunnelSettings(x: unknown): x is FunnelSettings {
-  if (typeof x !== "object" || x === null) return false;
+  if (typeof x !== "object" || x === null || Array.isArray(x)) return false;
   const s = x as Record<string, unknown>;
-  return (Object.keys(DEFAULT_FUNNEL) as (keyof FunnelSettings)[]).every(
-    (k) =>
-      typeof s[k] === "number" &&
-      Number.isFinite(s[k]) &&
-      (s[k] as number) >= 0,
+  const keys = Object.keys(DEFAULT_FUNNEL) as (keyof FunnelSettings)[];
+  return (
+    Object.keys(s).length === keys.length &&
+    keys.every(
+      (k) =>
+        typeof s[k] === "number" &&
+        Number.isFinite(s[k]) &&
+        (s[k] as number) >= 0 &&
+        (s[k] as number) <= MAX_FUNNEL[k],
+    )
   );
 }
 
