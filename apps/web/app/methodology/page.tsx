@@ -1,5 +1,7 @@
 import Link from "next/link";
 import evalReport from "../../../../pipeline/eval/latest.json";
+import { COVERAGE as coverage } from "../../lib/coverage";
+import { dataMode } from "../../lib/repository";
 import { Glyph } from "../../components/icons";
 import { SHANTHI_MODEL_PATH } from "../../lib/shanthi-underwriting";
 export const metadata = { title: "Methodology & evidence" };
@@ -24,12 +26,34 @@ export default function Methodology() {
       <div className="method-grid">
         <section className="method-card">
           <h2>What is in this universe?</h2>
+          {dataMode() !== "universe" && (
+            <p className="demo-banner" role="note">
+              This deployment serves the {dataMode()} dataset on Radar. The real
+              universe described here is not what Radar shows.
+            </p>
+          )}
           <p>
-            The launch workspace contains{" "}
-            <strong>50 fictional companies</strong> across industrials and
-            specialty chemicals, with five illustrative financial years. Names,
-            tickers, financials, pledges and references are synthetic. They
-            demonstrate the complete research workflow.
+            The real universe holds{" "}
+            <strong>{coverage.published} listed Indian companies</strong> with
+            five years of standalone financials taken from their annual reports.{" "}
+            {coverage.method} A company with any open issue is held back and
+            listed <a href="#coverage">below</a>.
+          </p>
+          <p>
+            What the check proves, and what it does not: every reported value
+            appears on the page it cites, but the check confirms presence, not
+            which column or line it came from, and small whole numbers are weak
+            evidence. A nil item cites the statement page that shows no such
+            line. EBITDA is derived from profit before tax, finance costs,
+            depreciation, other income and printed exceptional items; an
+            exceptional item counts only if the profit before it is also
+            printed. Each year is entered once, so restated comparatives were
+            not compared against the originals.
+          </p>
+          <p>
+            The original <Link href="/demo">50-company fictional universe</Link>{" "}
+            remains available to demonstrate the workflow; it is labelled
+            fictional on every screen.
           </p>
           <p>
             The <Link href="/pilot">official filing pilot</Link> adds three real
@@ -150,6 +174,28 @@ export default function Methodology() {
           </div>
         </dl>
       </section>
+      <section className="method-section" id="coverage">
+        <h2>Coverage and held companies.</h2>
+        <p>
+          {coverage.attempted} companies attempted, {coverage.published}{" "}
+          published{coverage.builtAt ? `, built ${coverage.builtAt}` : ""}. Held
+          companies stay off Radar until every issue below is resolved.
+        </p>
+        {coverage.held.length + coverage.failed.length > 0 && (
+          <ul className="coverage-list">
+            {coverage.held.map((h) => (
+              <li key={h.id}>
+                <strong>{h.name}</strong>: {h.issues.join("; ")}
+              </li>
+            ))}
+            {coverage.failed.map((f) => (
+              <li key={f.id}>
+                <strong>{f.id}</strong>: not built ({f.reason})
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <section className="method-section">
         <h2>Defaults are hypotheses.</h2>
         <p>
@@ -202,7 +248,7 @@ export default function Methodology() {
           </tbody>
         </table>
       </section>
-      <section className="method-section">
+      <section className="method-section" id="evaluation">
         <h2>Quote it, or it does not count.</h2>
         <p>
           The annual-report pipeline selects relevant pages in code, then sends

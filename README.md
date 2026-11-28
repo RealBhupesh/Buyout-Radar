@@ -2,9 +2,16 @@
 
 [Open the live workspace](https://buyout-radar.vercel.app) · [Release verification](docs/release-1.0.md) · [Design audit](docs/design-audit.md)
 
-An Indian mid-cap buyout research workspace with a dependency-free TypeScript finance engine, Groq evidence pipeline, Supabase provenance store and formula-driven Excel export.
+A buyout sourcing workspace for Indian listed mid-caps. **[Start here](https://buyout-radar.vercel.app/tour)**: four proofs in one screen.
 
-**Radar's 50-company screening universe is fictional.** The [official filing pilot](https://buyout-radar.vercel.app/pilot) adds Shanthi Gears, RACL Geartech and Mayur Uniquoters with five years of source-checked revenue and profit. The [Shanthi Gears underwriting model](https://buyout-radar.vercel.app/pilot/pilot-shanthi-gears/underwriting) adds a retrospective, filing-backed FY2026 acquisition scenario and an editable workbook. Financing and deal terms are illustrative, and independent model review remains pending. See the [underwriting notes](docs/shanthi-underwriting.md) and [methodology](docs/methodology.md).
+- **Real companies, every figure sourced.** Radar screens 9 listed companies with FY2022–FY2026 standalone financials: 603 reported figures, each cited to the annual-report PDF page it is printed on. A company publishes only if every value is found on its page, the balance sheet balances, cash rolls forward and any exceptional item ties to the profit printed before it. EBITDA is derived and excludes exceptional items. A zero promoter pledge needs its printed statement. One more company is held back for a stale ownership snapshot, listed with its reason; the check confirms presence on the page, not which column, as the [methodology](https://buyout-radar.vercel.app/methodology#coverage) explains.
+- **A sourcing funnel, not a ranking.** 9 screened → 1 shortlisted under the default tests. Each company leaves at the first test it fails: data, size, quality, existing debt, price for a 20% IRR, or no control seller. Every row shows the equity price that earns the hurdle against market value.
+- **AI extraction you can audit.** A two-model pipeline extracts one-off items from annual-report notes and rejects any amount it cannot match to a quoted sentence on the cited page. `npm run eval:real` scores it on eight held-out real reports against a hand-labelled key. The key is not labelled yet, so no real-world accuracy is claimed.
+- **An investment judgment.** The [Shanthi Gears underwriting](https://buyout-radar.vercel.app/pilot/pilot-shanthi-gears/underwriting) model concludes _pass at this price_: a 20% IRR needs about ₹161 a share, 63% below the March 2026 close. It comes with a live model and a formula-driven Excel export.
+
+![Sourcing funnel on the real universe](docs/screenshots/real-universe/funnel.jpg)
+
+Exchange XBRL APIs refuse automated requests, so the universe is built from issuer PDFs: AI agents entered the figures, and the checker in `pipeline/universe` verifies every one on its page. The original 50 fictional companies remain at [`/demo`](https://buyout-radar.vercel.app/demo), labelled on every screen. Financing and deal terms are illustrative, and independent model review remains pending. See the [methodology](docs/methodology.md), [underwriting notes](docs/shanthi-underwriting.md) and [scope status](docs/scope-status.md).
 
 ## Run
 
@@ -15,7 +22,13 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. No credentials required in demo mode.
+Open http://localhost:3000. No credentials are needed: with `DATA_MODE` unset the app serves the committed real universe; `DATA_MODE=demo` serves the fictional one.
+
+```sh
+npm run universe                    # rebuild apps/web/data/universe.json from pipeline/universe/manifests
+npm run universe -- check <manifest> # verify one company's figures against its PDFs
+npm run eval:real                   # score extraction on the held-out answer key (needs GROQ_API_KEY)
+```
 
 ```sh
 npm run typecheck

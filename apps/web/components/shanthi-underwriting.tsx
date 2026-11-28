@@ -18,6 +18,7 @@ import {
   shanthiCases,
   shanthiHistory,
   shanthiScenario,
+  shanthiVerdict,
   type ShanthiCase,
 } from "../lib/shanthi-underwriting";
 
@@ -38,6 +39,8 @@ const headroomLabel = (value: number | null) =>
 export function ShanthiUnderwriting() {
   const [scenario, setScenario] = useState<ShanthiCase>("base");
   const [premium, setPremium] = useState(DEFAULT_PREMIUM);
+  const result = shanthiScenario(scenario, premium);
+  const verdict = shanthiVerdict(result);
   const {
     assumptions: a,
     model: m,
@@ -46,7 +49,7 @@ export function ShanthiUnderwriting() {
     headroom,
     entrySharePrice,
     hurdleSharePrice,
-  } = shanthiScenario(scenario, premium);
+  } = result;
   const summary = [
     [
       "Five-year sponsor IRR",
@@ -148,6 +151,9 @@ export function ShanthiUnderwriting() {
             <strong>{rupees(entrySharePrice)} / share</strong>
           </div>
         </div>
+        <p className="verdict-line" aria-live="polite">
+          <strong>{verdict}</strong>
+        </p>
         <dl className="decision-facts shanthi-results" aria-live="polite">
           {summary.map(([label, value, detail]) => (
             <div key={label}>

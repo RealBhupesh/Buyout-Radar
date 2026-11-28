@@ -1,0 +1,533 @@
+{
+  "id": "univ-gna-axles",
+  "name": "GNA Axles",
+  "ticker": "GNA",
+  "isin": "INE934S01014",
+  "sector": "Auto components",
+  "description": "GNA Axles manufactures precision-engineered driveline and automotive transmission components, chiefly rear axle shafts and spindles, for global OEMs.",
+  "documents": [
+    {
+      "id": "univ-gna-axles-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://www.gnaaxles.in/pdf/annual-report/Annual-Return-FY-2025-26.pdf",
+      "sha256": "2b9407fb75093cd63439bc4002e3e421d0dbe8536c8450803d0059607790fa69",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-gna-axles-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://www.gnaaxles.in/pdf/annual-report/ANNUAL-REPORT-FOR-FY-2023-2024.pdf",
+      "sha256": "fe75201f27ce4e70eb4d5a59e8f653a0ea0734f02bcfb8984cb91cf1e9da28ce",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-gna-axles-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://www.gnaaxles.in/pdf/annual-report/ANNUAL-REPORT-2021-2022.pdf",
+      "sha256": "65a83e9710541d18e06413a277413bdaaaf0db2c94c88c273c586dbad63c4158",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-gna-axles-mgt7-2026",
+      "title": "FY2026 annual return (Form MGT-7)",
+      "url": "https://www.gnaaxles.in/pdf/reports-documents/Form-MGT-7-for-2025-2026.pdf",
+      "sha256": "7c10f03453c7f09b8fd8505436535d92c7b592fcc747711caf34ca1e856593c5",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-gna-axles-reg314-2026",
+      "title": "Promoters' Regulation 31(4) declaration for FY2026",
+      "url": "https://www.gnaaxles.in/pdf/reports-documents/annual-disclosure-for-2026-under-regulation-31(4).pdf",
+      "sha256": "7700643856e7aa2782775b5e516ea297e61217cfb43131d242f2f023a8e7c222",
+      "units": "lakh",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-gna-axles-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 105,
+          "values": [147841.83]
+        },
+        "otherIncome": {
+          "page": 105,
+          "values": [299.0]
+        },
+        "financeCosts": {
+          "page": 105,
+          "values": [1324.83]
+        },
+        "depreciation": {
+          "page": 105,
+          "values": [7003.82]
+        },
+        "pbt": {
+          "page": 105,
+          "values": [15769.68]
+        },
+        "pat": {
+          "page": 105,
+          "values": [11699.94]
+        },
+        "taxPaid": {
+          "page": 106,
+          "values": [4150.0, -20.72]
+        },
+        "capex": {
+          "page": 106,
+          "values": [15815.42]
+        },
+        "receivables": {
+          "page": 104,
+          "values": [61090.3]
+        },
+        "inventory": {
+          "page": 104,
+          "values": [24774.06]
+        },
+        "payables": {
+          "page": 104,
+          "values": [647.95, 26539.57]
+        },
+        "cash": {
+          "page": 104,
+          "values": [45.97]
+        },
+        "debt": {
+          "page": 104,
+          "values": [9563.92, 8823.79]
+        },
+        "equity": {
+          "page": 104,
+          "values": [100454.71]
+        },
+        "shares": {
+          "page": 113,
+          "values": [42930800]
+        },
+        "totalAssets": {
+          "page": 104,
+          "values": [152020.53]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 104,
+          "values": [152020.53]
+        },
+        "cfo": {
+          "page": 106,
+          "values": [21391.65]
+        },
+        "investing": {
+          "page": 106,
+          "values": [-15482.94]
+        },
+        "financing": {
+          "page": 106,
+          "values": [-6609.07]
+        },
+        "openingCash": {
+          "page": 106,
+          "values": [746.33]
+        },
+        "closingCash": {
+          "page": 106,
+          "values": [45.97]
+        }
+      }
+    },
+    {
+      "doc": "univ-gna-axles-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 105,
+          "values": [153974.07]
+        },
+        "otherIncome": {
+          "page": 105,
+          "values": [261.05]
+        },
+        "financeCosts": {
+          "page": 105,
+          "values": [1185.55]
+        },
+        "depreciation": {
+          "page": 105,
+          "values": [5710.03]
+        },
+        "pbt": {
+          "page": 105,
+          "values": [14426.82]
+        },
+        "pat": {
+          "page": 105,
+          "values": [10712.21]
+        },
+        "taxPaid": {
+          "page": 106,
+          "values": [3750.0, 10.62]
+        },
+        "capex": {
+          "page": 106,
+          "values": [11091.07]
+        },
+        "receivables": {
+          "page": 104,
+          "values": [63833.98]
+        },
+        "inventory": {
+          "page": 104,
+          "values": [19364.23]
+        },
+        "payables": {
+          "page": 104,
+          "values": [331.32, 18031.74]
+        },
+        "cash": {
+          "page": 104,
+          "values": [746.33]
+        },
+        "debt": {
+          "page": 104,
+          "values": [10060.21, 14320.71]
+        },
+        "equity": {
+          "page": 104,
+          "values": [90021.98]
+        },
+        "shares": {
+          "page": 113,
+          "values": [42930800]
+        },
+        "totalAssets": {
+          "page": 104,
+          "values": [136512.38]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 104,
+          "values": [136512.38]
+        },
+        "cfo": {
+          "page": 106,
+          "values": [9207.26]
+        },
+        "investing": {
+          "page": 106,
+          "values": [-11108.06]
+        },
+        "financing": {
+          "page": 106,
+          "values": [2622.19]
+        },
+        "openingCash": {
+          "page": 106,
+          "values": [24.94]
+        },
+        "closingCash": {
+          "page": 106,
+          "values": [746.33]
+        }
+      }
+    },
+    {
+      "doc": "univ-gna-axles-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 103,
+          "values": [150626.18]
+        },
+        "otherIncome": {
+          "page": 103,
+          "values": [240.39]
+        },
+        "financeCosts": {
+          "page": 103,
+          "values": [1154.34]
+        },
+        "depreciation": {
+          "page": 103,
+          "values": [5333.71]
+        },
+        "pbt": {
+          "page": 103,
+          "values": [13484.36]
+        },
+        "pat": {
+          "page": 103,
+          "values": [10002.09]
+        },
+        "taxPaid": {
+          "page": 104,
+          "values": [3560, 10.02]
+        },
+        "capex": {
+          "page": 104,
+          "values": [8867.66]
+        },
+        "receivables": {
+          "page": 102,
+          "values": [57127.19]
+        },
+        "inventory": {
+          "page": 102,
+          "values": [19760.16]
+        },
+        "payables": {
+          "page": 102,
+          "values": [893.56, 17230.16]
+        },
+        "cash": {
+          "page": 102,
+          "values": [24.94]
+        },
+        "debt": {
+          "page": 102,
+          "values": [2911.95, 16005.14]
+        },
+        "equity": {
+          "page": 102,
+          "values": [80179.01]
+        },
+        "shares": {
+          "page": 112,
+          "values": [42930800]
+        },
+        "totalAssets": {
+          "page": 102,
+          "values": [121851.67]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 102,
+          "values": [121851.67]
+        },
+        "cfo": {
+          "page": 104,
+          "values": [9841.49]
+        },
+        "investing": {
+          "page": 104,
+          "values": [-8560.31]
+        },
+        "financing": {
+          "page": 104,
+          "values": [-1288.62]
+        },
+        "openingCash": {
+          "page": 104,
+          "values": [32.38]
+        },
+        "closingCash": {
+          "page": 104,
+          "values": [24.94]
+        }
+      }
+    },
+    {
+      "doc": "univ-gna-axles-ar2024",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 103,
+          "values": [158293.37]
+        },
+        "otherIncome": {
+          "page": 103,
+          "values": [142.58]
+        },
+        "financeCosts": {
+          "page": 103,
+          "values": [1096.38]
+        },
+        "depreciation": {
+          "page": 103,
+          "values": [4851.25]
+        },
+        "pbt": {
+          "page": 103,
+          "values": [17464.17]
+        },
+        "pat": {
+          "page": 103,
+          "values": [13023.11]
+        },
+        "taxPaid": {
+          "page": 104,
+          "values": [4600, 11.45]
+        },
+        "capex": {
+          "page": 104,
+          "values": [7544.27]
+        },
+        "receivables": {
+          "page": 102,
+          "values": [56093.74]
+        },
+        "inventory": {
+          "page": 102,
+          "values": [18824.88]
+        },
+        "payables": {
+          "page": 102,
+          "values": [325.21, 22200.8]
+        },
+        "cash": {
+          "page": 102,
+          "values": [32.38]
+        },
+        "debt": {
+          "page": 102,
+          "values": [3005.6, 15592.38]
+        },
+        "equity": {
+          "page": 102,
+          "values": [71474.86]
+        },
+        "shares": {
+          "page": 112,
+          "values": [21465400]
+        },
+        "totalAssets": {
+          "page": 102,
+          "values": [117051.15]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 102,
+          "values": [117051.15]
+        },
+        "cfo": {
+          "page": 104,
+          "values": [10542.22]
+        },
+        "investing": {
+          "page": 104,
+          "values": [-6646.5]
+        },
+        "financing": {
+          "page": 104,
+          "values": [-3888.27]
+        },
+        "openingCash": {
+          "page": 104,
+          "values": [24.93]
+        },
+        "closingCash": {
+          "page": 104,
+          "values": [32.38]
+        }
+      }
+    },
+    {
+      "doc": "univ-gna-axles-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 79,
+          "values": [127047.36]
+        },
+        "otherIncome": {
+          "page": 79,
+          "values": [55.57]
+        },
+        "financeCosts": {
+          "page": 79,
+          "values": [1122.71]
+        },
+        "depreciation": {
+          "page": 79,
+          "values": [4970.89]
+        },
+        "pbt": {
+          "page": 79,
+          "values": [12058.93]
+        },
+        "pat": {
+          "page": 79,
+          "values": [8878.97]
+        },
+        "taxPaid": {
+          "page": 80,
+          "values": [3300.0, 42.78]
+        },
+        "capex": {
+          "page": 80,
+          "values": [4556.68]
+        },
+        "receivables": {
+          "page": 78,
+          "values": [47427.92]
+        },
+        "inventory": {
+          "page": 78,
+          "values": [18800.58]
+        },
+        "payables": {
+          "page": 78,
+          "values": [343.83, 19802.34]
+        },
+        "cash": {
+          "page": 78,
+          "values": [24.92]
+        },
+        "debt": {
+          "page": 78,
+          "values": [4728.83, 15985.92]
+        },
+        "equity": {
+          "page": 78,
+          "values": [59536.47]
+        },
+        "shares": {
+          "page": 88,
+          "values": [21465400]
+        },
+        "totalAssets": {
+          "page": 78,
+          "values": [104181.57]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 78,
+          "values": [104181.57]
+        },
+        "cfo": {
+          "page": 80,
+          "values": [4137.9]
+        },
+        "investing": {
+          "page": 80,
+          "values": [-4593.09]
+        },
+        "financing": {
+          "page": 80,
+          "values": [445.54]
+        },
+        "openingCash": {
+          "page": 80,
+          "values": [34.57]
+        },
+        "closingCash": {
+          "page": 80,
+          "values": [24.92]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-gna-axles-mgt7-2026",
+    "page": 9,
+    "date": "2026-03-31",
+    "promoterShares": 29376515,
+    "pledgedShares": 1280000,
+    "pledgeSource": {
+      "doc": "univ-gna-axles-reg314-2026",
+      "page": 2
+    }
+  }
+}

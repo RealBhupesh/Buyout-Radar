@@ -1,0 +1,16 @@
+{
+  "builtAt": "2026-11-15",
+  "method": "Figures were entered from issuer annual-report PDFs by AI agents. Each reported value must appear on its cited page, balance-sheet and cash roll-forward totals must reconcile, and a zero pledge needs its printed statement.",
+  "attempted": 10,
+  "published": 9,
+  "held": [
+    {
+      "id": "univ-igarashi-motors",
+      "name": "Igarashi Motors India",
+      "issues": [
+        "ownership: holding dated 2025-06-30, 274 days from the 2026-03-31 year end"
+      ]
+    }
+  ],
+  "failed": []
+}

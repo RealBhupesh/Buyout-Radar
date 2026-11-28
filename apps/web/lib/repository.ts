@@ -2,12 +2,22 @@ import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import type { Company, Adjustment, SourceRef } from "@buyout/engine";
 import { DEMO_COMPANIES } from "./demo";
+import universe from "../data/universe.json";
 import { provenanceIssues } from "./provenance";
 const companyProjection =
   "*,financials:financials!financials_company_id_fkey(*),adjustments:adjustments!adjustments_company_id_fkey(*),source_refs:source_refs!source_refs_company(*)";
 
-export const dataMode = () =>
-  process.env.DATA_MODE === "supabase" ? "supabase" : "demo";
+/** Real filing-backed companies by default; fictional ones only on request. */
+export function dataMode(): "supabase" | "demo" | "universe" {
+  const mode = process.env.DATA_MODE ?? "";
+  if (mode === "") return "universe";
+  if (mode === "supabase" || mode === "demo") return mode;
+  // A typo must not silently serve a different dataset.
+  throw new Error(
+    `Unknown DATA_MODE "${mode}": use demo, supabase or leave it unset`,
+  );
+}
+export const UNIVERSE_COMPANIES = universe as unknown as Company[];
 
 function researchDatabase() {
   const url = process.env.SUPABASE_URL,
@@ -20,7 +30,7 @@ function researchDatabase() {
 }
 
 export async function checkResearchDatabase() {
-  if (dataMode() === "demo") return;
+  if (dataMode() !== "supabase") return;
   const { error } = await researchDatabase()
     .from("companies")
     .select(companyProjection, { head: true })
@@ -34,6 +44,13 @@ export async function checkResearchDatabase() {
 async function loadCompanies(id?: string): Promise<Company[]> {
   if (dataMode() === "demo")
     return id ? DEMO_COMPANIES.filter((c) => c.id === id) : DEMO_COMPANIES;
+  if (dataMode() === "universe") {
+    if (!id) return UNIVERSE_COMPANIES;
+    // Fictional companies stay reachable from the labelled /demo screen.
+    return [...UNIVERSE_COMPANIES, ...DEMO_COMPANIES].filter(
+      (c) => c.id === id,
+    );
+  }
   let query = researchDatabase()
     .from("companies")
     .select(companyProjection)

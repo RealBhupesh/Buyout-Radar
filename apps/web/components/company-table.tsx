@@ -5,6 +5,7 @@ import type { Research, BuyBox } from "../lib/research";
 import { inBuyBox } from "../lib/research";
 import { crore, multiple, pct } from "../lib/format";
 import { CompanyWorkflowSummary } from "./company-workflow";
+import { hurdleLabel } from "../lib/funnel";
 import { Glyph } from "./icons";
 export function CompanyTable({
   rows,
@@ -14,6 +15,7 @@ export function CompanyTable({
   selected,
   onCompare,
   showWorkflow = false,
+  hurdleDiscounts,
 }: {
   rows: Research[];
   buyBox: BuyBox;
@@ -22,6 +24,8 @@ export function CompanyTable({
   selected: string[];
   onCompare: (id: string) => void;
   showWorkflow?: boolean;
+  /** Hurdle equity value / market value - 1, by company id. */
+  hurdleDiscounts?: Map<string, number | null>;
 }) {
   const [limit, setLimit] = useState(12);
   if (!rows.length)
@@ -54,6 +58,14 @@ export function CompanyTable({
               <th scope="col">Entry EV / EBITDA</th>
               <th scope="col">Cash conversion</th>
               <th scope="col">Model IRR</th>
+              {hurdleDiscounts && (
+                <th
+                  scope="col"
+                  title={`Equity value that earns a ${hurdleLabel()} under base assumptions, against recorded market value`}
+                >
+                  Price for {hurdleLabel()} vs market
+                </th>
+              )}
               <th scope="col">Research signal</th>
               {showWorkflow && <th scope="col">Research workflow</th>}
               <th scope="col">
@@ -108,6 +120,11 @@ export function CompanyTable({
                 >
                   <strong>{r.valid ? pct(r.irr) : "Unavailable"}</strong>
                 </td>
+                {hurdleDiscounts && (
+                  <td className="hurdle-cell">
+                    {signedPct(hurdleDiscounts.get(r.company.id) ?? null)}
+                  </td>
+                )}
                 <td>
                   <span
                     className={
@@ -166,6 +183,11 @@ export function CompanyTable({
       </div>
     </>
   );
+}
+function signedPct(v: number | null) {
+  if (v === null) return "n/a";
+  const s = `${Math.abs(v * 100).toFixed(0)}%`;
+  return v >= 0 ? `+${s}` : `−${s}`;
 }
 function MarkEmpty() {
   return (
