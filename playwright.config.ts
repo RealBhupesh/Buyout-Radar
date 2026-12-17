@@ -6,7 +6,9 @@ const localURL = `http://127.0.0.1:${port}`;
 const simulateOutage = process.env.PLAYWRIGHT_DB_OUTAGE === "1";
 export default defineConfig({
   testDir: "./tests/e2e",
-  testMatch: simulateOutage ? "**/{portfolio,sourcing}.spec.ts" : undefined,
+  testMatch: simulateOutage
+    ? "**/{portfolio,sourcing,analyst-inbox-ui}.spec.ts"
+    : undefined,
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,

@@ -27,3 +27,5 @@ deal availability, or investment merit.
 
 For operator-held source excerpts and timestamped event rows, use the separate\n[offline packet CLI](sourcing-packet.md). It never replaces the fixed public demo.\n
 \nSee [offline performance evidence](sourcing-performance.md) for fixed-fixture\nbenchmarks and their limits.\n
+
+For repeated snapshots and explicit review choices, see the [offline inbox](sourcing-inbox.md).
