@@ -21,6 +21,7 @@
     "research:brief": "node --import tsx pipeline/research-brief.ts",
     "research:review": "node --import tsx pipeline/research-review.ts",
     "sourcing:packet": "node scripts/run-sourcing-packet.mjs",
+    "sourcing:inbox": "node --import tsx pipeline/sourcing-inbox.ts",
     "eval": "tsx pipeline/eval/run.ts",
     "test:e2e": "playwright test",
     "format": "prettier --write apps packages pipeline tests scripts *.ts *.json docs README.md",
