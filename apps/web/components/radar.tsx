@@ -238,7 +238,11 @@ export function Radar({
       )}
       {!savedOnly && (
         <div className="radar-overview">
-          <OpportunityMap rows={rows} hurdle={box.value.minIrr} />
+          <OpportunityMap
+            rows={rows}
+            hurdle={box.value.minIrr}
+            enabled={box.ready}
+          />
           <section
             className="readiness-panel"
             aria-labelledby="readiness-title"
@@ -292,6 +296,7 @@ export function Radar({
             <input
               type="checkbox"
               checked={box.value.onlyQualified}
+              disabled={!box.ready}
               onChange={(e) => set({ onlyQualified: e.target.checked })}
             />
             In my Buy Box only
@@ -304,6 +309,7 @@ export function Radar({
               ref={searchRef}
               aria-label="Search companies"
               placeholder="Search a company or ticker"
+              disabled={!box.ready}
               value={box.value.search}
               onChange={(e) => set({ search: e.target.value })}
             />
@@ -313,6 +319,7 @@ export function Radar({
             <span className="sr-only">Sector</span>
             <select
               aria-label="Sector"
+              disabled={!box.ready}
               value={box.value.sector}
               onChange={(e) => set({ sector: e.target.value })}
             >
@@ -334,6 +341,7 @@ export function Radar({
             <span className="sr-only">Sort companies</span>
             <select
               aria-label="Sort companies"
+              disabled={!box.ready}
               value={box.value.sort}
               onChange={(e) => set({ sort: e.target.value as BuyBox["sort"] })}
             >
@@ -403,6 +411,7 @@ export function Radar({
               Research stage
               <select
                 aria-label="Filter research stage"
+                disabled={!workflows.ready}
                 value={stage}
                 onChange={(e) => setStage(e.target.value)}
               >
@@ -416,6 +425,7 @@ export function Radar({
               Next actions
               <select
                 aria-label="Filter next actions"
+                disabled={!workflows.ready}
                 value={dueFilter}
                 onChange={(e) => setDueFilter(e.target.value)}
               >

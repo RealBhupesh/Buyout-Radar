@@ -117,3 +117,53 @@ test("saved pilot and all local notes remain backed up while screening is down",
   expect(content).toContain("Synthetic offline test note");
   expect(content).toContain("pilot-shanthi-gears");
 });
+
+test("first input waits for browser hydration instead of losing a selection", async ({
+  page,
+}) => {
+  test.skip(simulateOutage, "Requires a populated demo universe");
+  for (const path of ["/", "/company/demo-01"]) {
+    let enableScripts!: () => void;
+    const scripts = new Promise<void>((resolve) => {
+      enableScripts = resolve;
+    });
+    const js = /\/_next\/static\/.*\.js(?:\?|$)/;
+    await page.route(js, async (route) => {
+      await scripts;
+      await route.continue();
+    });
+    try {
+      await page.goto(path, { waitUntil: "commit" });
+      if (path === "/") {
+        const mapFocus = page.getByRole("combobox", {
+          name: "Focus a company on map",
+        });
+        const sector = page.getByRole("combobox", {
+          name: "Sector",
+          exact: true,
+        });
+        await expect(mapFocus).toBeDisabled();
+        await expect(sector).toBeDisabled();
+        enableScripts();
+        await mapFocus.selectOption("demo-01");
+        await expect(page.locator(".map-focus")).toContainText(
+          "Aster Precision",
+        );
+        await sector.selectOption("Industrials");
+        await expect(sector).toHaveValue("Industrials");
+      } else {
+        const growth = page.getByRole("slider", {
+          name: "Revenue growth",
+          exact: true,
+        });
+        await expect(growth).toBeDisabled();
+        enableScripts();
+        await growth.fill("0.15");
+        await expect(growth.locator("..")).toContainText("15.0%");
+      }
+    } finally {
+      enableScripts();
+      await page.unrouteAll({ behavior: "wait" });
+    }
+  }
+});
