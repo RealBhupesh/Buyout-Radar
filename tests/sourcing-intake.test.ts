@@ -123,6 +123,40 @@ describe("owner-supplied sourcing packet intake", () => {
     },
   );
 
+  it("holds an event with a known unusable sibling without hiding another company's input", () => {
+    const bad = { ...source, sourceId: "tampered", excerpt: excerpt + " " };
+    const rejected = { ...observation, sourceId: bad.sourceId };
+    const other = { ...observation, companyId: "fixture-unrelated" };
+    const result = intakeSourcingPacket({
+      ...packet,
+      sources: [source, bad],
+      observations: [observation, other, rejected],
+    });
+    expect(result.status).toBe("partial");
+    expect(result.report?.candidates.map(({ companyId }) => companyId)).toEqual(
+      [other.companyId],
+    );
+    expect(
+      result.diagnostics.slice(1).map(({ index, reason }) => [index, reason]),
+    ).toEqual([
+      [0, "event-has-unusable-witness"],
+      [2, "unusable-source-reference"],
+    ]);
+
+    const notKnown = intakeSourcingPacket({
+      ...packet,
+      sources: [source, bad],
+      observations: [observation, { ...rejected, availableOn: "2026-12-18" }],
+    });
+    expect(notKnown.status).toBe("partial");
+    expect(notKnown.report?.candidates).toHaveLength(1);
+    expect(
+      notKnown.diagnostics.every(
+        ({ reason }) => reason !== "event-has-unusable-witness",
+      ),
+    ).toBe(true);
+  });
+
   it("distinguishes accepted future input from impossible chronology", () => {
     const data = intakeSourcingPacket({
       ...packet,

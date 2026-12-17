@@ -233,17 +233,26 @@ export function intakeSourcingPacket(
   }
   counts.sourceAccepted = accepted.size;
 
-  const signals: SourcingSignal[] = [];
+  const prepared: { signal: SourcingSignal; index: number }[] = [];
+  const held = new Set<string>();
+  const eventKey = (companyId: string, eventId: string) =>
+    companyId + "/" + eventId;
   for (const [index, inputObservation] of packet.observations.entries()) {
     const row = record(inputObservation);
     const eventId = sourceKey(row?.eventId);
-    const reject = (reason: string) =>
+    const companyId = sourceKey(row?.companyId);
+    const availableOn = instant(row?.availableOn, mode === "filing");
+    const reject = (reason: string) => {
       diagnostics.push({ scope: "observation", index, id: eventId, reason });
+      // A known-but-unusable sibling can mask a conflicting assertion.
+      // Do not use a future or unreadably timed rejection as historical evidence.
+      if (companyId && eventId && availableOn && availableOn <= asOf)
+        held.add(eventKey(companyId, eventId));
+    };
     if (!row || !exactFields(row, observationFields)) {
       reject("invalid-observation-shape");
       continue;
     }
-    const companyId = sourceKey(row.companyId);
     const sourceId = sourceKey(row.sourceId);
     const locator = locatorText(row.locator);
     const kind = row.kind as SourcingKind;
@@ -261,7 +270,6 @@ export function intakeSourcingPacket(
       continue;
     }
     const eventOn = instant(row.eventOn, false);
-    const availableOn = instant(row.availableOn, mode === "filing");
     if (!eventOn || !availableOn) {
       reject("invalid-observation-time");
       continue;
@@ -278,23 +286,50 @@ export function intakeSourcingPacket(
       url,
       publishedOn,
     } = source;
-    signals.push({
-      companyId,
-      eventId,
-      kind,
-      eventOn,
-      publishedOn,
-      availableOn,
-      evidence: {
-        sourceId: canonicalId,
-        kind: sourceKind,
-        title,
-        sha256,
-        locator,
-        url,
+    prepared.push({
+      index,
+      signal: {
+        companyId,
+        eventId,
+        kind,
+        eventOn,
+        publishedOn,
+        availableOn,
+        evidence: {
+          sourceId: canonicalId,
+          kind: sourceKind,
+          title,
+          sha256,
+          locator,
+          url,
+        },
       },
     });
   }
+  const signals: SourcingSignal[] = [];
+  for (const { index, signal } of prepared) {
+    if (
+      signal.availableOn <= asOf &&
+      held.has(eventKey(signal.companyId, signal.eventId))
+    ) {
+      diagnostics.push({
+        scope: "observation",
+        index,
+        id: signal.eventId,
+        reason: "event-has-unusable-witness",
+      });
+    } else {
+      signals.push(signal);
+    }
+  }
+  // Source diagnostics precede observations, then follow each input's index.
+  diagnostics.sort((a, b) =>
+    a.scope === b.scope
+      ? (a.index ?? -1) - (b.index ?? -1)
+      : a.scope === "source"
+        ? -1
+        : 1,
+  );
   const report = rankSourcingSignals(asOf, signals, { mode, lookbackDays });
   if (report.status !== "ok") return invalid("ranking-rejected-packet");
   counts.observationAccepted = signals.length - report.counts.invalid;
