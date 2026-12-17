@@ -117,7 +117,9 @@ export default function SourcingPage() {
 
       <p>
         <a href="/signals/evidence-lab">Open the offline evidence lab</a> to
-        compare saved-source examples and check when numbers need review.
+        compare saved-source examples and check when numbers need review.{" "}
+        <a href="/signals/source-coverage">Check offline source coverage</a> for
+        the fixed example registry and cutoff.
       </p>
 
       <dl className="sourcing-metrics" aria-label="Snapshot summary">
