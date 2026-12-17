@@ -39,3 +39,41 @@ test("sourcing is a fictional, source-led and mobile triage queue even without s
     ),
   ).toBe(true);
 });
+
+test.describe("sourcing section navigation before hydration", () => {
+  test.use({ javaScriptEnabled: false, reducedMotion: "reduce" });
+
+  for (const width of [320, 390, 1280]) {
+    test(`review and evidence are keyboard reachable at ${width}px without JavaScript`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 780 });
+      expect((await page.goto("/signals"))?.status()).toBe(200);
+      const jump = page.getByRole("link", { name: "Jump to review" });
+      await expect(jump).toBeInViewport();
+      expect((await jump.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+
+      await jump.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#sourcing-review$/);
+      const heading = page.getByRole("heading", { name: "Needs human review" });
+      await expect(heading).toBeFocused();
+      await expect(heading).toBeInViewport();
+
+      await page.keyboard.press("Tab");
+      const details = page.getByLabel("Compare conflicting exhibits", {
+        exact: false,
+      });
+      await expect(details).toBeFocused();
+      await page.keyboard.press("Enter");
+      const review = page.getByRole("region", { name: "Needs human review" });
+      await expect(review.getByText("Excerpt SHA-256")).toHaveCount(2);
+      await expect(review.getByText("Excerpt SHA-256").first()).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    });
+  }
+});

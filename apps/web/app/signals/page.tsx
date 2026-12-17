@@ -42,7 +42,7 @@ function DateTime({ value }: { value: string }) {
 function Exhibit({ source }: { source: SourcingTrigger["evidence"][number] }) {
   return (
     <div className="sourcing-exhibit">
-      <h5>{source.title}</h5>
+      <h4>{source.title}</h4>
       <p>
         {source.locator} ·{" "}
         {source.kind === "primary"
@@ -108,6 +108,13 @@ export default function SourcingPage() {
         </p>
       </div>
 
+      {ready && (
+        <nav className="sourcing-jumps" aria-label="Sourcing sections">
+          <a href="#sourcing-shortlist">Jump to triage</a>
+          <a href="#sourcing-review">Jump to review</a>
+        </nav>
+      )}
+
       <dl className="sourcing-metrics" aria-label="Snapshot summary">
         <div>
           <dt>Available as of</dt>
@@ -144,7 +151,9 @@ export default function SourcingPage() {
           <section aria-labelledby="sourcing-shortlist">
             <div className="work-section-heading">
               <div>
-                <h2 id="sourcing-shortlist">Triage queue</h2>
+                <h2 id="sourcing-shortlist" tabIndex={-1}>
+                  Triage queue
+                </h2>
                 <p className="section-explainer">
                   One ranked row per company. Repeated source observations do
                   not make a trigger fresher.
@@ -207,7 +216,11 @@ export default function SourcingPage() {
                         </p>
                       )}
                       <details className="sourcing-evidence">
-                        <summary>Inspect source evidence</summary>
+                        <summary
+                          aria-label={`Inspect source evidence for ${issuer?.name ?? candidate.companyId}`}
+                        >
+                          Inspect source evidence
+                        </summary>
                         {candidate.triggers.map((trigger) => (
                           <div
                             key={trigger.dedupeKey}
@@ -244,7 +257,9 @@ export default function SourcingPage() {
             className="sourcing-review"
             aria-labelledby="sourcing-review"
           >
-            <h2 id="sourcing-review">Needs human review</h2>
+            <h2 id="sourcing-review" tabIndex={-1}>
+              Needs human review
+            </h2>
             <p>
               Conflicting versions of the same event stay outside the ranking.
             </p>
@@ -264,7 +279,11 @@ export default function SourcingPage() {
                   event.
                 </p>
                 <details className="sourcing-evidence">
-                  <summary>Compare conflicting exhibits</summary>
+                  <summary
+                    aria-label={`Compare conflicting exhibits for ${names[item.companyId]?.name ?? item.companyId}`}
+                  >
+                    Compare conflicting exhibits
+                  </summary>
                   {item.observations.map(
                     ({ eventOn, kind, evidence, ...times }, index) => (
                       <div
