@@ -77,6 +77,13 @@ for the recorded physical PDF page, not the printed page label. A bare link
 identifies the document only; read it alongside the separate physical page.
 This is a receipt consistency check, not verification of the link destination,
 document authenticity, actual page contents, or fiscal period.
+
+A checked cell is the document fingerprint, physical PDF page, row label and
+fiscal column. Row labels are compared ignoring case and spacing. If two
+verified claims cite the same cell, both need review, even when the document
+is listed under another name and the receipt pin matches. Different rows or
+fiscal columns of one document are fine.
+
 An unchanged abstention or review result still needs human attention.
 
 `unchanged` means the two snapshots agree on verified claim evidence within
