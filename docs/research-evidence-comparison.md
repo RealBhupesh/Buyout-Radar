@@ -3,6 +3,54 @@
 The comparison feature is offline and read-only. It highlights evidence drift
 for human review; it cannot reapprove a number or update a baseline.
 
+The operator command records a self-describing snapshot and can re-run the
+same source checks before comparing with a separately pinned prior snapshot.
+
+```sh
+npm run --silent research:review -- record > fixture-receipt.json
+shasum -a 256 fixture-receipt.json
+# Paste the previously recorded digest, not a new hash of the file being reviewed.
+PIN='paste-the-recorded-64-character-digest'
+npm run --silent research:review -- review \
+  --prior-sha256="$PIN" < fixture-receipt.json
+```
+
+Set PIN to the digest you recorded when you reviewed the earlier snapshot. Both commands default to fictional data. To
+replay Shanthi Gears, use `--filing` with both commands after explicitly
+obtaining the pinned report with `npm run verify:pilot -- --download`.
+The reviewer never downloads a file, interprets a path or URL supplied by a
+caller, or writes to a database. An absent local filing produces abstention.
+
+A current report can match the pinned baseline and still return exit code 3:
+the two checked FY2026 fields are only revenue and profit after tax. The
+admission report lists all 12 missing historical-model fields and leaves the
+model input empty. The reviewer never runs a scenario. For the real filing,
+it also compares the two checked values with the recorded history used by the
+existing Shanthi case. This does not verify that model's separate EBITDA
+adjustments, other statement items, valuation inputs or deal assumptions.
+
+### Reproduce the checked-in filing receipt
+
+From a fresh checkout, a maintainer can independently replay the public
+[Shanthi evidence receipt](examples/shanthi-evidence-receipt.json) once the
+published annual report is cached by the explicit verification command:
+
+```sh
+npm run verify:pilot -- --download
+npm run --silent research:review -- review --filing \
+  --prior-sha256=413fdbeaa14ab8d0618c78b51d401677112e506f1f3ff50ecbed04f16a7ad62b \
+  < docs/examples/shanthi-evidence-receipt.json
+```
+
+The pinned FY2026 standalone values are revenue of ₹518.72 crore and profit
+after tax of ₹76.66 crore, both from the report's PDF page 24 in the
+`2025-26` column. Expected: unchanged comparison, two admitted inputs, 12
+missing inputs, `modelRun: false`, and exit status 3. The receipt pin protects
+the exact recording from unnoticed edits; it is not a signature or independent
+model sign-off.
+
+For direct API use:
+
 1. Save a reviewed v1 snapshot as JSON:
    `{ schemaVersion: 1, scope: { companyId, mode, basis }, report }`.
    Copy the scope from the same trusted request that produced the
