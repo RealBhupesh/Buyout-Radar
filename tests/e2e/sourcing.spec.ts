@@ -41,7 +41,10 @@ test("sourcing is a fictional, source-led and mobile triage queue even without s
 });
 
 test.describe("sourcing section navigation before hydration", () => {
-  test.use({ javaScriptEnabled: false, reducedMotion: "reduce" });
+  test.use({
+    javaScriptEnabled: false,
+    contextOptions: { reducedMotion: "reduce" },
+  });
 
   for (const width of [320, 390, 1280]) {
     test(`review and evidence are keyboard reachable at ${width}px without JavaScript`, async ({
