@@ -24,3 +24,5 @@ A source card shows the fictional document title, location, first availability,
 publication date, and SHA-256 of its exact stored excerpt. The score orders this
 review queue by the declared rules; it is not a prediction of deal returns,
 deal availability, or investment merit.
+
+For operator-held source excerpts and timestamped event rows, use the separate\n[offline packet CLI](sourcing-packet.md). It never replaces the fixed public demo.\n
