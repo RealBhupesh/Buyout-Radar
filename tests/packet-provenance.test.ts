@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  createPacketSourceValidator,
   validatePacketSource,
   type PacketSourceContext,
 } from "../pipeline/sourcing/packet-provenance";
@@ -202,5 +203,35 @@ describe("offline source provenance", () => {
       ok: true,
       source: { url: "https://issuer.example/report.pdf" },
     });
+  });
+
+  it("snapshots operator host policy once per packet without sharing it across packets", () => {
+    const context = {
+      mode: "filing" as const,
+      allowedHosts: ["issuer.example"],
+    };
+    const validateFirstPacket = createPacketSourceValidator(context);
+    context.allowedHosts[0] = "other.example";
+    const validateSecondPacket = createPacketSourceValidator(context);
+    expect(validateFirstPacket(filingSource)).toMatchObject({ ok: true });
+    expect(validateSecondPacket(filingSource)).toEqual({
+      ok: false,
+      reason: "unapproved-source-host",
+    });
+    expect(
+      validateFirstPacket({
+        ...filingSource,
+        url: "https://other.example/report.pdf",
+      }),
+    ).toEqual({ ok: false, reason: "unapproved-source-host" });
+  });
+
+  it("refuses a sparse allowlist rather than treating holes as trusted hosts", () => {
+    expect(
+      createPacketSourceValidator({
+        mode: "filing",
+        allowedHosts: new Array<string>(1),
+      })(filingSource),
+    ).toEqual({ ok: false, reason: "invalid-context" });
   });
 });

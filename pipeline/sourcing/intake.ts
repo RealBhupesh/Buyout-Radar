@@ -5,7 +5,7 @@ import {
   type SourcingSignal,
 } from "../../packages/engine/src/sourcing.ts";
 import {
-  validatePacketSource,
+  createPacketSourceValidator,
   type PacketSource,
 } from "./packet-provenance.ts";
 
@@ -35,6 +35,7 @@ export interface SourcingPacketIntake {
 
 const maxSources = 100;
 const maxObservations = 1000;
+const maxMemoizedTimestamps = 128;
 const envelopeFields = [
   "schemaVersion",
   "mode",
@@ -64,20 +65,14 @@ function record(value: unknown): Record<string, unknown> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const prototype = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) return null;
-  const own = Reflect.ownKeys(value);
-  const fields = Object.getOwnPropertyDescriptors(value);
-  if (
-    own.some(
-      (key) =>
-        typeof key !== "string" ||
-        !fields[key]?.enumerable ||
-        !Object.hasOwn(fields[key], "value"),
-    )
-  )
-    return null;
-  return Object.fromEntries(
-    own.map((key) => [key, fields[key as string].value]),
-  );
+  const result: Record<string, unknown> = Object.create(null);
+  for (const key of Reflect.ownKeys(value)) {
+    if (typeof key !== "string") return null;
+    const field = Object.getOwnPropertyDescriptor(value, key);
+    if (!field?.enumerable || !Object.hasOwn(field, "value")) return null;
+    result[key] = field.value;
+  }
+  return result;
 }
 function claimedSourceKey(value: unknown) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -120,6 +115,19 @@ function instant(value: unknown, hasTime: boolean) {
   return Number.isFinite(date.getTime()) && date.toISOString() === iso
     ? iso
     : null;
+}
+function packetClock(hasTime: boolean) {
+  // Typical rows share filing dates. Bound the cache if every row has a
+  // unique timestamp, and never reuse a date-only parse for a filing clock.
+  const checked = new Map<string, string | null>();
+  return (value: unknown) => {
+    if (typeof value !== "string" || value.length > 24) return null;
+    const prior = checked.get(value);
+    if (prior !== undefined) return prior;
+    const canonical = instant(value, hasTime);
+    if (checked.size < maxMemoizedTimestamps) checked.set(value, canonical);
+    return canonical;
+  };
 }
 function trustedHosts(value: unknown): string[] | null {
   if (value === undefined) return [];
@@ -203,45 +211,44 @@ export function intakeSourcingPacket(
 
   // Never pick one of multiple source definitions. Even a bad second row with
   // the same canonical key makes a sourceId-only reference ambiguous.
+  const sourceKeys = packet.sources.map(claimedSourceKey);
   const frequency = new Map<string, number>();
-  for (const inputSource of packet.sources) {
-    const key = claimedSourceKey(inputSource);
+  for (const key of sourceKeys) {
     if (key) frequency.set(key, (frequency.get(key) ?? 0) + 1);
   }
 
+  const validateSource = createPacketSourceValidator({ mode, allowedHosts });
   const accepted = new Map<string, PacketSource>();
   for (const [index, inputSource] of packet.sources.entries()) {
-    const raw = record(inputSource);
-    const key = claimedSourceKey(inputSource);
+    const key = sourceKeys[index] ?? null;
     const reject = (reason: string) =>
       diagnostics.push({ scope: "source", index, id: key, reason });
     if (key && frequency.get(key)! > 1) {
       reject("duplicate-source-id");
       continue;
     }
-    const checked = validatePacketSource(inputSource, { mode, allowedHosts });
+    const checked = validateSource(inputSource);
     if (!checked.ok) {
       reject(checked.reason);
       continue;
     }
-    const publishedOn = instant(raw?.publishedOn, mode === "filing");
-    if (!publishedOn) {
-      reject("invalid-source-publication-time");
-      continue;
-    }
-    accepted.set(checked.source.sourceId, { ...checked.source, publishedOn });
+    // Provenance validation already applies the filing-time rule and emits
+    // the canonical UTC instant from the checked own data property.
+    accepted.set(checked.source.sourceId, checked.source);
   }
   counts.sourceAccepted = accepted.size;
 
   const prepared: { signal: SourcingSignal; index: number }[] = [];
   const held = new Set<string>();
+  const eventClock = packetClock(false);
+  const availabilityClock = mode === "filing" ? packetClock(true) : eventClock;
   const eventKey = (companyId: string, eventId: string) =>
     companyId + "/" + eventId;
   for (const [index, inputObservation] of packet.observations.entries()) {
     const row = record(inputObservation);
     const eventId = sourceKey(row?.eventId);
     const companyId = sourceKey(row?.companyId);
-    const availableOn = instant(row?.availableOn, mode === "filing");
+    const availableOn = availabilityClock(row?.availableOn);
     const reject = (reason: string) => {
       diagnostics.push({ scope: "observation", index, id: eventId, reason });
       // A known-but-unusable sibling can mask a conflicting assertion.
@@ -269,7 +276,7 @@ export function intakeSourcingPacket(
       );
       continue;
     }
-    const eventOn = instant(row.eventOn, false);
+    const eventOn = eventClock(row.eventOn);
     if (!eventOn || !availableOn) {
       reject("invalid-observation-time");
       continue;
