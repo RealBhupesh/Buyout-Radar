@@ -3,29 +3,22 @@ import type {
   Assumptions,
   FinancialYear,
   LboResult,
-  Projection,
 } from "./types";
 import { projectCashFlows } from "./projections";
 import { normalizedEbitda } from "./earnings";
 import { debtCapacity } from "./debt";
 import { irr } from "./irr";
-import { validateAssumptions } from "./validation";
+import { validateLboInputs } from "./validation";
 export function runLbo(
   base: FinancialYear,
   adjustments: Adjustment[],
   a: Assumptions,
 ): LboResult {
-  const errors = validateAssumptions(a);
-  if (
-    Object.values(base).some((v) => !Number.isFinite(v)) ||
-    base.revenue <= 0 ||
-    base.debt < 0 ||
-    base.cash < 0
-  )
-    errors.push("Invalid base financials");
-  const entryEbitda = normalizedEbitda(base.ebitda, adjustments, base.year);
-  if (entryEbitda <= 0) errors.push("Positive normalized EBITDA required");
+  const errors = validateLboInputs(base, adjustments, a);
   if (errors.length) throw new Error(errors.join("; "));
+  const entryEbitda = normalizedEbitda(base.ebitda, adjustments, base.year);
+  if (!Number.isFinite(entryEbitda) || entryEbitda <= 0)
+    throw new Error("Positive finite normalized EBITDA required");
   const entryEV = entryEbitda * a.entryMultiple,
     fees = entryEV * a.feesRate;
   const initialDebt = debtCapacity(
@@ -53,7 +46,7 @@ export function runLbo(
   const investable =
     fundingGap < 1e-8 && projections.every((p) => p.ebitda > 0);
   const wipeoutAdjustment = Math.max(0, -(exitEV - debt + cash));
-  return {
+  const model: LboResult = {
     entryEbitda,
     entryEV,
     purchaseEquity,
@@ -81,4 +74,12 @@ export function runLbo(
       total: exitEquity - sponsorEquity,
     },
   };
+  const { projections: _, bridge, ...transaction } = model;
+  if (
+    [...Object.values(transaction), ...Object.values(bridge)].some(
+      (value) => typeof value === "number" && !Number.isFinite(value),
+    )
+  )
+    throw new Error("Nonfinite transaction result; check input scale");
+  return model;
 }
