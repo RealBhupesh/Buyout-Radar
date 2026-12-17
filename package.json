@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build",
     "pipeline": "tsx pipeline/cli.ts",
+    "research:brief": "node --import tsx pipeline/research-brief.ts",
     "eval": "tsx pipeline/eval/run.ts",
     "test:e2e": "playwright test",
     "format": "prettier --write apps packages pipeline tests scripts *.ts *.json docs README.md",

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
@@ -134,6 +134,37 @@ test(
         brief.trace.map((entry) => entry.stage),
         ["plan", "discover", "inspect", "route"],
       );
+      for (const [fixture, flags, code] of [
+        ["fixture-foundry", [], 0],
+        ["fixture-disagreement", ["--disagreement"], 3],
+      ]) {
+        let output;
+        try {
+          output = execFileSync(
+            process.execPath,
+            [
+              "--import",
+              "tsx",
+              "pipeline/research-brief.ts",
+              "--json",
+              ...flags,
+            ],
+            { cwd: repoRoot, encoding: "utf8", timeout: 8000 },
+          );
+          assert.equal(code, 0);
+        } catch (error) {
+          assert.equal(error.status, code);
+          output = error.stdout;
+        }
+        assert.deepEqual(
+          await call("run_research_brief", {
+            companyId: fixture,
+            years: [2025, 2026],
+            metrics: ["revenue", "pat"],
+          }),
+          JSON.parse(output),
+        );
+      }
       const review = await call("run_research_brief", {
         ...briefInput,
         companyId: "fixture-disagreement",

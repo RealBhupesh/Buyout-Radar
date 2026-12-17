@@ -4,6 +4,7 @@ Use Node 22.18 or newer. From a reviewed checkout:
 
 ```sh
 npm --prefix tools/mcp ci --ignore-scripts
+npm ci                     # Needed for the CLI parity test only.
 npm --prefix tools/mcp test
 ```
 
@@ -42,7 +43,7 @@ runs with no filing loader and cannot access caller-supplied paths, raw files,
 online sources, SQL, cloud records, or user notes. It returns a bounded stage trace,
 not a deal endorsement or a model-generated answer.
 
-The tests launch the server as a child process over stdio using the pinned
+The tests compare identical fixture and disagreement results from the CLI and MCP. They launch the server as a child process over stdio using the pinned
 [official MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/serving/stdio.md).
 They cover current SDK discovery, legacy initialization, both evidence namespaces,
 malformed IDs and fields, and the workflow's answer, review and abstention.
