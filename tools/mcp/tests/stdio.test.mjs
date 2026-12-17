@@ -52,6 +52,7 @@ test(
       assert.deepEqual(tools.map((tool) => tool.name).sort(), [
         "get_source",
         "list_companies",
+        "list_sourcing_signals",
         "run_research_brief",
       ]);
       for (const tool of tools) {
