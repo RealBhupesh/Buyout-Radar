@@ -1,0 +1,165 @@
+.sourcing-page {
+  --sourcing-border: var(--sage-deep);
+}
+.sourcing-eyebrow {
+  font-weight: 650;
+  color: var(--rust);
+  margin: 0 0 8px !important;
+}
+.sourcing-snapshot,
+.sourcing-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  padding: 5px 10px;
+  color: var(--ink);
+  background: var(--sage);
+  font-size: 13px;
+  font-weight: 650;
+}
+.sourcing-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 20px 0 30px;
+  border-block: 1px solid var(--sourcing-border);
+  gap: 12px 22px;
+  padding: 16px 0;
+}
+.sourcing-metrics dt,
+.sourcing-score span,
+.sourcing-issuer-sector,
+.sourcing-evidence dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sourcing-metrics dd {
+  font-size: 16px;
+  margin: 4px 0 0;
+  font-weight: 650;
+}
+.sourcing-candidates {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.sourcing-candidates article {
+  border: 1px solid var(--sourcing-border);
+  border-radius: var(--radius);
+  padding: clamp(14px, 2vw, 24px);
+}
+.sourcing-card-title {
+  display: grid;
+  align-items: start;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+}
+.sourcing-rank {
+  padding: 6px;
+  text-align: center;
+  background: var(--quiet);
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.sourcing-card-title h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(21px, 3vw, 30px);
+  line-height: 1.2;
+  margin: 3px 0 5px;
+}
+.sourcing-score {
+  display: flex;
+  align-items: end;
+  flex-direction: column;
+}
+.sourcing-score strong {
+  font-size: 23px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sourcing-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 12px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.sourcing-candidates h4 {
+  margin: 0;
+  font-weight: 650;
+}
+.sourcing-why {
+  margin: 4px 0 10px;
+  padding-left: 18px;
+}
+.sourcing-next-check {
+  color: var(--muted);
+  margin: 9px 0 0;
+}
+.sourcing-evidence > summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+.sourcing-evidence > summary:focus-visible {
+  outline: 3px solid #8eac70;
+  outline-offset: 2px;
+}
+.sourcing-event {
+  padding: 10px 0;
+  border-top: 1px solid var(--sourcing-border);
+}
+.sourcing-exhibit {
+  border-left: 3px solid var(--sourcing-border);
+  padding-left: 12px;
+  margin: 10px 0;
+}
+.sourcing-exhibit h5 {
+  margin: 0;
+  font-size: 14px;
+}
+.sourcing-exhibit blockquote {
+  margin: 8px 0;
+  color: var(--muted);
+}
+.sourcing-exhibit dl {
+  margin: 12px 0;
+}
+.sourcing-exhibit dd {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+.sourcing-review {
+  background: var(--quiet);
+  border-left: 3px solid var(--rust);
+  padding: 16px;
+  margin-top: 24px;
+}
+.sourcing-review article {
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.sourcing-boundary {
+  margin-top: 18px;
+}
+@media (max-width: 850px) {
+  .sourcing-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 400px) {
+  .sourcing-card-title {
+    grid-template-columns: 29px minmax(0, 1fr);
+  }
+  .sourcing-score {
+    align-items: baseline;
+    flex-direction: row;
+    grid-column: 2;
+    gap: 8px;
+  }
+}

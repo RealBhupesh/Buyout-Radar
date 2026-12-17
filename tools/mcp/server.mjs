@@ -7,6 +7,7 @@ import { z } from "zod/v4";
 import pilot from "../../apps/web/data/pilot.json" with { type: "json" };
 import demo from "../../docs/examples/demo-manifest.json" with { type: "json" };
 import { runResearchWorkflow } from "../../pipeline/research/workflow.ts";
+import { registerSourcingTool } from "./sourcing.mjs";
 
 const dataset = z.enum(["demo", "public-filing"]);
 const companyId = z
@@ -300,6 +301,7 @@ function createServer() {
         }),
       ),
   );
+  registerSourcingTool(server);
   return server;
 }
 

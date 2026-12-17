@@ -43,6 +43,20 @@ runs with no filing loader and cannot access caller-supplied paths, raw files,
 online sources, SQL, cloud records, or user notes. It returns a bounded stage trace,
 not a deal endorsement or a model-generated answer.
 
+### Synthetic sourcing snapshot
+
+Call `list_sourcing_signals` with `{"limit":3}` (optional, 1–10, default 5).
+It always uses the checked-in fictional sourcing catalog and its fixed
+point-in-time cutoff and recency window. The response carries that cutoff, the
+original event, publication and availability dates, evidence fingerprints and
+confidence labels. Conflicting reports appear separately for review; duplicate
+sources do not add confidence. Stale and not-yet-available reports do not enter
+the ranking. The server checks cited fixture fingerprints before returning them.
+
+The caller cannot supply a catalog, company search, path, URL, date or credentials.
+These examples are not leads, claims that a company is for sale, live filings, deal
+predictions or investment recommendations. There is no outreach or write function.
+
 The tests compare identical fixture and disagreement results from the CLI and MCP. They launch the server as a child process over stdio using the pinned
 [official MCP SDK](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/docs/serving/stdio.md).
 They cover current SDK discovery, legacy initialization, both evidence namespaces,

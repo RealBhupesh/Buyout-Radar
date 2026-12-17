@@ -99,6 +99,10 @@ See the [evidence workflow](docs/research-agent.md) and [read-only MCP tools](do
 
 Create and review a [pinned evidence receipt](docs/research-evidence-comparison.md) to detect source or fiscal-year drift before model use. The reviewer reports what was matched and why the historical inputs are blocked; it does not infer a complete underwriting model from two metrics.
 
+## Sourcing signals
+
+Open /signals for a [point-in-time sourcing simulation](docs/sourcing-signals.md). Its fictional watchlist ranks recent evidence, explains each trigger and separates unresolved conflicts from the triage queue. It does not find live deals or contact companies.
+
 ## Product boundaries
 
 No real 500-company database, manually verified LBO, 20-company human answer key, customer outreach or market-data license is claimed. V2 comparable deals, alerts, SEC filings and dedicated PDF one-pagers remain roadmap. Browser-printable private research memos are available. Financial assumptions are research scenarios. Notes are local to one browser; no multi-user authentication is implied.

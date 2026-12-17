@@ -7,6 +7,7 @@ import { PanelDialog } from "./dialog";
 const destinations = [
   { href: "/", label: "Opportunity radar", icon: "radar" as const },
   { href: "/pilot", label: "Filing pilot", icon: "book" as const },
+  { href: "/signals", label: "Sourcing signals", icon: "radar" as const },
   { href: "/watchlist", label: "Saved research", icon: "save" as const },
   { href: "/methodology", label: "Methodology", icon: "book" as const },
 ];

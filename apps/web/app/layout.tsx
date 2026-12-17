@@ -5,6 +5,7 @@ import "./globals.css";
 import "../styles/analyst.css";
 import "../styles/finance.css";
 import "../styles/portfolio.css";
+import "../styles/sourcing.css";
 const sentient = localFont({
   src: [
     {
