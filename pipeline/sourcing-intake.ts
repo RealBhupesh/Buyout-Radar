@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { intakeSourcingPacket } from "./sourcing/intake";
+import { intakeSourcingPacket } from "./sourcing/intake.ts";
 
 const maxBytes = 512_000;
 const usage = [

@@ -34,6 +34,35 @@ const packet = {
 };
 
 describe("owner-supplied sourcing packet intake", () => {
+  it("never reuses a valid date-only event parse for a filing availability time", () => {
+    const filing = { ...source, url: "https://issuer.example/exhibit.pdf" };
+    const result = intakeSourcingPacket(
+      {
+        ...packet,
+        mode: "filing",
+        sources: [filing],
+        observations: [
+          observation,
+          {
+            ...observation,
+            companyId: "other-fixture",
+            availableOn: observation.eventOn,
+          },
+        ],
+      },
+      { allowedHosts: ["issuer.example"] },
+    );
+    expect(result.status).toBe("partial");
+    expect(result.counts.observationAccepted).toBe(1);
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        scope: "observation",
+        index: 1,
+        reason: "invalid-observation-time",
+      }),
+    ]);
+  });
+
   it("accepts a pinned excerpt, never echoes it, and deterministically ranks accepted observations", () => {
     const accepted = intakeSourcingPacket(packet);
     expect(accepted.status).toBe("ok");

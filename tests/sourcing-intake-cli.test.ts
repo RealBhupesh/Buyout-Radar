@@ -5,10 +5,10 @@ import { expect, it } from "vitest";
 
 const fixture = readFileSync("docs/examples/sourcing-packet.json", "utf8");
 
-function run(bytes: string, args: string[] = []) {
+function run(bytes: string, args: string[] = [], nodeFlags: string[] = []) {
   const result = spawnSync(
     process.execPath,
-    ["--import", "tsx", "pipeline/sourcing-intake.ts", ...args],
+    [...nodeFlags, "scripts/run-sourcing-packet.mjs", ...args],
     { input: bytes, encoding: "utf8", timeout: 10_000 },
   );
   if (result.error) throw result.error;
@@ -75,3 +75,15 @@ it("rejects an oversized packet before attempting to rank or disclose content", 
     report: null,
   });
 }, 15_000);
+
+it.runIf(process.features.typescript !== undefined)(
+  "returns byte-identical output with native type stripping turned off",
+  () => {
+    const direct = run(fixture);
+    const fallback = run(fixture, [], ["--no-experimental-strip-types"]);
+    expect(direct.status).toBe(3);
+    expect(fallback.status).toBe(direct.status);
+    expect(fallback.stdout).toBe(direct.stdout);
+  },
+  15_000,
+);

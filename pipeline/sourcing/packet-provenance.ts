@@ -135,7 +135,7 @@ function utcPublication(value: unknown, mode: PacketSourceMode): string | null {
 
 function filingUrl(
   value: unknown,
-  hosts: readonly string[],
+  hosts: ReadonlySet<string>,
 ):
   | { ok: true; url: string }
   | { ok: false; reason: "invalid-source-url" | "unapproved-source-host" } {
@@ -169,8 +169,7 @@ function filingUrl(
   ) {
     return { ok: false, reason: "invalid-source-url" };
   }
-  if (!hosts.includes(host))
-    return { ok: false, reason: "unapproved-source-host" };
+  if (!hosts.has(host)) return { ok: false, reason: "unapproved-source-host" };
   return { ok: true, url: parsed.href };
 }
 
@@ -184,15 +183,34 @@ export function validatePacketSource(
   input: unknown,
   context: PacketSourceContext,
 ): PacketSourceResult {
+  return createPacketSourceValidator(context)(input);
+}
+
+/** One immutable host-policy snapshot per offline packet, never global. */
+export function createPacketSourceValidator(
+  context: PacketSourceContext,
+): (input: unknown) => PacketSourceResult {
   if (
     !context ||
     (context.mode !== "synthetic" && context.mode !== "filing") ||
     !Array.isArray(context.allowedHosts) ||
     context.allowedHosts.length > maxHosts ||
-    !context.allowedHosts.every(allowedDomain) ||
     (context.mode === "filing" && !context.allowedHosts.length)
-  )
-    return reject("invalid-context");
+  ) {
+    return () => reject("invalid-context");
+  }
+  const hosts = [...context.allowedHosts];
+  if (!hosts.every(allowedDomain)) return () => reject("invalid-context");
+  const allowed = new Set(hosts);
+  const mode = context.mode;
+  return (input) => validateSource(input, mode, allowed);
+}
+
+function validateSource(
+  input: unknown,
+  mode: PacketSourceMode,
+  allowedHosts: ReadonlySet<string>,
+): PacketSourceResult {
   const row = sourceRecord(input);
   if (!row) return reject("invalid-source-shape");
   const { sourceId, kind, title, excerpt, sha256 } = row;
@@ -220,11 +238,11 @@ export function validatePacketSource(
     return reject("source-fingerprint-mismatch");
   }
 
-  const publishedOn = utcPublication(row.publishedOn, context.mode);
+  const publishedOn = utcPublication(row.publishedOn, mode);
   if (!publishedOn) return reject("invalid-publication-time");
   let url: string | null = null;
-  if (context.mode === "filing") {
-    const result = filingUrl(row.url, context.allowedHosts);
+  if (mode === "filing") {
+    const result = filingUrl(row.url, allowedHosts);
     if (!result.ok) return reject(result.reason);
     url = result.url;
   } else if (row.url !== null) {

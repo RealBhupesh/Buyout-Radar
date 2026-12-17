@@ -143,6 +143,20 @@ function instant(value: unknown) {
   return Number.isFinite(t.getTime()) && t.toISOString() === iso ? iso : null;
 }
 
+/** Cache repeated dates within a single snapshot, not caller inputs or global state. */
+function snapshotInstants() {
+  const cache = new Map<string, string | null>();
+  return (value: unknown) => {
+    if (typeof value !== "string" || value.length > 24) return null;
+    const prior = cache.get(value);
+    if (prior !== undefined) return prior;
+    const parsed = instant(value);
+    // Bounded for requests with only unique/invalid timestamps.
+    if (cache.size < 256) cache.set(value, parsed);
+    return parsed;
+  };
+}
+
 function validUrl(value: unknown, mode: Mode): string | null | undefined {
   if (mode === "synthetic") return value === null ? null : undefined;
   if (typeof value !== "string" || value.length > 1024) return undefined;
@@ -161,15 +175,19 @@ function validUrl(value: unknown, mode: Mode): string | null | undefined {
   return undefined;
 }
 
-function parse(input: unknown, mode: Mode): SourcingSignal | null {
+function parse(
+  input: unknown,
+  mode: Mode,
+  normalizeDate: typeof instant,
+): SourcingSignal | null {
   const row = decoded(input);
   if (!row) return null;
   const e = decoded(row.evidence);
   const companyId = id(row.companyId);
   const eventId = id(row.eventId);
-  const eventOn = instant(row.eventOn);
-  const publishedOn = instant(row.publishedOn);
-  const availableOn = instant(row.availableOn);
+  const eventOn = normalizeDate(row.eventOn);
+  const publishedOn = normalizeDate(row.publishedOn);
+  const availableOn = normalizeDate(row.availableOn);
   if (
     !e ||
     !companyId ||
@@ -219,23 +237,58 @@ function parse(input: unknown, mode: Mode): SourcingSignal | null {
   };
 }
 
-const witnessKey = (e: Evidence) =>
-  JSON.stringify([e.sha256, e.locator.toLowerCase()]);
+// A validated SHA-256 always occupies exactly 64 characters, so direct
+// concatenation has the same equality classes as the serialized tuple.
+const witnessKey = (e: Evidence) => e.sha256 + e.locator.toLowerCase();
 const eventKey = (event: SourcingSignal) =>
   event.companyId + "/" + event.eventId;
 const companyWitnessKey = (event: SourcingSignal) =>
   event.companyId + "/" + witnessKey(event.evidence);
+const sameEvidence = (a: Evidence, b: Evidence) =>
+  a.kind === b.kind &&
+  a.sourceId === b.sourceId &&
+  a.sha256 === b.sha256 &&
+  a.title === b.title &&
+  a.locator === b.locator &&
+  a.url === b.url;
 const aliasOrder = (a: SourcingSignal, b: SourcingSignal) =>
   cmp(a.eventId, b.eventId) ||
   cmp(a.availableOn, b.availableOn) ||
-  cmp(JSON.stringify(a), JSON.stringify(b));
+  (a.companyId === b.companyId &&
+  a.kind === b.kind &&
+  a.eventOn === b.eventOn &&
+  a.publishedOn === b.publishedOn &&
+  sameEvidence(a.evidence, b.evidence)
+    ? 0
+    : cmp(JSON.stringify(a), JSON.stringify(b)));
+
+function reconsiderWitness(
+  evidence: Evidence,
+  publishedOn: string,
+  availableOn: string,
+  prior: Witness,
+) {
+  // Keep the existing JSON tie order when unequal (including escaped text),
+  // but compare identical evidence without allocating two serialized copies.
+  return (
+    cmp(availableOn, prior.availableOn) ||
+    cmp(publishedOn, prior.publishedOn) ||
+    // If the same pinned witness has a provenance-label tie, prefer conservative.
+    cmp(prior.kind, evidence.kind) ||
+    (sameEvidence(evidence, prior)
+      ? 0
+      : cmp(
+          JSON.stringify({ ...evidence, publishedOn, availableOn }),
+          JSON.stringify(prior),
+        ))
+  );
+}
 function witnessOrder(a: Witness, b: Witness) {
   return (
     cmp(a.availableOn, b.availableOn) ||
     cmp(a.publishedOn, b.publishedOn) ||
-    // If the same pinned witness has a provenance-label tie, prefer conservative.
     cmp(b.kind, a.kind) ||
-    cmp(JSON.stringify(a), JSON.stringify(b))
+    (sameEvidence(a, b) ? 0 : cmp(JSON.stringify(a), JSON.stringify(b)))
   );
 }
 function triggerOrder(a: SourcingTrigger, b: SourcingTrigger) {
@@ -307,12 +360,14 @@ export function rankSourcingSignals(
     return result;
   }
   const filter = scope ? new Set(companyIds) : null;
+  const normalizeDate = snapshotInstants();
+  const cutoffMs = Date.parse(cutoff);
   const groups = new Map<string, SourcingSignal[]>();
   // Only two distinct canonical owners are necessary to prove ambiguity.
   // Keep an exact source location, not a document-wide or fuzzy match.
   const witnessOwners = new Map<string, SourcingSignal[]>();
   for (const input of signals) {
-    const e = parse(input, mode);
+    const e = parse(input, mode, normalizeDate);
     if (!e) {
       counts.invalid++;
       continue;
@@ -345,14 +400,20 @@ export function rankSourcingSignals(
     }
   }
   const byCompany = new Map<string, SourcingTrigger[]>();
+  const pendingReview: {
+    dedupeKey: string;
+    observations: SourcingSignal[];
+    eventDates: string[];
+    eventKinds: SourcingKind[];
+    alias?: SourcingSignal;
+  }[] = [];
   for (const [dedupeKey, observations] of groups) {
     const first = observations[0];
     const { companyId, eventId, kind, eventOn } = first;
     let alias: SourcingSignal | undefined;
     for (const e of observations) {
-      const other = witnessOwners
-        .get(companyWitnessKey(e))!
-        .find((owner) => owner.eventId !== eventId);
+      const owners = witnessOwners.get(companyWitnessKey(e))!;
+      const other = owners[0].eventId !== eventId ? owners[0] : owners[1];
       if (other && (!alias || aliasOrder(other, alias) < 0)) alias = other;
     }
     const eventDates = [...new Set(observations.map((e) => e.eventOn))];
@@ -364,49 +425,17 @@ export function rankSourcingSignals(
         eventKinds.push(alias.kind);
       // Include old as-of versions: a copied event can't become new by editing its date.
       counts.reviews++;
-      const records = new Map<
-        string,
-        SourcingReport["review"][number]["observations"][number]
-      >();
-      const record = ({
-        eventId,
-        eventOn,
-        kind,
-        publishedOn,
-        availableOn,
-        evidence,
-      }: SourcingSignal) => ({
-        eventId,
-        eventOn,
-        kind,
-        publishedOn,
-        availableOn,
-        evidence,
-      });
-      for (const observed of observations) {
-        const item = record(observed);
-        records.set(JSON.stringify(item), item);
-      }
-      const samples = [...records.keys()]
-        .sort(cmp)
-        .slice(0, alias ? 11 : 12)
-        .map((key) => records.get(key)!);
-      if (alias) samples.push(record(alias));
-      result.review.push({
+      pendingReview.push({
         dedupeKey,
-        companyId,
-        eventId,
-        eventDates: eventDates.sort(cmp),
-        eventKinds: eventKinds.sort(cmp),
-        reason: alias
-          ? "conflicting-evidence-alias"
-          : "conflicting-event-identity",
-        observations: samples,
+        observations,
+        eventDates,
+        eventKinds,
+        alias,
       });
       continue;
     }
 
-    const age = new Date(cutoff).getTime() - new Date(eventOn).getTime();
+    const age = cutoffMs - Date.parse(eventOn);
     counts.reportsCollapsed += observations.length - 1;
     if (age > lookbackDays * day) {
       counts.stale++;
@@ -416,12 +445,14 @@ export function rankSourcingSignals(
     let firstAvailableOn = first.availableOn;
     for (const { evidence, publishedOn, availableOn } of observations) {
       if (availableOn < firstAvailableOn) firstAvailableOn = availableOn;
-      const witness = { ...evidence, publishedOn, availableOn };
       const key = witnessKey(evidence);
       const prior = distinct.get(key);
-      if (prior) counts.duplicate++;
-      if (!prior || witnessOrder(witness, prior) < 0)
-        distinct.set(key, witness);
+      if (prior) {
+        counts.duplicate++;
+        if (reconsiderWitness(evidence, publishedOn, availableOn, prior) >= 0)
+          continue;
+      }
+      distinct.set(key, { ...evidence, publishedOn, availableOn });
     }
     const witnesses = [...distinct.values()].sort(
       (a, b) => cmp(a.kind, b.kind) || witnessOrder(a, b),
@@ -455,39 +486,83 @@ export function rankSourcingSignals(
     else byCompany.set(companyId, [trigger]);
     counts.eligibleEvents++;
   }
-  result.review.sort((a, b) => cmp(a.dedupeKey, b.dedupeKey));
-  result.review = result.review.slice(0, 100);
-  const ranked = [...byCompany].map(
-    ([companyId, triggers]): SourcingCandidate => {
-      triggers.sort(triggerOrder);
-      const trigger = triggers[0];
+  // Review counts are complete; serialize bounded sample payloads only for
+  // the same first 100 canonical keys the public report would otherwise keep.
+  pendingReview.sort((a, b) => cmp(a.dedupeKey, b.dedupeKey));
+  result.review = pendingReview
+    .slice(0, 100)
+    .map(({ dedupeKey, observations, eventDates, eventKinds, alias }) => {
+      const { companyId, eventId } = observations[0];
+      const records = new Map<
+        string,
+        SourcingReport["review"][number]["observations"][number]
+      >();
+      const record = ({
+        eventId,
+        eventOn,
+        kind,
+        publishedOn,
+        availableOn,
+        evidence,
+      }: SourcingSignal) => ({
+        eventId,
+        eventOn,
+        kind,
+        publishedOn,
+        availableOn,
+        evidence,
+      });
+      for (const observed of observations) {
+        const item = record(observed);
+        records.set(JSON.stringify(item), item);
+      }
+      const samples = [...records.keys()]
+        .sort(cmp)
+        .slice(0, alias ? 11 : 12)
+        .map((key) => records.get(key)!);
+      if (alias) samples.push(record(alias));
       return {
+        dedupeKey,
         companyId,
-        score: trigger.score,
-        confidence: trigger.confidence,
-        trigger,
-        triggers: triggers.slice(0, 5),
-        triggerCount: triggers.length,
-        whyNow: [
-          kinds[trigger.kind].label +
-            " on " +
-            trigger.eventOn.slice(0, 10) +
-            " UTC",
-          "First known to this snapshot " + trigger.firstAvailableOn,
-          trigger.confidence === "primary-source"
-            ? "Pinned primary-source evidence"
-            : "Secondary-source only; find the primary document before relying on it",
-        ],
+        eventId,
+        eventDates: eventDates.sort(cmp),
+        eventKinds: eventKinds.sort(cmp),
+        reason: alias
+          ? "conflicting-evidence-alias"
+          : "conflicting-event-identity",
+        observations: samples,
       };
-    },
-  );
+    });
+  const ranked = [...byCompany].map(([companyId, triggers]) => {
+    triggers.sort(triggerOrder);
+    return { companyId, triggers, trigger: triggers[0] };
+  });
   ranked.sort(
     (a, b) =>
-      b.score - a.score ||
+      b.trigger.score - a.trigger.score ||
       cmp(b.trigger.eventOn, a.trigger.eventOn) ||
       cmp(a.companyId, b.companyId),
   );
   counts.eligibleCompanies = ranked.length;
-  result.candidates = ranked.slice(0, limit);
+  result.candidates = ranked
+    .slice(0, limit)
+    .map(({ companyId, trigger, triggers }) => ({
+      companyId,
+      score: trigger.score,
+      confidence: trigger.confidence,
+      trigger,
+      triggers: triggers.slice(0, 5),
+      triggerCount: triggers.length,
+      whyNow: [
+        kinds[trigger.kind].label +
+          " on " +
+          trigger.eventOn.slice(0, 10) +
+          " UTC",
+        "First known to this snapshot " + trigger.firstAvailableOn,
+        trigger.confidence === "primary-source"
+          ? "Pinned primary-source evidence"
+          : "Secondary-source only; find the primary document before relying on it",
+      ],
+    }));
   return result;
 }
