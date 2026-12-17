@@ -35,7 +35,7 @@ export function projectCashFlows(
     cash = Math.max(0, cash - shortfall) + Math.max(0, afterMandatory - sweep);
     const closingDebt = Math.max(0, debt - mandatory - sweep);
     const debtService = interest + mandatory;
-    projections.push({
+    const projection: Projection = {
       year: base.year + year,
       revenue,
       ebitda,
@@ -54,7 +54,14 @@ export function projectCashFlows(
       coverage: interest > 0 ? ebitda / interest : null,
       netLeverage: ebitda > 0 ? (closingDebt - cash) / ebitda : null,
       dscr: debtService > 0 ? (freeCashFlow + interest) / debtService : null,
-    });
+    };
+    if (
+      Object.values(projection).some(
+        (value) => value !== null && !Number.isFinite(value),
+      )
+    )
+      throw new Error("Nonfinite forecast result; check input scale");
+    projections.push(projection);
     debt = closingDebt;
     prevRevenue = revenue;
   }

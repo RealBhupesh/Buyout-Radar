@@ -20,6 +20,11 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=moderate
       - run: npm run format:check
+      - name: Verify read-only MCP tools and CLI parity
+        run: |
+          npm --prefix tools/mcp ci --ignore-scripts
+          npm --prefix tools/mcp audit --audit-level=moderate
+          npm --prefix tools/mcp test
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval
