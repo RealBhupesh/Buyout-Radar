@@ -1,3 +1,5 @@
+import { validateFilingDisplayLocator } from "./typed-display-locator.ts";
+
 export type SourcingShortlistDecision = {
   dedupeKey: string;
   scopeId: string;
@@ -162,6 +164,7 @@ function evidence(
   eventOn: string,
   firstAvailableOn: string,
   asOf: string,
+  mode: Mode,
 ) {
   const source = fields(value, [
     "sourceId",
@@ -172,7 +175,16 @@ function evidence(
     "availableOn",
   ]);
   if (!source) return null;
-  const displayLocator = locator(source.locator);
+  const typed =
+    mode === "filing" ? validateFilingDisplayLocator(source.locator) : null;
+  // Never carry free-form filing locators to a selected portable reference.
+  // Preserve accepted structural coordinates byte-for-byte, and leave the
+  // original comparison/packet untouched if this projection must be held.
+  const displayLocator = typed
+    ? typed.status === "ready"
+      ? typed.display
+      : null
+    : locator(source.locator);
   if (
     !displayLocator ||
     !id(source.sourceId) ||
@@ -203,6 +215,7 @@ function event(
   companyId: string,
   eventId: string,
   asOf: string,
+  mode: Mode,
 ) {
   const input = fields(value, ["rank", "trigger"]);
   const trigger = fields(input?.trigger, [
@@ -241,7 +254,13 @@ function event(
   const observed = new Set<string>();
   const sources: NonNullable<ReturnType<typeof evidence>>[] = [];
   for (const ref of refs) {
-    const item = evidence(ref, trigger.eventOn, trigger.firstAvailableOn, asOf);
+    const item = evidence(
+      ref,
+      trigger.eventOn,
+      trigger.firstAvailableOn,
+      asOf,
+      mode,
+    );
     if (!item) return null;
     const key = `${item.sha256}/${item.locator.toLowerCase()}`;
     // Match the evidence identity used for a single trigger; repeated source
@@ -521,11 +540,17 @@ export function exportSourcingShortlist(
     const before =
       row.before === null
         ? null
-        : event(row.before, row.companyId, row.eventId, prior.asOf);
+        : event(row.before, row.companyId, row.eventId, prior.asOf, input.mode);
     const after =
       row.after === null
         ? null
-        : event(row.after, row.companyId, row.eventId, current.asOf);
+        : event(
+            row.after,
+            row.companyId,
+            row.eventId,
+            current.asOf,
+            input.mode,
+          );
     const historical = row.status === "not-reobserved";
     if (
       (historical &&

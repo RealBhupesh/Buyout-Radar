@@ -29,6 +29,7 @@ type LocalFact = {
   availableOn: string;
   primary: boolean;
   locator: string;
+  filingLocator: string;
   excerpt: string;
 };
 
@@ -48,6 +49,7 @@ function record(
     availableOn: "2027-01-11T06:00:00.000Z",
     primary: true,
     locator: "Fictional notice / paragraph 2",
+    filingLocator: "article paragraph 2",
     excerpt:
       "Invented evidence " +
       companyId +
@@ -60,6 +62,7 @@ function record(
 
 export const changedBefore = record(SAME_ISSUER, "operating-review", "prior", {
   locator: "Archived notice / §3",
+  filingLocator: "PDF page 3 row 1",
 });
 export const revisedPrimary = record(
   SAME_ISSUER,
@@ -69,6 +72,7 @@ export const revisedPrimary = record(
     publishedOn: "2027-02-12T11:40:00.000Z",
     availableOn: "2027-02-13T12:00:00.000Z",
     locator: "Revised notice / §6; appendix C",
+    filingLocator: "PDF page 6, table 1, row 2, column 3",
     excerpt: TEXT_NOT_FOR_BRIEF,
   },
 );
@@ -81,6 +85,7 @@ export const revisedSecondary = record(
     availableOn: "2027-02-14T08:00:00.000Z",
     primary: false,
     locator: "Fictional review summary / paragraph 4",
+    filingLocator: "article paragraph 4",
   },
 );
 export const separatelyNew = record(
@@ -93,6 +98,7 @@ export const separatelyNew = record(
     publishedOn: "2027-02-15T11:55:00.000Z",
     availableOn: LATE_AVAILABILITY,
     locator: "Funding terms / footnote 1",
+    filingLocator: "PDF page 5 row 1",
   },
 );
 export const missing = record(
@@ -101,6 +107,7 @@ export const missing = record(
   "last-seen",
   {
     locator: "Old fictional notice / paragraph 6",
+    filingLocator: "article paragraph 6",
   },
 );
 const lookbackMs = 90 * 86_400_000;
@@ -121,6 +128,7 @@ export const conflicting = record(
   {
     kind: "ownership-change",
     locator: "Competing category / section 8",
+    filingLocator: "PDF page 8",
   },
 );
 export const aliasOriginal = record(
@@ -129,6 +137,7 @@ export const aliasOriginal = record(
   "anchor",
   {
     locator: "Same exact fictional document / unnumbered section",
+    filingLocator: "printed page 4",
   },
 );
 export const aliasRenamed: LocalFact = {
@@ -154,6 +163,7 @@ export const hearsay = record(
   {
     primary: false,
     locator: "Secondhand note / line 5",
+    filingLocator: "main paragraph 5",
   },
 );
 export const notPresentKey = "fictional-absent/unwatched-in-both";
@@ -213,7 +223,7 @@ function packet(
       eventOn: p.eventOn,
       availableOn: p.availableOn,
       sourceId: p.sourceId,
-      locator: p.locator,
+      locator: mode === "filing" ? p.filingLocator : p.locator,
     })),
   };
 }

@@ -83,6 +83,10 @@ test("a narrow-screen analyst explicitly selects a watched event and previews it
   const ready = panel.getByRole("region", {
     name: "Draft preview: Harbor Packworks",
   });
+  const lineage = panel.getByRole("group", { name: "Evidence lineage" });
+  await expect(lineage).toContainText("Fictional fixture");
+  await expect(lineage).toContainText("does not authenticate");
+
   await expect(
     ready.getByRole("heading", { name: "Questions for analyst review" }),
   ).toBeVisible();

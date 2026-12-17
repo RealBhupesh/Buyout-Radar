@@ -86,7 +86,7 @@ describe("independent exact-event source-backed deal brief", () => {
         sourceId: expected.sourceId,
         sha256: SHA(expected.excerpt),
         kind: expected.primary ? "primary" : "secondary",
-        locator: expected.locator,
+        locator: expected.filingLocator,
         publishedOn: expected.publishedOn,
         availableOn: expected.availableOn,
       })),
@@ -112,7 +112,7 @@ describe("independent exact-event source-backed deal brief", () => {
       for (const value of [
         expected.sourceId,
         SHA(expected.excerpt),
-        expected.locator,
+        expected.filingLocator,
         expected.publishedOn,
         expected.availableOn,
       ]) {
