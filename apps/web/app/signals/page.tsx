@@ -116,7 +116,7 @@ export default function SourcingPage() {
           </dd>
         </div>
         <div>
-          <dt>Publication lookback</dt>
+          <dt>Event lookback</dt>
           <dd>{catalog.lookbackDays} days</dd>
         </div>
         <div>

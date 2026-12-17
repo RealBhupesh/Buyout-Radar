@@ -11,6 +11,7 @@ test("sourcing is a fictional, source-led and mobile triage queue even without s
   await expect(
     page.getByText("Fictional simulation", { exact: true }),
   ).toBeVisible();
+  await expect(page.getByText("Event lookback", { exact: true })).toBeVisible();
   const queue = page.getByRole("region", { name: "Triage queue" });
   const first = queue.getByRole("article").first();
   await expect(
