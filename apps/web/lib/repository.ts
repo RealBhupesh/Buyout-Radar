@@ -9,14 +9,20 @@ const companyProjection =
 export const dataMode = () =>
   process.env.DATA_MODE === "supabase" ? "supabase" : "demo";
 
+class ResearchDatabaseUnavailable extends Error {}
+
 function researchDatabase() {
   const url = process.env.SUPABASE_URL,
     key = process.env.SUPABASE_ANON_KEY;
-  if (!url || !key)
-    throw new Error("Database mode selected but credentials are missing");
-  return createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  if (!url || !key) throw new ResearchDatabaseUnavailable();
+  try {
+    return createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch {
+    // Invalid or unsupported environment configuration; never surface its values.
+    throw new ResearchDatabaseUnavailable();
+  }
 }
 
 export async function checkResearchDatabase() {
@@ -43,11 +49,9 @@ async function loadCompanies(id?: string): Promise<Company[]> {
   if (id) query = query.eq("id", id);
   const { data, error } = await query
     .limit(id ? 1 : 1000)
+    .retry(false)
     .abortSignal(AbortSignal.timeout(8000));
-  if (error)
-    throw new Error(
-      "The research database is unavailable. Please retry shortly.",
-    );
+  if (error) throw new ResearchDatabaseUnavailable();
   return (data ?? []).map((row) => {
     const c: Company = {
       id: row.id,
@@ -99,6 +103,18 @@ async function loadCompanies(id?: string): Promise<Company[]> {
   });
 }
 export const getCompanies = cache(async () => loadCompanies());
+
+// A failed read differs from a successful read of an empty universe. Only pages
+// with their own limited-state UI opt in; the APIs still report HTTP 503.
+export const getScreeningUniverse = cache(async () => {
+  try {
+    return { available: true as const, companies: await getCompanies() };
+  } catch (error) {
+    if (error instanceof ResearchDatabaseUnavailable)
+      return { available: false as const, companies: [] };
+    throw error;
+  }
+});
 export const getCompany = cache(
   async (id: string) => (await loadCompanies(id))[0],
 );

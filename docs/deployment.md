@@ -24,8 +24,10 @@ The `review_queue` deliberately has RLS enabled with no public policy. Supabase 
 
 Run typecheck, unit tests, fixture evaluation, production build and browser tests before pushing. Confirm `/api/health`, home, company, methodology, model POST and Excel download after deployment. Compare the remote branch SHA to the tested local commit. Keep the 100-commit history; do not squash it when merging or resetting this repository.
 
-In Supabase mode, `/api/health` checks that the published research query is readable with the configured publishable key. It returns HTTP 503 when the check fails or exceeds three seconds. The public research APIs also return uncached JSON 503 responses if they cannot read the database. An available database can still have zero published records.
+In Supabase mode, `/api/health` checks that the published research query is readable with the configured publishable key. It returns HTTP 503 when the check fails or exceeds three seconds. The public research APIs also return uncached JSON 503 responses if they cannot read the database. An available database can still have zero published records. The home page keeps its featured dossier and filing directory available during a database outage; it withholds screening results. Saved Research keeps saved pilot profiles and browser-local backups available without pretending other saved records were loaded.
+
+Run `PLAYWRIGHT_DB_OUTAGE=1 npm run test:e2e` after the build to verify the limited homepage, pilot-to-underwriting journey, and backup using an unreachable local database fixture instead of any deployed credentials.
 
 ## Recovery
 
-A DB outage produces a recoverable error, never an unlabeled fallback. Retry the page after the database recovers. Revert a code regression with a normal Git revert, test, then push. For emergency traffic rollback, use Vercel's prior ready deployment. Data migrations are additive; take a backup before any future destructive schema change.
+A DB outage produces a labelled limited state on the home and saved-research pages, never sample results substituted for the configured database. Retry the page after the database recovers. Revert a code regression with a normal Git revert, test, then push. For emergency traffic rollback, use Vercel's prior ready deployment. Data migrations are additive; take a backup before any future destructive schema change.
