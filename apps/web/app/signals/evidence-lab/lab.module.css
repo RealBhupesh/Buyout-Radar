@@ -1,7 +1,7 @@
 .header {
   display: grid;
   gap: 6px;
-  margin-bottom: 20px;
+  margin-bottom: clamp(20px, 3vw, 38px);
 }
 .back {
   display: inline-flex;
@@ -21,20 +21,28 @@
 }
 .samples {
   display: grid;
-  gap: 16px;
-  margin: 18px 0;
+  gap: 0;
+  margin: 20px 0;
 }
 .sample,
 .hold {
-  padding: clamp(12px, 3vw, 24px);
-  background: var(--paper);
-  border: 1px solid var(--sage-deep);
-  border-radius: var(--radius);
+  padding: clamp(14px, 3vw, 26px) 0;
+  border-top: 1px solid var(--sage-deep);
   overflow-wrap: anywhere;
 }
 .hold {
+  margin: 18px 0;
+  padding: clamp(12px, 2.5vw, 24px);
   background: var(--quiet);
-  border-inline-start: 4px solid var(--rust);
+  border-top: 2px solid var(--editorial-accent);
+}
+.sample h2,
+.hold h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(25px, 3.6vw, 40px);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
 }
 .sample p,
 .hold p {
@@ -69,21 +77,19 @@
 }
 .badgeHeld {
   color: var(--rust);
-  background: var(--quiet);
-  outline: 1px solid currentColor;
+  background: var(--editorial-accent-wash);
+  box-shadow: inset 2px 0 currentColor;
 }
 .rows {
   display: grid;
-  gap: 8px;
+  gap: 0;
   margin: 10px 0 0;
   padding: 0;
   list-style: none;
 }
 .record,
 .warnings {
-  border: 1px solid var(--sage-deep);
-  border-radius: var(--radius);
-  padding-inline: 10px;
+  border-top: 1px solid var(--sage-deep);
   min-width: 0;
 }
 .record > summary,
@@ -92,6 +98,9 @@
   padding-block: 10px;
   font-weight: 650;
   cursor: pointer;
+  color: var(--editorial-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .passage {
   margin: 8px 0;
@@ -118,7 +127,7 @@
 }
 .page :is(a, summary):focus-visible,
 .sample:focus {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--editorial-accent);
   outline-offset: 2px;
 }
 @media (max-width: 600px) {

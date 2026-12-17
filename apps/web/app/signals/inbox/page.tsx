@@ -412,16 +412,16 @@ export default function AnalystInboxPage() {
     ]),
   );
   return (
-    <div className={`page ${styles.page}`}>
-      <header className={styles.header}>
+    <div className={`page editorial-page ${styles.page}`}>
+      <header className={`${styles.header} editorial-page-heading`}>
         <a href="/signals" className={styles.back}>
           Back to sourcing signals
         </a>
-        <p className={styles.eyebrow}>
+        <p className={`${styles.eyebrow} editorial-kicker`}>
           Research workspace / Opportunity sourcing
         </p>
         <h1>Analyst sourcing inbox</h1>
-        <p>
+        <p className="editorial-lede">
           Compare two snapshots, inspect the evidence and decide what to follow.
         </p>
       </header>

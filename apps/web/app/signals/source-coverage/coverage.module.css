@@ -1,7 +1,7 @@
 .header {
   display: grid;
   gap: 6px;
-  margin-bottom: 14px;
+  margin-bottom: clamp(20px, 3vw, 38px);
 }
 .eyebrow,
 .muted,
@@ -24,14 +24,15 @@
 .boundary,
 .overview,
 .card {
-  padding: clamp(12px, 2.5vw, 18px);
-  border: 1px solid var(--sage-deep);
-  border-radius: var(--radius);
-  background: var(--paper);
+  padding: clamp(12px, 2.5vw, 18px) 0;
+  border-top: 1px solid var(--sage-deep);
 }
-.boundary,
+.boundary {
+  border-top: 2px solid var(--editorial-accent);
+  margin-bottom: 8px;
+}
 .overview {
-  background: var(--quiet);
+  border-bottom: 1px solid var(--sage-deep);
 }
 .jumps {
   display: flex;
@@ -40,13 +41,18 @@
   margin: 8px 0;
 }
 .sample {
-  margin: 18px 0 24px;
+  margin: clamp(22px, 4.6vw, 56px) 0 0;
 }
 .sample > p {
   margin-top: 6px;
 }
 .sample h2 {
   scroll-margin-top: 12px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(25px, 3.4vw, 39px);
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.035em;
 }
 .overview {
   margin: 12px 0;
@@ -67,8 +73,9 @@
 .cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 0 clamp(22px, 4vw, 52px);
   padding: 0;
+  margin: 16px 0;
   list-style: none;
 }
 .card {
@@ -78,7 +85,9 @@
 .card h3 {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 400;
-  font-size: clamp(20px, 4vw, 26px);
+  font-size: clamp(22px, 3.5vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
 }
 .card p,
 .card .facts {
@@ -93,8 +102,8 @@
   background: var(--sage);
 }
 .attention {
-  background: var(--quiet);
-  border: 1px solid var(--sage-deep);
+  background: var(--editorial-accent-wash);
+  color: var(--editorial-accent);
 }
 .next {
   padding-top: 8px;
@@ -107,12 +116,13 @@
   min-height: 44px;
   padding-block: 10px;
   cursor: pointer;
+  color: var(--editorial-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .page :is(a, summary):focus-visible,
 .page h2:focus {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--editorial-accent);
   outline-offset: 2px;
 }
 @media (max-width: 650px) {

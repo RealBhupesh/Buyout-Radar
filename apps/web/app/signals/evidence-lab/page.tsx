@@ -199,14 +199,16 @@ export default function EvidenceLabPage() {
         )
       : null;
   return (
-    <div className={`page ${styles.page}`}>
-      <header className={styles.header}>
+    <div className={`page editorial-page ${styles.page}`}>
+      <header className={`${styles.header} editorial-page-heading`}>
         <a className={styles.back} href="/signals">
           Back to sourcing signals
         </a>
-        <p className={styles.eyebrow}>Research workspace / Source review</p>
+        <p className={`${styles.eyebrow} editorial-kicker`}>
+          Research workspace / Source review
+        </p>
         <h1>Offline evidence lab</h1>
-        <p>
+        <p className="editorial-lede">
           Inspect how the parser handled the {fixtures.companyName} examples.
           Review the cell or passage before interpreting a value.
         </p>
