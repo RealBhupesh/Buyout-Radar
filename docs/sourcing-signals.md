@@ -26,3 +26,4 @@ review queue by the declared rules; it is not a prediction of deal returns,
 deal availability, or investment merit.
 
 For operator-held source excerpts and timestamped event rows, use the separate\n[offline packet CLI](sourcing-packet.md). It never replaces the fixed public demo.\n
+\nSee [offline performance evidence](sourcing-performance.md) for fixed-fixture\nbenchmarks and their limits.\n
