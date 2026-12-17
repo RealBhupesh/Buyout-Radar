@@ -72,6 +72,11 @@ page, row label or column), changes to verification status or amount, and
 added/missing fiscal years. Claim identity is **metric plus fiscal year**;
 matching amounts in different years are not treated as the same claim. A
 reported fiscal year that disagrees with the cited column is flagged explicitly.
+On a filing citation, a nonempty link fragment must be exactly `#page=N`
+for the recorded physical PDF page, not the printed page label. A bare link
+identifies the document only; read it alongside the separate physical page.
+This is a receipt consistency check, not verification of the link destination,
+document authenticity, actual page contents, or fiscal period.
 An unchanged abstention or review result still needs human attention.
 
 `unchanged` means the two snapshots agree on verified claim evidence within
