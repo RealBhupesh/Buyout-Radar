@@ -28,4 +28,6 @@ The operating and debt schedule also shows sponsor returns for a sale at each ye
 
 - Open `/pilot/pilot-shanthi-gears/underwriting`, select an operating case, adjust the offer premium and export Excel. The workbook carries the chosen assumptions, live formulas, funding and projection schedules, sources and its review status.
 - Run `npm run verify:shanthi -- --download` to retrieve the pinned primary documents and NSE archive. It requires `unzip`. Run without the download flag to verify the local files in `pipeline/output/pilot`.
+  The verifier still hashes the complete files, but extracts text only from the physical PDF pages needed for the checks. Multiple checks on a page reuse its extracted text.
+  To compare timings against an earlier revision, cache the same pinned files once and run `time node --import tsx scripts/verify-shanthi-underwriting.ts` three times per revision from the repository root. The two success lines should be identical.
 - The verifier checks page locations, fingerprints, the NSE equity row and the ownership disclosure. The unit suite separately checks balance sheets, cash roll-forwards, sources and uses, first-year cash flow, hurdle price and workbook results. Primary-source and mechanical checks are complete for the mapped fields. Independent financial review remains open.
