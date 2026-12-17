@@ -7,10 +7,7 @@
     "basis": "Standalone",
     "periodEnd": "2026-09-30",
     "durationMonths": 3,
-    "metrics": [
-      "revenue-from-operations",
-      "profit-before-tax"
-    ]
+    "metrics": ["revenue-from-operations", "profit-before-tax"]
   },
   "captures": [
     {
