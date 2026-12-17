@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as lbo from "../packages/engine/src/lbo";
 import {
   DEFAULT_ASSUMPTIONS,
   runLbo,
@@ -111,5 +112,114 @@ describe("independent finance identities", () => {
     expect(() =>
       runLbo({ ...base, ebitda: 0 }, [], DEFAULT_ASSUMPTIONS),
     ).toThrow();
+  });
+});
+describe("bounded financed growth-hurdle fallback", () => {
+  it("finds a proven upward crossing when the upper growth endpoint is unfunded", () => {
+    const a = {
+      ...DEFAULT_ASSUMPTIONS,
+      workingCapitalRate: 0.52,
+      exitMultiple: 11.5,
+    };
+    const at = (growthRate: number) => runLbo(base, [], { ...a, growthRate });
+    expect(at(0.5)).toMatchObject({ investable: false, irr: null });
+    expect(at(0.03).irr).toBeLessThan(a.hurdleRate);
+    expect(at(0.05).irr).toBeGreaterThan(a.hurdleRate);
+    expect(at(0.03).fundingGap).toBe(0);
+    expect(at(0.05).fundingGap).toBe(0);
+
+    const result = solveHurdle(base, [], a, "growthRate");
+    expect(result).not.toBeNull();
+    expect(result!).toBeGreaterThan(0.03);
+    expect(result!).toBeLessThan(0.05);
+    expect(at(result!).investable).toBe(true);
+    expect(at(result!).irr!).toBeGreaterThanOrEqual(a.hurdleRate);
+    expect(at(result!).irr).toBeCloseTo(a.hurdleRate, 10);
+  });
+
+  it("preserves the previous funded-endpoint answer", () => {
+    const a = {
+      ...DEFAULT_ASSUMPTIONS,
+      workingCapitalRate: 0.02,
+      exitMultiple: 10,
+      leverage: 2,
+    };
+    expect(runLbo(base, [], { ...a, growthRate: 0.5 }).investable).toBe(true);
+    expect(solveHurdle(base, [], a, "growthRate")).toBeCloseTo(
+      0.07331382458993507,
+      12,
+    );
+  });
+
+  function withGrowthProbes(
+    returnsAt: (rate: number) => number | null,
+    check: (solve: () => number | null, observed: number[]) => void,
+  ) {
+    const exemplar = runLbo(base, [], DEFAULT_ASSUMPTIONS);
+    const observed: number[] = [];
+    const spy = vi
+      .spyOn(lbo, "runLbo")
+      .mockImplementation((_base, _adjustments, a) => {
+        observed.push(a.growthRate);
+        const irr = returnsAt(a.growthRate);
+        return { ...exemplar, investable: irr !== null, irr };
+      });
+    try {
+      check(
+        () => solveHurdle(base, [], DEFAULT_ASSUMPTIONS, "growthRate"),
+        observed,
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  }
+
+  it("does not accept a funded segment that starts above the target and only crosses downward", () => {
+    withGrowthProbes(
+      (rate) => (rate < 0.099 || rate > 0.4 ? null : 0.45 - rate),
+      (solve, points) => {
+        expect(solve()).toBeNull();
+        expect(points.length).toBe(101);
+        expect(points.some((x) => x > 0.1 && x < 0.2)).toBe(true);
+        expect(points.some((x) => x > 0.25 && x < 0.4)).toBe(true);
+      },
+    );
+  });
+
+  it("withholds an upward bracket if a refinement point is not funded", () => {
+    withGrowthProbes(
+      (rate) =>
+        rate < 0.099 || rate > 0.21 || Math.abs(rate - 0.105) < 0.0001
+          ? null
+          : 0.2 + rate - 0.104,
+      (solve, points) => {
+        expect(solve()).toBeNull();
+        expect(points.some((x) => Math.abs(x - 0.105) < 0.0001)).toBe(true);
+      },
+    );
+  });
+
+  it("retains the exact domain floor when funded there and exactly at the hurdle", () => {
+    withGrowthProbes(
+      (rate) => (rate === -0.5 ? 0.2 : null),
+      (solve, points) => {
+        expect(solve()).toBe(-0.5);
+        expect(points).toEqual([0.5, -0.5]);
+      },
+    );
+  });
+
+  it("returns the funded, at-target side within numerical tolerance and a fixed probe budget", () => {
+    const returns = (rate: number) =>
+      rate < 0.02 || rate > 0.2 ? null : 0.2 + rate - 0.125;
+    withGrowthProbes(returns, (solve, points) => {
+      const result = solve();
+      expect(result).not.toBeNull();
+      expect(result!).toBeCloseTo(0.125, 12);
+      expect(returns(result!)!).toBeGreaterThanOrEqual(
+        DEFAULT_ASSUMPTIONS.hurdleRate,
+      );
+      expect(points.length).toBeLessThanOrEqual(191);
+    });
   });
 });
