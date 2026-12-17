@@ -5,13 +5,14 @@ import { GET as listCompanies } from "../apps/web/app/api/companies/route";
 import { GET as health } from "../apps/web/app/api/health/route";
 import { GET as source } from "../apps/web/app/api/sources/[id]/route";
 import { readJson } from "../apps/web/lib/api";
-import { getScreeningUniverse } from "../apps/web/lib/repository";
+import { getCompanies, getScreeningUniverse } from "../apps/web/lib/repository";
 import { parseScenario, scenarioFromQuery } from "../apps/web/lib/scenario";
 import { DEFAULT_ASSUMPTIONS } from "../packages/engine/src/index";
 const context = (id: string) => ({ params: Promise.resolve({ id }) });
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 it("reports database outages consistently and recovers on a fresh read", async () => {
@@ -80,6 +81,40 @@ it("distinguishes rejected screening reads from an empty published universe", as
     available: true,
     companies: [],
   });
+});
+
+it("aborts a slow homepage read without shortening the full screening API budget", async () => {
+  vi.stubEnv("DATA_MODE", "supabase");
+  vi.stubEnv("SUPABASE_URL", "https://research.example");
+  vi.stubEnv("SUPABASE_ANON_KEY", "test-key");
+  const controller = new AbortController();
+  const timeout = vi
+    .spyOn(AbortSignal, "timeout")
+    .mockReturnValueOnce(controller.signal);
+  let received: AbortSignal | null | undefined;
+  const fetch = vi.fn(async (_url: string, init: RequestInit) => {
+    received = init.signal;
+    return new Promise<Response>((_, reject) =>
+      init.signal?.addEventListener(
+        "abort",
+        () => reject(init.signal?.reason),
+        { once: true },
+      ),
+    );
+  });
+  vi.stubGlobal("fetch", fetch);
+  const screen = getScreeningUniverse();
+  await vi.waitFor(() => expect(received).toBe(controller.signal));
+  controller.abort(
+    new DOMException("Screening read timed out", "TimeoutError"),
+  );
+  expect(await screen).toEqual({ available: false, companies: [] });
+  expect(timeout).toHaveBeenCalledWith(2_500);
+  expect(fetch).toHaveBeenCalledTimes(1);
+
+  fetch.mockResolvedValueOnce(Response.json([]));
+  expect(await getCompanies()).toEqual([]);
+  expect(timeout).toHaveBeenLastCalledWith(8_000);
 });
 
 it("does not use fictional data if the configured database settings are missing or malformed", async () => {

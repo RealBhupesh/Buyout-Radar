@@ -37,7 +37,10 @@ export async function checkResearchDatabase() {
   if (error) throw new Error("Research database health check failed");
 }
 
-async function loadCompanies(id?: string): Promise<Company[]> {
+async function loadCompanies(
+  id?: string,
+  timeoutMs = 8_000,
+): Promise<Company[]> {
   if (dataMode() === "demo")
     return id ? DEMO_COMPANIES.filter((c) => c.id === id) : DEMO_COMPANIES;
   let query = researchDatabase()
@@ -50,7 +53,7 @@ async function loadCompanies(id?: string): Promise<Company[]> {
   const { data, error } = await query
     .limit(id ? 1 : 1000)
     .retry(false)
-    .abortSignal(AbortSignal.timeout(8000));
+    .abortSignal(AbortSignal.timeout(timeoutMs));
   if (error) throw new ResearchDatabaseUnavailable();
   return (data ?? []).map((row) => {
     const c: Company = {
@@ -108,7 +111,12 @@ export const getCompanies = cache(async () => loadCompanies());
 // with their own limited-state UI opt in; the APIs still report HTTP 503.
 export const getScreeningUniverse = cache(async () => {
   try {
-    return { available: true as const, companies: await getCompanies() };
+    // Do not make a visitor wait the full API budget for the independently
+    // available filing dossier. A slow query is still an unavailable read here.
+    return {
+      available: true as const,
+      companies: await loadCompanies(undefined, 2_500),
+    };
   } catch (error) {
     if (error instanceof ResearchDatabaseUnavailable)
       return { available: false as const, companies: [] };
