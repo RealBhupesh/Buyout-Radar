@@ -7,7 +7,7 @@ const simulateOutage = process.env.PLAYWRIGHT_DB_OUTAGE === "1";
 export default defineConfig({
   testDir: "./tests/e2e",
   testMatch: simulateOutage
-    ? "**/{portfolio,sourcing,analyst-inbox-ui,evidence-lab,deal-research-brief-ui,source-coverage-ui}.spec.ts"
+    ? "**/{portfolio,sourcing,analyst-inbox-ui,evidence-lab,deal-research-brief-ui,source-coverage-ui,editorial-redesign,editorial-workbenches}.spec.ts"
     : undefined,
   fullyParallel: false,
   workers: 1,

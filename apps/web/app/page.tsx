@@ -9,23 +9,27 @@ export default async function Page() {
   const universe = await getScreeningUniverse();
   if (universe.available)
     return (
-      <Radar companies={universe.companies} featured={<FeaturedDossier />} />
+      <Radar
+        companies={universe.companies}
+        featured={<FeaturedDossier />}
+        editorial
+      />
     );
 
   return (
-    <div className="page radar-page">
-      <header className="page-heading">
+    <div className="page radar-page editorial-page editorial-radar">
+      <header className="page-heading editorial-page-heading">
         <div>
+          <p className="editorial-kicker">Research desk / Screening</p>
           <h1>Opportunity radar</h1>
-          <p>
+          <p className="editorial-lede">
             Indian mid-cap buyout research, from reported facts to modeled
             scenarios.
           </p>
         </div>
       </header>
-      <FeaturedDossier />
       <section
-        className="screening-unavailable"
+        className="screening-unavailable editorial-outage"
         aria-labelledby="screening-unavailable-heading"
       >
         <div>
@@ -47,6 +51,7 @@ export default async function Page() {
           </Link>
         </div>
       </section>
+      <FeaturedDossier />
     </div>
   );
 }

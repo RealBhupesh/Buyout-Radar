@@ -278,14 +278,16 @@ function Sample({
 export default function SourceCoveragePage() {
   const { complete, partial } = buildFictionalSourceCoverage();
   return (
-    <div className={`page ${styles.page}`}>
-      <header className={styles.header}>
+    <div className={`page editorial-page ${styles.page}`}>
+      <header className={`${styles.header} editorial-page-heading`}>
         <a href="/signals" className={styles.link}>
           Back to sourcing signals
         </a>
-        <p className={styles.eyebrow}>Research workspace / Source coverage</p>
+        <p className={`${styles.eyebrow} editorial-kicker`}>
+          Research workspace / Source coverage
+        </p>
         <h1>Approved-source coverage</h1>
-        <p className={styles.muted}>
+        <p className={`${styles.muted} editorial-lede`}>
           Fictional offline checks. Compare a declared source list with its
           supplied observations at a fixed cutoff.
         </p>
