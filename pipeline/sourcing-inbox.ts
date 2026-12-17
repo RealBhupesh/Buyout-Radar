@@ -108,6 +108,19 @@ async function main() {
       emitRejection(result.issue ?? "comparison-not-ready");
       return;
     }
+    // The legacy filing schema validates source references, not provenance.
+    // Keep local comparison available but do not issue a portable real-labeled
+    // shortlist until independent verification exists.
+    if (result.comparison.mode === "filing") {
+      console.error(
+        JSON.stringify({
+          status: "review-required",
+          issue: "lineage-not-attested",
+        }),
+      );
+      process.exitCode = 3;
+      return;
+    }
     const shortlist = exportSourcingShortlist(result.comparison, decisions, {
       format: opts.format,
     });

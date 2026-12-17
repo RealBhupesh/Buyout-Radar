@@ -1,6 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { SourceLineage } from "../../../components/source-lineage";
+import {
+  assessEvidenceLineage,
+  type ArtifactLineage,
+  type EvidenceLineageAssessment,
+} from "../../../../../pipeline/sourcing/evidence-lineage";
 import {
   buildOfflineDealBrief,
   sha256DealBriefInput,
@@ -26,6 +32,7 @@ type Request = {
 type Work = {
   request: Request;
   result: Result | "working" | "failed";
+  fixtureDigest?: string;
 };
 
 const mimeType = "text/markdown;charset=utf-8";
@@ -96,7 +103,15 @@ function SourceReferences({
   );
 }
 
-function DraftPreview({ brief, label }: { brief: Draft; label: string }) {
+function DraftPreview({
+  brief,
+  label,
+  lineage,
+}: {
+  brief: Draft;
+  label: string;
+  lineage: EvidenceLineageAssessment | null;
+}) {
   return (
     <section
       className={styles.preview}
@@ -104,6 +119,7 @@ function DraftPreview({ brief, label }: { brief: Draft; label: string }) {
     >
       <h4 id="inbox-deal-brief-preview">Draft preview: {label}</h4>
       <p className={styles.muted}>{brief.boundary}</p>
+      {lineage && <SourceLineage lineage={lineage} />}
       <dl className={styles.facts}>
         <div>
           <dt>Comparison</dt>
@@ -260,6 +276,29 @@ export function InboxBriefPanel({
       ? result
       : null;
 
+  let lineage: EvidenceLineageAssessment | null = null;
+  if (draft && work?.fixtureDigest) {
+    const expected: ArtifactLineage = {
+      schemaVersion: 1,
+      subject: "artifact",
+      origin: "synthetic-fixture",
+      scopeId: comparison.scopeId,
+      artifactSha256: work.fixtureDigest,
+      availableOn: null,
+    };
+    lineage = assessEvidenceLineage(
+      {
+        schemaVersion: 1,
+        subject: "artifact",
+        origin: "synthetic-fixture",
+        scopeId: draft.brief.scopeId,
+        artifactSha256: draft.brief.shortlistSha256,
+        availableOn: null,
+      },
+      { purpose: "offline-review", asOf: comparison.current.asOf, expected },
+    );
+  }
+
   async function preview() {
     if (!selected || working) return;
     const serial = ++sequence.current;
@@ -274,14 +313,16 @@ export function InboxBriefPanel({
         if (sequence.current === serial) setWork({ request, result: "failed" });
         return;
       }
+      const fixtureDigest = await sha256DealBriefInput(shortlist.text);
       const response = await buildOfflineDealBrief({
         shortlistJson: shortlist.text,
-        expectedShortlistSha256: await sha256DealBriefInput(shortlist.text),
+        expectedShortlistSha256: fixtureDigest,
         scopeId: comparison.scopeId,
         currentSnapshotId: comparison.current.snapshotId,
         dedupeKey: selected.dedupeKey,
       });
-      if (sequence.current === serial) setWork({ request, result: response });
+      if (sequence.current === serial)
+        setWork({ request, result: response, fixtureDigest });
     } catch {
       if (sequence.current === serial) setWork({ request, result: "failed" });
     }
@@ -400,7 +441,11 @@ export function InboxBriefPanel({
         {status}
       </p>
       {draft && selected && (
-        <DraftPreview brief={draft.brief} label={selected.label} />
+        <DraftPreview
+          brief={draft.brief}
+          label={selected.label}
+          lineage={lineage}
+        />
       )}
       <div className={styles.actions}>
         <button

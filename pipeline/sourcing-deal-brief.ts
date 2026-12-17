@@ -1,5 +1,9 @@
 import { Buffer } from "node:buffer";
 import { buildOfflineDealBrief } from "./sourcing/deal-brief.ts";
+import {
+  assessEvidenceLineage,
+  type ArtifactLineage,
+} from "./sourcing/evidence-lineage.ts";
 
 const maxBytes = 2 * 1024 * 1024;
 const usage =
@@ -110,8 +114,37 @@ async function run() {
     process.stdout.write(result.markdown);
     return;
   }
-  if (format === "md") console.error(JSON.stringify(result));
-  else console.log(JSON.stringify(result));
+  if (format === "md") {
+    console.error(JSON.stringify(result));
+  } else if (prepared.status === "ready") {
+    // The operator keeps the expected input pin separately. The comparison
+    // cutoff is not when the artifact became available; that time is unknown.
+    const expected: ArtifactLineage = {
+      schemaVersion: 1,
+      subject: "artifact",
+      origin: "operator-artifact",
+      scopeId: request.scopeId,
+      artifactSha256: request.expectedShortlistSha256,
+      availableOn: null,
+    };
+    const claim: ArtifactLineage = {
+      schemaVersion: 1,
+      subject: "artifact",
+      origin: "operator-artifact",
+      scopeId: prepared.brief.scopeId,
+      artifactSha256: prepared.brief.shortlistSha256,
+      availableOn: null,
+    };
+    const lineage = assessEvidenceLineage(claim, {
+      purpose:
+        prepared.brief.mode === "synthetic" ? "offline-review" : "real-pilot",
+      asOf: prepared.brief.current.asOf,
+      expected,
+    });
+    console.log(JSON.stringify({ ...result, lineage }));
+  } else {
+    console.log(JSON.stringify(result));
+  }
   process.exitCode =
     result.status === "invalid"
       ? 2

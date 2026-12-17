@@ -209,6 +209,7 @@ describe("offline pinned deal brief", () => {
       evidence: {
         ...seed.evidence,
         kind: "secondary" as const,
+        locator: "PDF page 4",
         url: "https://fictional.example.test/attached-release.pdf",
       },
     };

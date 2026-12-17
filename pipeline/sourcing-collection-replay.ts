@@ -1,4 +1,9 @@
 import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
+import {
+  assessEvidenceLineage,
+  type OfflineReplayLineage,
+} from "./sourcing/evidence-lineage.ts";
 import { prepareSourcingInbox } from "./sourcing/inbox.ts";
 import {
   replayApprovedCollection,
@@ -125,15 +130,62 @@ async function run() {
   );
   if (!result.comparison || result.comparison.status !== "ok")
     throw new Error("fixture inbox held");
+  const receipts = [
+    { collected: prior, staged: before },
+    { collected: current, staged: after },
+  ].map(({ collected, staged }) => {
+    const { receipt, receiptSha256 } = collected;
+    const claim: OfflineReplayLineage = {
+      schemaVersion: 1,
+      subject: "source-capture",
+      origin: "offline-replay",
+      scopeId: "offline-replay-example",
+      sourceId: receipt.sourceId,
+      companyId: receipt.companyId,
+      sourceUrl: receipt.sourceUrl,
+      artifactSha256: receipt.htmlSha256,
+      excerptSha256: staged.source.sha256,
+      policySha256: receipt.policySha256,
+      receiptSha256,
+      capturedOn: receipt.fetchedOn,
+      availableOn: staged.observation.availableOn,
+    };
+    const expected: OfflineReplayLineage = {
+      schemaVersion: 1,
+      subject: "source-capture",
+      origin: "offline-replay",
+      scopeId: "offline-replay-example",
+      sourceId: registry[0].sourceId,
+      companyId: registry[0].companyId,
+      sourceUrl: registry[0].url,
+      artifactSha256: createHash("sha256")
+        .update(collected.capture.html, "utf8")
+        .digest("hex"),
+      excerptSha256: createHash("sha256")
+        .update(staged.source.excerpt, "utf8")
+        .digest("hex"),
+      policySha256: collected.checkpoint.policySha256,
+      receiptSha256: createHash("sha256")
+        .update(JSON.stringify(receipt), "utf8")
+        .digest("hex"),
+      capturedOn: collected.checkpoint.lastAttemptAt,
+      availableOn: staged.reviewedOn,
+    };
+    const lineage = assessEvidenceLineage(claim, {
+      purpose: "offline-review",
+      asOf: staged.reviewedOn,
+      expected,
+    });
+    if (lineage.status !== "offline-review-only")
+      throw new Error("fixture lineage held");
+    return { ...receipt, receiptSha256, lineage };
+  });
   console.log(
     JSON.stringify({
       mode: "fictional-offline-replay",
       boundary:
         "Fixed in-memory response bytes and prewritten fictional human choices. No retrieval, live event or ranking approval.",
-      receipts: [prior, current].map(({ receipt, receiptSha256 }) => ({
-        ...receipt,
-        receiptSha256,
-      })),
+      receipts,
       review: [before, after].map(({ reviewedOn, observation, source }) => ({
         reviewedOn,
         eventId: observation.eventId,
