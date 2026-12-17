@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "companyId": "pilot-shanthi-gears",
+  "companyName": "Shanthi Gears",
+  "boundary": "Tiny HTML reconstructions of the identified values, not archived source captures. Fingerprints identify the reconstructed sample bytes. Source publication time and capture time were not established.",
+  "scope": {
+    "basis": "Standalone",
+    "periodEnd": "2026-09-30",
+    "durationMonths": 3,
+    "metrics": [
+      "revenue-from-operations",
+      "profit-before-tax"
+    ]
+  },
+  "captures": [
+    {
+      "id": "nse-result",
+      "label": "NSE iXBRL results",
+      "captureKind": "reconstructed-official-values",
+      "originalLocator": "iXBRL results table",
+      "sourceNote": "Standalone unaudited quarter; this mini table reconstructs the named entries from the exchange filing.",
+      "input": {
+        "sourceUrl": "https://nsearchives.nseindia.com/corporate/ixbrl/INTEGRATED_FILING_INDAS_204107_26102026140357_iXBRL_WEB.html",
+        "kind": "financial-table",
+        "html": "<html><head><title>Shanthi Gears NSE results reconstruction</title><meta property=\"article:published_time\" content=\"2026-10-26\"></head><body><section><table id=\"standalone-quarter\"><caption>Standalone unaudited quarter (INR lakh)</caption><thead><tr><th>Particulars</th><th>Quarter ended 30.09.2026</th></tr></thead><tbody><tr><td>Revenue from operations</td><td>12,799</td></tr><tr><td>Profit before tax</td><td>2,021</td></tr></tbody></table></section></body></html>"
+      }
+    },
+    {
+      "id": "issuer-results",
+      "label": "Issuer results table",
+      "captureKind": "reconstructed-official-values",
+      "originalLocator": "Issuer PDF page 2, results table",
+      "sourceNote": "The table agrees with NSE for the quarter. Six-month and prior-year revenue are separate observations.",
+      "input": {
+        "sourceUrl": "https://www.shanthigears.com/wp-content/uploads/2026/10/Outcome.pdf",
+        "kind": "financial-table",
+        "html": "<html><head><title>Shanthi Gears issuer results table reconstruction</title><meta property=\"article:published_time\" content=\"2026-10-26\"></head><body><section><table id=\"standalone-quarter\"><caption>Standalone unaudited quarter (INR lakh)</caption><thead><tr><th>Particulars</th><th>Quarter ended 30.09.2026</th></tr></thead><tbody><tr><td>Revenue from operations</td><td>12,799</td></tr><tr><td>Profit before tax</td><td>2,021</td></tr></tbody></table><table id=\"duration-context\"><caption>Standalone period context (INR lakh)</caption><thead><tr><th>Particulars</th><th>Six months ended 30.09.2026</th><th>Quarter ended 30.09.2025</th></tr></thead><tbody><tr><td>Revenue from operations</td><td>24,348</td><td>13,191</td></tr></tbody></table></section></body></html>"
+      }
+    },
+    {
+      "id": "issuer-press",
+      "label": "Issuer press summary",
+      "captureKind": "reconstructed-official-values",
+      "originalLocator": "Issuer PDF page 6, press summary",
+      "sourceNote": "The published summary presents revenue and pre-tax profit one hundredth of a crore below the results table. It is kept as narrative rather than automatically mapped to a financial metric.",
+      "input": {
+        "sourceUrl": "https://www.shanthigears.com/wp-content/uploads/2026/10/Outcome.pdf",
+        "kind": "press-release",
+        "html": "<html><head><title>Shanthi Gears issuer press summary reconstruction</title><meta property=\"article:published_time\" content=\"2026-10-26\"></head><body><article><h1>Shanthi Gears press summary</h1><p>The issuer press summary presents revenue of INR 127.98 crore and profit before tax of INR 20.20 crore for the quarter ended 30 September 2026.</p></article></body></html>"
+      }
+    }
+  ]
+}
