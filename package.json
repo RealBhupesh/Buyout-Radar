@@ -31,13 +31,13 @@
     "@types/node": "22.19.11",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
+    "prettier": "3.9.10",
     "tsx": "4.21.0",
     "typescript": "5.9.3",
-    "vitest": "5.0.5",
-    "prettier": "3.9.10"
+    "vitest": "5.0.5"
   },
   "dependencies": {
-    "fast-xml-parser": "5.11.2",
+    "fast-xml-parser": "5.12.1",
     "pdf-parse": "2.4.5"
   },
   "type": "module",
@@ -45,11 +45,13 @@
     "exceljs": {
       "uuid": "11.1.1",
       "archiver": "7.0.1",
-      "unzipper": "0.12.3",
-      "glob": "14.0.3",
+      "unzipper": "0.12.5",
+      "glob": "14.0.6",
       "readdir-glob": "3.0.0",
-      "minimatch": "11.0.2"
+      "minimatch": "11.0.10"
     },
-    "esbuild": "0.28.1"
+    "esbuild": "0.28.1",
+    "semver": "7.8.6",
+    "vite": "8.3.7"
   }
 }
