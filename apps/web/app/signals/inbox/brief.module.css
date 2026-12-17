@@ -1,0 +1,73 @@
+.panel {
+  margin-top: 18px;
+  padding: clamp(12px, 3vw, 18px);
+  background: var(--paper);
+  border: 1px solid var(--sage-deep);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.muted,
+.facts dt {
+  color: var(--muted);
+}
+.controls,
+.actions {
+  margin-top: 12px;
+}
+.controls label {
+  display: grid;
+  gap: 5px;
+  max-width: 100%;
+  width: min(100%, 28rem);
+  font-weight: 650;
+}
+.controls select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+  font-size: 16px;
+}
+.actions button,
+.pins summary {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+.preview {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--quiet);
+  border: 1px solid var(--sage-deep);
+  border-radius: var(--radius);
+}
+.preview h5 {
+  margin-top: 12px;
+}
+.references,
+.bullets {
+  padding-inline-start: 18px;
+}
+.references li + li {
+  margin-top: 12px;
+}
+.facts > div {
+  margin-top: 6px;
+}
+.facts dd {
+  margin: 0;
+}
+.pins {
+  margin-top: 8px;
+}
+.pins summary {
+  padding-block: 10px;
+  cursor: pointer;
+}
+.status:not(:empty) {
+  color: var(--ink);
+  margin-top: 10px;
+}

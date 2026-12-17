@@ -13,6 +13,7 @@ import {
   exportSourcingShortlist,
   type SourcingShortlistDecision,
 } from "../../../../../pipeline/sourcing/shortlist-export";
+import { InboxBriefPanel } from "./brief-panel";
 import styles from "./inbox.module.css";
 
 type Comparison = ReturnType<typeof compareSourcingSnapshots>;
@@ -345,6 +346,14 @@ export function InboxDecisionBoard({
         <p role="status" className={styles.notice}>
           {[storageProblem, notice].filter(Boolean).join(" ")}
         </p>
+        <InboxBriefPanel
+          comparison={comparison}
+          decisions={decisions}
+          eligibleItems={watched.filter(
+            (item) => item.currentCandidate && item.exportable,
+          )}
+          ready={ready}
+        />
       </section>
       {children}
     </DecisionContext.Provider>
