@@ -21,6 +21,7 @@ export type ReviewCode =
   | "prior_snapshot_hash_mismatch"
   | "invalid_current_snapshot"
   | "prior_citation_fiscal_year_mismatch"
+  | "prior_citation_pdf_page_mismatch"
   | "scope_changed"
   | "report_status_changed"
   | "fiscal_year_scope_changed"
@@ -33,6 +34,7 @@ export type ReviewCode =
   | "source_hash_changed"
   | "source_locator_changed"
   | "citation_fiscal_year_mismatch"
+  | "citation_pdf_page_mismatch"
   | "amount_changed";
 
 interface EvidenceChange {
@@ -126,6 +128,15 @@ function validCitation(
   } catch {
     return false;
   }
+}
+
+/** The parsed URL is recorded metadata, never resolved or read here. */
+function citationPdfPageMismatch(citation: Claim["citation"]): boolean {
+  if (citation?.kind !== "official-filing" || !citation.url) return false;
+  const fragment = new URL(citation.url).hash;
+  // An empty fragment names only the document. Any explicit target must
+  // match the recorded physical PDF page, not the printed page label.
+  return fragment !== "" && fragment !== `#page=${citation.pdfPage}`;
 }
 
 function validClaim(
@@ -269,6 +280,20 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
       priorHash,
     );
 
+  const priorBadPage = baseline.report.claims.find((claim) =>
+    citationPdfPageMismatch(claim.citation),
+  );
+  if (priorBadPage)
+    return makeResult(
+      [
+        {
+          code: "prior_citation_pdf_page_mismatch",
+          ...claimKey(priorBadPage),
+        },
+      ],
+      priorHash,
+    );
+
   if (!boundedJson(input.currentJson))
     return makeResult([{ code: "invalid_current_snapshot" }], priorHash);
   const currentHash = exactHash(input.currentJson);
@@ -340,6 +365,8 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
       fiscalHeaderYear(current.citation.header) !== current.year
     )
       issues.push({ code: "citation_fiscal_year_mismatch", ...scope });
+    if (citationPdfPageMismatch(current.citation))
+      issues.push({ code: "citation_pdf_page_mismatch", ...scope });
     if (current.status !== "verified")
       issues.push({
         code:
