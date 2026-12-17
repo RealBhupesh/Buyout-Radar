@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
-import { PILOT_COMPANIES, PILOT_DOCUMENTS } from "../../apps/web/lib/pilot";
+import pilot from "../../apps/web/data/pilot.json" with { type: "json" };
 import {
   readFilingCell,
   type FilingCell,
   type OriginalUnit,
   type ResearchMetric,
-} from "./table";
+} from "./table.ts";
 
 type Mode = "synthetic" | "filing";
 type Basis = "Standalone" | "Consolidated";
@@ -184,9 +184,29 @@ function discover(request: Request): ApprovedFile | null {
     };
   }
   if (request.companyId !== shanthiId) return null;
-  const company = PILOT_COMPANIES.find((item) => item.id === shanthiId);
-  const document = PILOT_DOCUMENTS.find((item) => item.id === shanthiSource);
-  if (!company || company.basis !== "Standalone" || !document) return null;
+  const companies = pilot.companies.filter((item) => item.id === shanthiId);
+  const documents = pilot.documents.filter((item) => item.id === shanthiSource);
+  const [company] = companies,
+    [document] = documents;
+  if (
+    companies.length !== 1 ||
+    documents.length !== 1 ||
+    company.basis !== "Standalone" ||
+    company.lboReady ||
+    company.reviewStatus !== "independent-review-pending" ||
+    document.pdfPage !== 24 ||
+    !/^[a-f0-9]{64}$/.test(document.sha256) ||
+    company.history.length !== 5 ||
+    company.history.some(
+      (row, i) =>
+        row.year !== 2022 + i ||
+        row.sourceId !== document.id ||
+        !Number.isFinite(row.rawRevenue) ||
+        row.rawRevenue <= 0 ||
+        !Number.isFinite(row.rawPat),
+    )
+  )
+    return null;
   const url = toCitationsUrl(document.url, document.pdfPage);
   if (!url || !["INR crore", "INR lakh"].includes(document.units)) return null;
 
