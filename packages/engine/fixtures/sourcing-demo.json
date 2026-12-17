@@ -1,0 +1,169 @@
+{
+  "asOf": "2026-12-17T09:00:00Z",
+  "lookbackDays": 30,
+  "companies": {
+    "sim-kestrel": {
+      "name": "Kestrel Components",
+      "sector": "Industrial components"
+    },
+    "sim-harbor": {
+      "name": "Harbor Packworks",
+      "sector": "Packaging"
+    },
+    "sim-cedar": {
+      "name": "Cedar Motion Systems",
+      "sector": "Automation"
+    },
+    "sim-quarry": {
+      "name": "Quarry Field Services",
+      "sector": "Business services"
+    },
+    "sim-redwood": {
+      "name": "Redwood Lab Supply",
+      "sector": "Healthcare supplies"
+    },
+    "sim-avocet": {
+      "name": "Avocet Freightworks",
+      "sector": "Logistics"
+    }
+  },
+  "signals": [
+    {
+      "companyId": "sim-kestrel",
+      "eventId": "review-of-non-core-unit",
+      "kind": "strategic-review",
+      "eventOn": "2026-12-15",
+      "publishedOn": "2026-12-16T07:50:00Z",
+      "availableOn": "2026-12-16T08:00:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "kestrel-board-notice",
+        "sha256": "01d099781ec44c0e7d5998c202b212114326224c402c7ea028d8d73b101cbd91",
+        "title": "Fictional board notice \u00b7 review scope",
+        "locator": "Exhibit A \u00b7 p. 2",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-kestrel",
+      "eventId": "review-of-non-core-unit",
+      "kind": "strategic-review",
+      "eventOn": "2026-12-15",
+      "publishedOn": "2026-12-16T07:50:00Z",
+      "availableOn": "2026-12-17T07:30:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "kestrel-board-notice",
+        "sha256": "01d099781ec44c0e7d5998c202b212114326224c402c7ea028d8d73b101cbd91",
+        "title": "Fictional board notice \u00b7 review scope",
+        "locator": "Exhibit A \u00b7 p. 2",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-harbor",
+      "eventId": "packaging-unit-report",
+      "kind": "divestiture",
+      "eventOn": "2026-12-16",
+      "publishedOn": "2026-12-17T06:00:00Z",
+      "availableOn": "2026-12-17T06:20:00Z",
+      "evidence": {
+        "kind": "secondary",
+        "sourceId": "harbor-trade-brief",
+        "sha256": "e376d91e7d39504be09fe168ad982cdeb70644582f6d38e5d7e431e70084d79d",
+        "title": "Fictional trade brief \u00b7 packaging review",
+        "locator": "Exhibit B \u00b7 paragraph 3",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-cedar",
+      "eventId": "leadership-transition",
+      "kind": "management-transition",
+      "eventOn": "2026-12-14",
+      "publishedOn": "2026-12-15T12:00:00Z",
+      "availableOn": "2026-12-15T13:15:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "cedar-leadership-notice",
+        "sha256": "cef4c9396b690afb57c1d70bd16fd1c8dff308fe2cc0b274bd15e3e486b2daff",
+        "title": "Fictional management notice \u00b7 succession",
+        "locator": "Exhibit C \u00b7 p. 1",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-quarry",
+      "eventId": "stated-capital-event",
+      "kind": "ownership-change",
+      "eventOn": "2026-12-13",
+      "publishedOn": "2026-12-14T08:00:00Z",
+      "availableOn": "2026-12-14T09:00:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "quarry-ownership-notice",
+        "sha256": "e98df1147bbbeda825a98ffba88a01ba170c196ffd4a5d00bb46456c56b8d6c4",
+        "title": "Fictional ownership notice \u00b7 capital change",
+        "locator": "Exhibit D \u00b7 line 8",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-quarry",
+      "eventId": "stated-capital-event",
+      "kind": "refinancing",
+      "eventOn": "2026-12-13",
+      "publishedOn": "2026-12-15T10:00:00Z",
+      "availableOn": "2026-12-15T11:00:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "quarry-debt-notice",
+        "sha256": "e7539d2b788afac9fb2d21155dd89ab06418a9001e4e62ff1871a464fc1760fa",
+        "title": "Fictional lender notice \u00b7 capital change",
+        "locator": "Exhibit E \u00b7 line 4",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-redwood",
+      "eventId": "future-notice",
+      "kind": "divestiture",
+      "eventOn": "2026-12-16",
+      "publishedOn": "2026-12-17T10:00:00Z",
+      "availableOn": "2026-12-17T11:00:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "redwood-later-notice",
+        "sha256": "aece3b53b786eb687188f9aa1c700e2f894ea4a83be2f5f545bafa1b177921a1",
+        "title": "Fictional notice made available after cutoff",
+        "locator": "Exhibit F \u00b7 p. 1",
+        "url": null
+      }
+    },
+    {
+      "companyId": "sim-avocet",
+      "eventId": "august-review",
+      "kind": "strategic-review",
+      "eventOn": "2026-08-20",
+      "publishedOn": "2026-08-21T06:00:00Z",
+      "availableOn": "2026-12-16T05:15:00Z",
+      "evidence": {
+        "kind": "primary",
+        "sourceId": "avocet-old-notice",
+        "sha256": "19e73c1e09f900f0957c21ea8cf50b7a5861c94e9cdcdf8ff05800726140e265",
+        "title": "Fictional archive \u00b7 older review found again",
+        "locator": "Exhibit G \u00b7 p. 2",
+        "url": null
+      }
+    }
+  ],
+  "sourceExcerpts": {
+    "kestrel-board-notice": "The board started a strategic review of its motion-controls unit. The notice does not announce a sale or set a timetable.",
+    "harbor-trade-brief": "A trade bulletin reports that a packaging unit may be offered for sale. The company has not confirmed the report in this fixture.",
+    "cedar-leadership-notice": "The managing director announced a planned retirement and an interim successor. The announcement contains no transaction or strategic review.",
+    "quarry-ownership-notice": "One version of the source identifies the capital action as a change in voting ownership.",
+    "quarry-debt-notice": "A different version of the same event identifies the action as debt refinancing with unchanged ownership.",
+    "redwood-later-notice": "This example was published and collected after the snapshot cutoff. A point-in-time screener must not see it early.",
+    "avocet-old-notice": "The original strategic review was announced in August. Collecting the notice again in December does not make the underlying event new."
+  }
+}
