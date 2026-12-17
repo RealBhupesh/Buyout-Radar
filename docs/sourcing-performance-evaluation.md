@@ -71,18 +71,42 @@ tails substantially. An almost-all-unique timestamp fixture benefits much less
 than the repeated-date mixes. No customer-facing latency or accuracy claims
 follow from these synthetic measurements.
 
-Variability across 2 independent 36-pair process runs (ranges of the run
+Variability across three independent 36-pair process runs (ranges of the run
 percentiles, not pooled or request-level intervals):
 
-| Synthetic case        | Before p50 range | After p50 range | Before p95 range | After p95 range |
-| --------------------- | ---------------: | --------------: | ---------------: | --------------: |
-| mixed-100             |        2.29–3.33 |       1.21–1.40 |       8.28–14.11 |      6.95–14.87 |
-| mixed-1000            |      22.39–22.93 |     10.99–11.53 |      43.11–79.01 |     31.57–47.42 |
-| mixed-10000           |    185.56–228.58 |    84.87–105.84 |    449.88–548.67 |   128.78–304.45 |
-| unique-instants-10000 |    220.60–239.59 |   200.56–206.62 |    424.32–431.91 |   374.67–544.29 |
-| review-heavy-10000    |    217.92–284.42 |    89.35–110.70 |    636.58–744.15 |   245.48–253.26 |
-| packet-1000           |      28.99–45.03 |     18.84–29.20 |      87.63–92.18 |    81.70–169.84 |
+| Synthetic case | Before p50 range | After p50 range | Before p95 range | After p95 range |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| mixed-100 | 1.55–3.33 | 0.83–1.40 | 4.43–14.11 | 5.85–14.87 |
+| mixed-1000 | 14.13–22.93 | 7.76–11.53 | 43.11–79.01 | 28.40–47.42 |
+| mixed-10000 | 178.16–228.58 | 84.87–105.84 | 449.88–561.59 | 128.78–304.45 |
+| unique-instants-10000 | 164.70–239.59 | 162.45–206.62 | 316.48–431.91 | 374.67–561.64 |
+| review-heavy-10000 | 198.38–284.42 | 89.35–110.70 | 564.94–744.15 | 245.48–268.90 |
+| packet-1000 | 25.91–45.03 | 18.02–29.20 | 44.21–92.18 | 32.20–169.84 |
 
-The 10,000-row mixed median was lower by 54–54% across these runs. The smaller
-or unique-timestamp cases had noisier p95s, as did full packet intake. These
-runs are a local synthetic timing check, not a production service-level target.
+The 10,000-row mixed median was lower by 50–54% across the three engine-only runs.
+The smaller or unique-timestamp cases had noisier p95s, as did full packet
+intake. These runs are a local synthetic timing check, not a production
+service-level target.
+
+### Combined engine and intake changes
+
+The integration snapshot `71688fe80e212e7b8aa3d286578516022467ce0d`
+keeps the engine hash above and also changes packet intake and provenance.
+An independent 18-pair run on another pinned core on the same host passed all
+80 scorecard comparisons. Separately, 246 exact differential packet checks
+over the existing holdout and single-field mutations agreed on reports and
+diagnostics, including embargoes, invalid locators and trusted host policy
+(the host names are reserved fictional examples).
+
+| Synthetic case       | Before p50 | After p50 | Before p95 | After p95 |
+| -------------------- | ---------: | --------: | ---------: | --------: |
+| Mixed, 100           |       4.13 |      2.35 |      18.11 |      6.92 |
+| Mixed, 1,000         |      30.51 |     16.00 |     119.79 |     41.97 |
+| Mixed, 10,000        |     255.61 |    159.88 |     929.30 |    803.15 |
+| Unique times, 10,000 |     187.56 |    169.53 |     481.06 |    622.10 |
+| Review-heavy, 10,000 |     255.09 |     98.09 |     506.45 |    130.26 |
+| Full packet, 1,000   |      34.92 |     14.30 |      65.05 |     32.50 |
+
+The packet number includes in-process intake and ranking, not CLI startup.
+With 18 pairs, a nearest-rank p95 is the maximum sample; this run does not
+establish a general packet or engine tail-latency improvement.
