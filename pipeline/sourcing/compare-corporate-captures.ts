@@ -1,7 +1,4 @@
-import type {
-  CorporateFact,
-  CorporateHtmlReport,
-} from "./corporate-html.ts";
+import type { CorporateFact, CorporateHtmlReport } from "./corporate-html.ts";
 
 export interface CorporateComparisonScope {
   basis: NonNullable<CorporateFact["basis"]>;

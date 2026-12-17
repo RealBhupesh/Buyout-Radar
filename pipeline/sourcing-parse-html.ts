@@ -51,7 +51,9 @@ function captureInput(input: unknown): CorporateHtmlInput | null {
   const record = input as Record<string, unknown>;
   const keys = Object.keys(record);
   if (
-    keys.some((key) => !["sourceUrl", "html", "kind", "fetchedOn"].includes(key)) ||
+    keys.some(
+      (key) => !["sourceUrl", "html", "kind", "fetchedOn"].includes(key),
+    ) ||
     typeof record.sourceUrl !== "string" ||
     typeof record.html !== "string" ||
     (record.kind !== "financial-table" && record.kind !== "press-release") ||
@@ -78,7 +80,11 @@ function emit(
     report.status === "invalid" ? 2 : report.status === "review" ? 3 : 0;
 }
 
-function reject(code: string, inputSha256: string | null = null, matched = false) {
+function reject(
+  code: string,
+  inputSha256: string | null = null,
+  matched = false,
+) {
   emit(
     {
       status: "invalid",

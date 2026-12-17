@@ -1,0 +1,129 @@
+.header {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.eyebrow,
+.muted {
+  color: var(--muted);
+}
+.eyebrow {
+  font-weight: 650;
+}
+.samples {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0;
+}
+.sample,
+.hold {
+  padding: clamp(12px, 3vw, 24px);
+  background: var(--paper);
+  border: 1px solid var(--sage-deep);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+.hold {
+  background: var(--quiet);
+  border-inline-start: 4px solid var(--rust);
+}
+.sample p,
+.hold p {
+  margin-top: 6px;
+}
+.sample h3 {
+  margin-top: 18px;
+}
+.meta,
+.rowFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  margin: 12px 0;
+}
+.meta dt,
+.rowFields dt {
+  color: var(--muted);
+  font-weight: 650;
+}
+.meta dd,
+.rowFields dd {
+  margin: 3px 0 0;
+}
+.badge {
+  display: inline-block;
+  color: var(--ink);
+  background: var(--sage);
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-weight: 650;
+}
+.badgeHeld {
+  color: var(--rust);
+  background: var(--quiet);
+  outline: 1px solid currentColor;
+}
+.rows {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.record,
+.warnings {
+  border: 1px solid var(--sage-deep);
+  border-radius: var(--radius);
+  padding-inline: 10px;
+  min-width: 0;
+}
+.record > summary,
+.warnings > summary {
+  min-height: 44px;
+  padding-block: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.passage {
+  margin: 8px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--sage-deep);
+  white-space: pre-wrap;
+}
+.excerptHash {
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+.warningList {
+  margin: 4px 0 10px;
+  padding-inline-start: 18px;
+}
+.warningList li + li {
+  margin-top: 5px;
+}
+.meta a,
+.hold a,
+.warningList a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page :is(a, summary):focus-visible,
+.sample:focus {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+@media (max-width: 600px) {
+  .meta,
+  .rowFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
