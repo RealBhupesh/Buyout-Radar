@@ -4,6 +4,7 @@ import { Shell } from "../components/shell";
 import "./globals.css";
 import "../styles/analyst.css";
 import "../styles/finance.css";
+import "../styles/portfolio.css";
 const sentient = localFont({
   src: [
     {

@@ -1,4 +1,9 @@
 "use client";
+import { useSyncExternalStore } from "react";
+
+const subscribe = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 import type { Assumptions } from "@buyout/engine";
 import { pct, multiple } from "../lib/format";
 const primary = [
@@ -142,17 +147,19 @@ export function AssumptionDials({
   onChange: (a: Assumptions) => void;
   onReset: () => void;
 }) {
+  const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
   return (
     <aside className="assumption-panel" aria-label="Live model assumptions">
       <div className="assumption-heading">
         <h2>Underwriting</h2>
-        <button className="text-button" onClick={onReset}>
+        <button className="text-button" onClick={onReset} disabled={!ready}>
           Reset
         </button>
       </div>
       <p>Your assumptions. The model responds.</p>
       <div className="scenario-presets">
         <button
+          disabled={!ready}
           onClick={() =>
             onChange({
               ...value,
@@ -164,8 +171,11 @@ export function AssumptionDials({
         >
           Downside
         </button>
-        <button onClick={onReset}>Base case</button>
+        <button onClick={onReset} disabled={!ready}>
+          Base case
+        </button>
         <button
+          disabled={!ready}
           onClick={() =>
             onChange({
               ...value,
@@ -192,6 +202,7 @@ export function AssumptionDials({
             <input
               aria-label={f.label}
               type="range"
+              disabled={!ready}
               min={Math.min(f.min, value[f.key])}
               max={Math.max(f.max, value[f.key])}
               step={f.step}
@@ -211,6 +222,7 @@ export function AssumptionDials({
               <span>{f.label}</span>
               <input
                 type="number"
+                disabled={!ready}
                 min={f.min}
                 max={f.max}
                 step={f.step}

@@ -8,9 +8,11 @@ import { Glyph } from "./icons";
 export function OpportunityMap({
   rows,
   hurdle,
+  enabled,
 }: {
   rows: Research[];
   hurdle: number;
+  enabled: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -77,7 +79,7 @@ export function OpportunityMap({
             <select
               aria-label="Focus a company on map"
               value={focus?.company.id ?? ""}
-              disabled={!eligible.length}
+              disabled={!enabled || !eligible.length}
               onChange={(e) => setHovered(e.target.value)}
             >
               {!eligible.length && <option value="">No complete models</option>}
@@ -90,6 +92,7 @@ export function OpportunityMap({
           </label>
           <button
             aria-pressed={expanded}
+            disabled={!enabled}
             onClick={() => setExpanded((v) => !v)}
           >
             Expand clustered points

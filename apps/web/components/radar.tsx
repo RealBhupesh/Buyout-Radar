@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Company } from "@buyout/engine";
 import {
@@ -33,9 +33,13 @@ import { PilotShortlist } from "./pilot-shortlist";
 export function Radar({
   companies,
   savedOnly = false,
+  featured,
+  screeningUnavailable = false,
 }: {
   companies: Company[];
   savedOnly?: boolean;
+  featured?: ReactNode;
+  screeningUnavailable?: boolean;
 }) {
   const box = useStored("buyout:buybox:v1", DEFAULT_BUY_BOX, isBuyBox),
     saved = useStored<string[]>("buyout:saved:v1", [], isStringArray);
@@ -110,6 +114,16 @@ export function Radar({
         </div>
         <BuyBoxEditor value={box.value} onChange={box.setValue} />
       </header>
+      {featured}
+      {screeningUnavailable && (
+        <div className="data-notice" role="status">
+          <span className="notice-mark">Showing saved pilot profiles only</span>
+          <p>
+            The screening database is unavailable. Your other saved IDs, notes
+            and workflows are still in this browser and included in backups.
+          </p>
+        </div>
+      )}
       <div className="data-notice">
         <span className="notice-mark">
           {savedOnly
@@ -120,7 +134,7 @@ export function Radar({
         </span>
         <p>
           {savedOnly
-            ? "Your saved workspace can include fictional models and official filing profiles. Each record retains its evidence and review status."
+            ? "Each available record retains its evidence and review status."
             : demo
               ? `${companies.filter((c) => c.dataKind === "demo").length} fictional companies. Illustrative financials; modeled returns.`
               : `${companies.length} published companies. Open any financial figure to inspect its source.`}
@@ -137,7 +151,11 @@ export function Radar({
       {savedOnly ? (
         <section className="summary-grid" aria-label="Research workload">
           <div>
-            <span>Saved research</span>
+            <span>
+              {screeningUnavailable
+                ? "Saved filing profiles"
+                : "Saved research"}
+            </span>
             <strong>
               {workload.saved}
               <small>companies</small>
@@ -220,7 +238,11 @@ export function Radar({
       )}
       {!savedOnly && (
         <div className="radar-overview">
-          <OpportunityMap rows={rows} hurdle={box.value.minIrr} />
+          <OpportunityMap
+            rows={rows}
+            hurdle={box.value.minIrr}
+            enabled={box.ready}
+          />
           <section
             className="readiness-panel"
             aria-labelledby="readiness-title"
@@ -250,19 +272,9 @@ export function Radar({
             <p className="readiness-context">
               Full universe · Base assumptions
             </p>
-            <div className="pilot-entry">
-              <div>
-                <strong>Official filing pilot</strong>
-                <p>
-                  {PILOT_COMPANIES.length} real businesses · Source facts
-                  checked
-                </p>
-                <p>Independent review pending.</p>
-              </div>
-              <Link href="/pilot">
-                Inspect filings <Glyph name="arrow" size={13} />
-              </Link>
-            </div>
+            <Link className="text-button" href="/pilot">
+              Inspect official filings <Glyph name="arrow" size={13} />
+            </Link>
           </section>
         </div>
       )}
@@ -274,7 +286,9 @@ export function Radar({
             </h2>
             <p>
               {savedOnly
-                ? `${workload.saved} saved in this browser`
+                ? screeningUnavailable
+                  ? `${workload.saved} saved pilot profiles available`
+                  : `${workload.saved} saved in this browser`
                 : `${rows.length} companies in this view`}
             </p>
           </div>
@@ -282,6 +296,7 @@ export function Radar({
             <input
               type="checkbox"
               checked={box.value.onlyQualified}
+              disabled={!box.ready}
               onChange={(e) => set({ onlyQualified: e.target.checked })}
             />
             In my Buy Box only
@@ -294,6 +309,7 @@ export function Radar({
               ref={searchRef}
               aria-label="Search companies"
               placeholder="Search a company or ticker"
+              disabled={!box.ready}
               value={box.value.search}
               onChange={(e) => set({ search: e.target.value })}
             />
@@ -303,6 +319,7 @@ export function Radar({
             <span className="sr-only">Sector</span>
             <select
               aria-label="Sector"
+              disabled={!box.ready}
               value={box.value.sector}
               onChange={(e) => set({ sector: e.target.value })}
             >
@@ -324,6 +341,7 @@ export function Radar({
             <span className="sr-only">Sort companies</span>
             <select
               aria-label="Sort companies"
+              disabled={!box.ready}
               value={box.value.sort}
               onChange={(e) => set({ sort: e.target.value as BuyBox["sort"] })}
             >
@@ -364,26 +382,28 @@ export function Radar({
             <Glyph name="download" size={15} /> Export CSV
           </button>
           {savedOnly && <ResearchBackupTools />}
-          <div className="comparison-selection">
-            <span>{selected.length} / 4 selected</span>
-            {selected.length >= 2 ? (
-              <Link
-                className="button primary"
-                href={`/compare?ids=${selected.map(encodeURIComponent).join(",")}`}
-              >
-                Compare companies
-              </Link>
-            ) : (
-              <span className="fine-print">
-                Select 2–4 companies to compare
-              </span>
-            )}
-            {selected.length > 0 && (
-              <button className="text-button" onClick={() => setSelected([])}>
-                Clear selection
-              </button>
-            )}
-          </div>
+          {!screeningUnavailable && (
+            <div className="comparison-selection">
+              <span>{selected.length} / 4 selected</span>
+              {selected.length >= 2 ? (
+                <Link
+                  className="button primary"
+                  href={`/compare?ids=${selected.map(encodeURIComponent).join(",")}`}
+                >
+                  Compare companies
+                </Link>
+              ) : (
+                <span className="fine-print">
+                  Select 2–4 companies to compare
+                </span>
+              )}
+              {selected.length > 0 && (
+                <button className="text-button" onClick={() => setSelected([])}>
+                  Clear selection
+                </button>
+              )}
+            </div>
+          )}
         </div>
         {savedOnly && (
           <div className="workflow-filters">
@@ -391,6 +411,7 @@ export function Radar({
               Research stage
               <select
                 aria-label="Filter research stage"
+                disabled={!workflows.ready}
                 value={stage}
                 onChange={(e) => setStage(e.target.value)}
               >
@@ -404,6 +425,7 @@ export function Radar({
               Next actions
               <select
                 aria-label="Filter next actions"
+                disabled={!workflows.ready}
                 value={dueFilter}
                 onChange={(e) => setDueFilter(e.target.value)}
               >
@@ -420,31 +442,35 @@ export function Radar({
         <p className="action-feedback" role="status">
           {feedback || workflows.error}
         </p>
-        {(rows.length > 0 || pilotRows.length === 0) && (
-          <CompanyTable
-            rows={rows}
-            selected={selected}
-            onCompare={(id) =>
-              setSelected((p) =>
-                p.includes(id)
-                  ? p.filter((x) => x !== id)
-                  : p.length < 4
-                    ? [...p, id]
-                    : p,
-              )
-            }
-            showWorkflow={savedOnly}
-            buyBox={box.value}
-            saved={saved.value}
-            onSave={(id) =>
-              saved.setValue((prev) =>
-                prev.includes(id)
-                  ? prev.filter((x) => x !== id)
-                  : [...prev, id],
-              )
-            }
-          />
+        {screeningUnavailable && pilotRows.length === 0 && (
+          <p>No saved pilot profiles match these filters.</p>
         )}
+        {!screeningUnavailable &&
+          (rows.length > 0 || pilotRows.length === 0) && (
+            <CompanyTable
+              rows={rows}
+              selected={selected}
+              onCompare={(id) =>
+                setSelected((p) =>
+                  p.includes(id)
+                    ? p.filter((x) => x !== id)
+                    : p.length < 4
+                      ? [...p, id]
+                      : p,
+                )
+              }
+              showWorkflow={savedOnly}
+              buyBox={box.value}
+              saved={saved.value}
+              onSave={(id) =>
+                saved.setValue((prev) =>
+                  prev.includes(id)
+                    ? prev.filter((x) => x !== id)
+                    : [...prev, id],
+                )
+              }
+            />
+          )}
         {savedOnly && <PilotShortlist rows={pilotRows} />}
       </section>
       <div className="research-footnote">

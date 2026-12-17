@@ -29,6 +29,9 @@ jobs:
       - run: npm run test:e2e
         env:
           DATA_MODE: demo
+      - run: npm run test:e2e
+        env:
+          PLAYWRIGHT_DB_OUTAGE: "1"
   verify-database:
     runs-on: ubuntu-latest
     services:
