@@ -21,6 +21,7 @@ export type ReviewCode =
   | "prior_snapshot_hash_mismatch"
   | "invalid_current_snapshot"
   | "prior_citation_fiscal_year_mismatch"
+  | "prior_citation_pdf_page_mismatch"
   | "scope_changed"
   | "report_status_changed"
   | "fiscal_year_scope_changed"
@@ -33,6 +34,7 @@ export type ReviewCode =
   | "source_hash_changed"
   | "source_locator_changed"
   | "citation_fiscal_year_mismatch"
+  | "citation_pdf_page_mismatch"
   | "amount_changed";
 
 interface EvidenceChange {
@@ -126,6 +128,14 @@ function validCitation(
   } catch {
     return false;
   }
+}
+
+// A bare document link is still usable with the separately recorded page.
+// A fragment on an accepted official URL must not lead to a different view.
+function citationPageMismatch(citation: Claim["citation"]): boolean {
+  if (citation?.kind !== "official-filing" || !citation.url) return false;
+  const { hash: fragment } = new URL(citation.url);
+  return fragment !== "" && fragment !== "#page=" + citation.pdfPage;
 }
 
 function validClaim(
@@ -269,6 +279,20 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
       priorHash,
     );
 
+  const priorBadPage = baseline.report.claims.find((claim) =>
+    citationPageMismatch(claim.citation),
+  );
+  if (priorBadPage)
+    return makeResult(
+      [
+        {
+          code: "prior_citation_pdf_page_mismatch",
+          ...claimKey(priorBadPage),
+        },
+      ],
+      priorHash,
+    );
+
   if (!boundedJson(input.currentJson))
     return makeResult([{ code: "invalid_current_snapshot" }], priorHash);
   const currentHash = exactHash(input.currentJson);
@@ -340,6 +364,8 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
       fiscalHeaderYear(current.citation.header) !== current.year
     )
       issues.push({ code: "citation_fiscal_year_mismatch", ...scope });
+    if (citationPageMismatch(current.citation))
+      issues.push({ code: "citation_pdf_page_mismatch", ...scope });
     if (current.status !== "verified")
       issues.push({
         code:

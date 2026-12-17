@@ -68,6 +68,30 @@ it("reports a recorded locator difference even where the amount stayed the same"
   expect(result.modelRun).toBe(false);
 }, 20_000);
 
+it("routes a pinned filing receipt with an inconsistent PDF deep link to review", () => {
+  const receipt = JSON.parse(
+    readFileSync("docs/examples/shanthi-evidence-receipt.json", "utf8"),
+  );
+  const { metric, year, citation } = receipt.report.claims[0];
+  const wrongLink = new URL(citation.url);
+  wrongLink.hash = "page=" + (citation.pdfPage + 1);
+  citation.url = wrongLink.href;
+
+  const raw = JSON.stringify(receipt);
+  const pin = createHash("sha256").update(raw).digest("hex");
+  const review = run(raw, "review", "--filing", "--prior-sha256=" + pin);
+  expect(review.status).toBe(3);
+  expect(JSON.parse(review.stdout)).toMatchObject({
+    status: "review_required",
+    modelRun: false,
+    comparison: {
+      status: "review_required",
+      currentSnapshotSha256: null,
+      issues: [{ code: "prior_citation_pdf_page_mismatch", metric, year }],
+    },
+  });
+}, 20_000);
+
 it("pins the documented public replay example to these exact UTF-8 bytes", () => {
   const raw = readFileSync("docs/examples/shanthi-evidence-receipt.json");
   expect(createHash("sha256").update(raw).digest("hex")).toBe(

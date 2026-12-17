@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   compareResearchEvidence,
@@ -132,6 +133,50 @@ describe("read-only evidence drift against an exact pinned report", () => {
     expect(compare(current, prior).issues[0].code).toBe(
       "prior_citation_fiscal_year_mismatch",
     );
+  });
+
+  it("requires official receipt link fragments to match the recorded PDF page", () => {
+    const priorJson = readFileSync(
+      "docs/examples/shanthi-evidence-receipt.json",
+      "utf8",
+    );
+    const pinned = {
+      priorJson,
+      priorSha256: sha(priorJson),
+      currentJson: priorJson,
+    };
+    expect(compareResearchEvidence(pinned).status).toBe("unchanged");
+
+    const wrongPage: EvidenceSnapshot = JSON.parse(priorJson);
+    const claim = wrongPage.report.claims[0];
+    const { metric, year } = claim;
+    const citation = claim.citation!;
+    const wrongLink = new URL(citation.url!);
+    wrongLink.hash = "page=" + (citation.pdfPage + 1);
+    citation.url = wrongLink.href;
+
+    expect(
+      compareResearchEvidence({
+        ...pinned,
+        currentJson: JSON.stringify(wrongPage),
+      }),
+    ).toMatchObject({
+      humanReviewRequired: true,
+      issues: [
+        { code: "citation_pdf_page_mismatch", metric, year },
+        { code: "source_locator_changed", fields: ["url"], metric, year },
+      ],
+    });
+    // A digest binds exact bytes, but cannot make an inconsistent link valid.
+    expect(compare(wrongPage, wrongPage)).toMatchObject({
+      humanReviewRequired: true,
+      currentSnapshotSha256: null,
+      issues: [{ code: "prior_citation_pdf_page_mismatch", metric, year }],
+    });
+
+    wrongLink.hash = "";
+    citation.url = wrongLink.href;
+    expect(compare(wrongPage, wrongPage).status).toBe("unchanged");
   });
 
   it("routes a later source mismatch and verification regression without exposing a number", async () => {

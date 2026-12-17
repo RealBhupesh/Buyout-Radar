@@ -72,6 +72,10 @@ page, row label or column), changes to verification status or amount, and
 added/missing fiscal years. Claim identity is **metric plus fiscal year**;
 matching amounts in different years are not treated as the same claim. A
 reported fiscal year that disagrees with the cited column is flagged explicitly.
+For official filing links, a fragment must be `#page=N` for the recorded
+PDF page. A link without a fragment can still be read alongside the separate
+page number. A conflicting link requires review even if both snapshots agree
+and the baseline digest matches.
 An unchanged abstention or review result still needs human attention.
 
 `unchanged` means the two snapshots agree on verified claim evidence within
