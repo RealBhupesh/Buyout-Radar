@@ -10,3 +10,5 @@ export { projectCashFlows } from "./projections";
 export * from "./returns";
 export * from "./takeprivate";
 export * from "./quality";
+
+export * from "./evidence-readiness";
