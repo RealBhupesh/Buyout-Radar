@@ -35,11 +35,13 @@ export function Radar({
   savedOnly = false,
   featured,
   screeningUnavailable = false,
+  editorial = false,
 }: {
   companies: Company[];
   savedOnly?: boolean;
   featured?: ReactNode;
   screeningUnavailable?: boolean;
+  editorial?: boolean;
 }) {
   const box = useStored("buyout:buybox:v1", DEFAULT_BUY_BOX, isBuyBox),
     saved = useStored<string[]>("buyout:saved:v1", [], isStringArray);
@@ -88,7 +90,10 @@ export function Radar({
       .flatMap((r) => (r.irr === null ? [] : [r.irr]))
       .sort((a, b) => a - b);
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
-  const demo = companies.some((c) => c.dataKind === "demo");
+  const demoCount = companies.filter((c) => c.dataKind === "demo").length;
+  const demo = demoCount > 0;
+  const mixed = demo && demoCount !== companies.length;
+  const sectorCount = new Set(companies.map((c) => c.sector)).size;
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -102,19 +107,36 @@ export function Radar({
   const set = (next: Partial<BuyBox>) =>
     box.setValue({ ...box.value, ...next });
   return (
-    <div className="page radar-page">
-      <header className="page-heading">
+    <div
+      className={`page radar-page${editorial ? " editorial-page editorial-radar" : ""}`}
+    >
+      <header
+        className={`page-heading${editorial ? " editorial-page-heading" : ""}`}
+      >
         <div>
+          {editorial && (
+            <p className="editorial-kicker">Research desk / Screening</p>
+          )}
           <h1>{savedOnly ? "Saved research" : "Opportunity radar"}</h1>
-          <p>
+          <p className={editorial ? "editorial-lede" : undefined}>
             {savedOnly
               ? "Your shortlist, diligence stages and next decisions."
-              : "Cash quality, acquisition pricing and five-year sponsor returns."}
+              : editorial
+                ? "Screen Indian mid-caps for cash quality, acquisition pricing and five-year buyout scenarios."
+                : "Cash quality, acquisition pricing and five-year sponsor returns."}
           </p>
+          {editorial && (
+            <nav className="editorial-page-jumps" aria-label="Radar sections">
+              <a href="#screen-title">View ranked companies</a>
+              <Link href="/signals" prefetch={false}>
+                Open sourcing signals
+              </Link>
+            </nav>
+          )}
         </div>
         <BuyBoxEditor value={box.value} onChange={box.setValue} />
       </header>
-      {featured}
+      {!editorial && featured}
       {screeningUnavailable && (
         <div className="data-notice" role="status">
           <span className="notice-mark">Showing saved pilot profiles only</span>
@@ -128,16 +150,20 @@ export function Radar({
         <span className="notice-mark">
           {savedOnly
             ? "Private research"
-            : demo
-              ? "Sample universe"
-              : "Published filings"}
+            : mixed
+              ? "Mixed evidence"
+              : demo
+                ? "Sample universe"
+                : "Published filings"}
         </span>
         <p>
           {savedOnly
             ? "Each available record retains its evidence and review status."
-            : demo
-              ? `${companies.filter((c) => c.dataKind === "demo").length} fictional companies. Illustrative financials; modeled returns.`
-              : `${companies.length} published companies. Open any financial figure to inspect its source.`}
+            : mixed
+              ? `${demoCount} fictional companies alongside filing records. Check each record’s source and review status.`
+              : demo
+                ? `${demoCount} fictional companies. Illustrative financials; modeled returns.`
+                : `${companies.length} filing records. Open a financial figure to inspect its evidence where available.`}
         </p>
         <a href="/methodology">
           How to read this <Glyph name="arrow" size={13} />
@@ -201,13 +227,16 @@ export function Radar({
               {companies.length}
               <small>companies</small>
             </strong>
-            <p>2 sectors · 5 financial years</p>
+            <p>
+              {sectorCount} {sectorCount === 1 ? "sector" : "sectors"} in this
+              universe
+            </p>
           </div>
           <div>
             <span>In your Buy Box</span>
             <strong>
               {qualified.length}
-              <small>opportunities</small>
+              <small>companies</small>
             </strong>
             <p>
               {pct(box.value.minIrr, 0)} IRR hurdle · ≤{box.value.maxPledge}%
@@ -236,6 +265,7 @@ export function Radar({
           </div>
         </section>
       )}
+      {editorial && featured}
       {!savedOnly && (
         <div className="radar-overview">
           <OpportunityMap
@@ -281,7 +311,7 @@ export function Radar({
       <section className="screen-section" aria-labelledby="screen-title">
         <div className="section-toolbar">
           <div>
-            <h2 id="screen-title">
+            <h2 id="screen-title" tabIndex={editorial ? -1 : undefined}>
               {savedOnly ? "Saved companies" : "Ranked companies"}
             </h2>
             <p>
