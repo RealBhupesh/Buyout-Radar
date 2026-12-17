@@ -115,6 +115,11 @@ export default function SourcingPage() {
         </nav>
       )}
 
+      <p>
+        <a href="/signals/evidence-lab">Open the offline evidence lab</a> to
+        compare saved-source examples and check when numbers need review.
+      </p>
+
       <dl className="sourcing-metrics" aria-label="Snapshot summary">
         <div>
           <dt>Available as of</dt>
