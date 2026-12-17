@@ -92,6 +92,30 @@ it("routes a pinned filing receipt with an inconsistent PDF deep link to review"
   });
 }, 20_000);
 
+it("routes a pinned receipt citing the same source cell for two metrics to review", () => {
+  const receipt = JSON.parse(
+    readFileSync("docs/examples/shanthi-evidence-receipt.json", "utf8"),
+  );
+  const [revenue, pat] = receipt.report.claims;
+  pat.citation = { ...revenue.citation };
+  const raw = JSON.stringify(receipt);
+  const pin = createHash("sha256").update(raw).digest("hex");
+  const review = run(raw, "review", "--filing", "--prior-sha256=" + pin);
+  expect(review.status).toBe(3);
+  expect(JSON.parse(review.stdout)).toMatchObject({
+    status: "review_required",
+    modelRun: false,
+    comparison: {
+      status: "review_required",
+      currentSnapshotSha256: null,
+      issues: [
+        { code: "prior_citation_cell_reused", metric: "pat", year: 2025 },
+        { code: "prior_citation_cell_reused", metric: "revenue", year: 2025 },
+      ],
+    },
+  });
+}, 20_000);
+
 it("pins the documented public replay example to these exact UTF-8 bytes", () => {
   const raw = readFileSync("docs/examples/shanthi-evidence-receipt.json");
   expect(createHash("sha256").update(raw).digest("hex")).toBe(

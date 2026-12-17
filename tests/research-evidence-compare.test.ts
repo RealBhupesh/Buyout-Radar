@@ -179,6 +179,70 @@ describe("read-only evidence drift against an exact pinned report", () => {
     expect(compare(wrongPage, wrongPage).status).toBe("unchanged");
   });
 
+  it("rejects one verified source cell reused across metrics even under a valid pin", () => {
+    const raw = readFileSync(
+      "docs/examples/shanthi-evidence-receipt.json",
+      "utf8",
+    );
+    const before: EvidenceSnapshot = JSON.parse(raw);
+    const after = structuredClone(before);
+    const revenue = after.report.claims.find(
+      ({ year, metric }) => year === 2026 && metric === "revenue",
+    )!;
+    const pat = after.report.claims.find(
+      ({ year, metric }) => year === 2026 && metric === "pat",
+    )!;
+    pat.citation = {
+      ...revenue.citation!,
+      sourceId: "another-alias-for-the-same-bytes",
+      row: "  " + revenue.citation!.row.replaceAll(" ", "  ") + "  ",
+      header: revenue.citation!.header.replace("-", "–"),
+    };
+
+    const duplicateCellClaims = [
+      { metric: "pat", year: 2026 },
+      { metric: "revenue", year: 2026 },
+    ];
+    expect(compare(before, before).status).toBe("unchanged");
+    expect(
+      compare(before, after).issues.filter(
+        ({ code }) => code === "citation_cell_reused",
+      ),
+    ).toEqual(
+      duplicateCellClaims.map((claim) => ({
+        ...claim,
+        code: "citation_cell_reused",
+      })),
+    );
+    expect(compare(after, after)).toMatchObject({
+      status: "review_required",
+      humanReviewRequired: true,
+      currentSnapshotSha256: null,
+      issues: duplicateCellClaims.map((claim) => ({
+        ...claim,
+        code: "prior_citation_cell_reused",
+      })),
+    });
+  });
+
+  it("allows the same filing and row across fiscal columns, and aliases that do not reuse a cell", () => {
+    const prior: EvidenceSnapshot = JSON.parse(
+      readFileSync("docs/examples/shanthi-evidence-receipt.json", "utf8"),
+    );
+    const aliased = structuredClone(prior);
+    const claim = aliased.report.claims[0];
+    claim.citation!.sourceId = "another-name-for-the-same-filing";
+    expect(compare(aliased, aliased).issues).toEqual([]);
+    expect(compare(prior, aliased).issues).toEqual([
+      {
+        code: "source_locator_changed",
+        metric: claim.metric,
+        year: claim.year,
+        fields: ["sourceId"],
+      },
+    ]);
+  });
+
   it("routes a later source mismatch and verification regression without exposing a number", async () => {
     const prior = await snapshot();
     const current = structuredClone(prior);

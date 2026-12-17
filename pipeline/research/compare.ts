@@ -22,6 +22,7 @@ export type ReviewCode =
   | "invalid_current_snapshot"
   | "prior_citation_fiscal_year_mismatch"
   | "prior_citation_pdf_page_mismatch"
+  | "prior_citation_cell_reused"
   | "scope_changed"
   | "report_status_changed"
   | "fiscal_year_scope_changed"
@@ -35,6 +36,7 @@ export type ReviewCode =
   | "source_locator_changed"
   | "citation_fiscal_year_mismatch"
   | "citation_pdf_page_mismatch"
+  | "citation_cell_reused"
   | "amount_changed";
 
 interface EvidenceChange {
@@ -244,6 +246,30 @@ function makeResult(
 
 const claimKey = (claim: Claim) => ({ metric: claim.metric, year: claim.year });
 
+function reusedVerifiedCells(claims: readonly Claim[]): Claim[] {
+  const byCell = new Map<string, Claim[]>();
+  for (const claim of claims) {
+    const citation = claim.citation;
+    if (claim.status !== "verified" || !citation) continue;
+    // Revenue and PAT are separate reported cells. Use immutable bytes, not
+    // the document ID or link, so an alias cannot conceal cell reuse. Fiscal
+    // columns keep observations for different years separate.
+    const cell = JSON.stringify([
+      citation.sha256,
+      citation.pdfPage,
+      citation.row.trim().replace(/\s+/g, " "),
+      fiscalHeaderYear(citation.header),
+    ]);
+    const owners = byCell.get(cell) ?? [];
+    owners.push(claim);
+    byCell.set(cell, owners);
+  }
+  return [...byCell.values()]
+    .filter((owners) => owners.length > 1)
+    .flat()
+    .sort((a, b) => identity(a).localeCompare(identity(b)));
+}
+
 /**
  * Pure comparison: exact JSON bytes are pinned separately, never rewritten.
  * It cannot tell whether an issuer changed a PDF that has not been rechecked.
@@ -290,6 +316,16 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
           ...claimKey(priorBadPage),
         },
       ],
+      priorHash,
+    );
+
+  const priorReused = reusedVerifiedCells(baseline.report.claims);
+  if (priorReused.length)
+    return makeResult(
+      priorReused.map((claim) => ({
+        code: "prior_citation_cell_reused",
+        ...claimKey(claim),
+      })),
       priorHash,
     );
 
@@ -347,6 +383,9 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
   const currentClaims = new Map(
     candidate.report.claims.map((claim) => [identity(claim), claim]),
   );
+  const currentReused = new Set(
+    reusedVerifiedCells(candidate.report.claims).map(identity),
+  );
   const keys = [
     ...new Set([...previousClaims.keys(), ...currentClaims.keys()]),
   ].sort();
@@ -366,6 +405,8 @@ export function compareResearchEvidence(input: unknown): EvidenceComparison {
       issues.push({ code: "citation_fiscal_year_mismatch", ...scope });
     if (citationPageMismatch(current.citation))
       issues.push({ code: "citation_pdf_page_mismatch", ...scope });
+    if (currentReused.has(key))
+      issues.push({ code: "citation_cell_reused", ...scope });
     if (current.status !== "verified")
       issues.push({
         code:

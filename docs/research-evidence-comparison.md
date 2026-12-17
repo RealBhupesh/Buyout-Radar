@@ -76,6 +76,19 @@ For official filing links, a fragment must be `#page=N` for the recorded
 PDF page. A link without a fragment can still be read alongside the separate
 page number. A conflicting link requires review even if both snapshots agree
 and the baseline digest matches.
+A checked cell is the document fingerprint, physical PDF page, row label and
+fiscal column. If two distinct verified claims cite the same cell, both need
+review even when the document has different aliases and the receipt pin
+matches. A document can still support many different rows or fiscal columns.
+Raw and normalized amounts are two representations of one claim, not two
+citations. This receipt compares reported revenue and PAT, not derived model
+metrics.
+
+Reproduce the conflicting-cell check with
+`npm test -- tests/research-evidence-compare.test.ts tests/research-review-cli.test.ts`.
+The checked-in receipt remains unchanged; the regression test changes a copy
+and recomputes its pin without modifying the financial facts.
+
 An unchanged abstention or review result still needs human attention.
 
 `unchanged` means the two snapshots agree on verified claim evidence within
