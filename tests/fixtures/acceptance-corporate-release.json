@@ -1,0 +1,6 @@
+{
+  "kind": "press-release",
+  "sourceUrl": "https://issuer.invalid/releases/strategic-review",
+  "fetchedOn": "2026-12-17T08:30:00Z",
+  "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <title>Fictional Release Fixture · Strategic review</title>\n  <meta property=\"article:published_time\" content=\"2026-12-16T09:00:00Z\">\n  <link rel=\"stylesheet\" href=\"https://assets.issuer.invalid/print.css\">\n</head>\n<body>\n  <nav>Fictional investor library</nav>\n  <main>\n    <article>\n      <h1>Fictional Release Fixture · Strategic review</h1>\n      <p>The board announced a review of the fictional motion-controls unit. It did not announce a transaction.</p>\n      <h2>Next update</h2>\n      <p>The fictional company expects to publish a further announcement after the review.</p>\n      <p>Readers may consult the <a href=\"https://issuer.invalid/appendix\">appendix</a> separately.</p>\n    </article>\n  </main>\n  <footer>Fictional footer — not evidence.</footer>\n</body>\n</html>\n"
+}

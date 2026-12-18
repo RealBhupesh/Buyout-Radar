@@ -18,13 +18,22 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm test && npm run build",
     "pipeline": "tsx pipeline/cli.ts",
+    "research:brief": "node --import tsx pipeline/research-brief.ts",
+    "research:review": "node --import tsx pipeline/research-review.ts",
+    "sourcing:analyst-queue": "node --import tsx pipeline/sourcing-analyst-queue.ts",
+    "sourcing:coverage": "node --import tsx pipeline/sourcing-coverage.ts",
+    "sourcing:replay-collection": "node --import tsx pipeline/sourcing-collection-replay.ts",
+    "sourcing:deal-brief": "node --import tsx pipeline/sourcing-deal-brief.ts",
+    "sourcing:parse-html": "node --import tsx pipeline/sourcing-parse-html.ts",
+    "sourcing:packet": "node scripts/run-sourcing-packet.mjs",
+    "sourcing:inbox": "node --import tsx pipeline/sourcing-inbox.ts",
     "eval": "tsx pipeline/eval/run.ts",
     "test:e2e": "playwright test",
     "format": "prettier --write apps packages pipeline tests scripts *.ts *.json docs README.md",
     "format:check": "prettier --check apps packages pipeline tests scripts *.ts *.json docs README.md",
     "verify:release": "node scripts/verify-release.mjs",
-    "verify:pilot": "tsx scripts/verify-pilot-sources.ts",
-    "verify:shanthi": "tsx scripts/verify-shanthi-underwriting.ts",
+    "verify:pilot": "node --import tsx scripts/verify-pilot-sources.ts",
+    "verify:shanthi": "node --import tsx scripts/verify-shanthi-underwriting.ts",
     "universe": "tsx pipeline/universe/run.ts",
     "eval:real": "tsx pipeline/eval/real/run.ts"
   },
@@ -47,11 +56,13 @@
     "exceljs": {
       "uuid": "11.1.1",
       "archiver": "7.0.1",
-      "unzipper": "0.12.3",
-      "glob": "14.0.3",
+      "unzipper": "0.12.5",
+      "glob": "14.0.6",
       "readdir-glob": "3.0.0",
-      "minimatch": "11.0.2"
+      "minimatch": "11.0.10"
     },
-    "esbuild": "0.28.1"
+    "esbuild": "0.28.1",
+    "semver": "7.8.6",
+    "vite": "8.3.7"
   }
 }

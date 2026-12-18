@@ -182,9 +182,9 @@ export default function PilotPage() {
       <section className="pilot-research-boundary">
         <h2>Publication boundaries</h2>
         <p>
-          Radar contains the fictional screening universe. This pilot keeps
-          reported facts separate from hypothetical transaction scenarios and
-          reserves published return metrics for independently reviewed models.
+          The sample screening universe is fictional. This pilot keeps reported
+          facts separate from illustrative deal terms and reserves published
+          return metrics for independently reviewed models.
         </p>
         <Link className="text-button" href="/methodology">
           Read the evidence and model contract <Glyph name="arrow" size={15} />

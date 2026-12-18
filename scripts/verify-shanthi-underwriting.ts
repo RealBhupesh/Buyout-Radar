@@ -40,6 +40,21 @@ function checkTokens(
       throw new Error(`${location} does not contain ${value}`);
 }
 
+type PageCheck = {
+  page: number;
+  values: readonly number[];
+  location: string;
+};
+
+async function textByPdfPage(bytes: Uint8Array, pages: readonly number[]) {
+  return new Map(
+    (await readPdfPages(bytes, [...new Set(pages)])).map(({ page, text }) => [
+      page,
+      text,
+    ]),
+  );
+}
+
 let checked = 0;
 for (const [key, doc] of Object.entries(SHANTHI.documents)) {
   const { bytes } = await checkedFile(
@@ -47,7 +62,7 @@ for (const [key, doc] of Object.entries(SHANTHI.documents)) {
     doc.url,
     doc.sha256,
   );
-  const pages = await readPdfPages(bytes);
+  const checks: PageCheck[] = [];
   for (const year of SHANTHI.years.filter((y) => y.document === key)) {
     for (const section of [
       "balance",
@@ -55,29 +70,38 @@ for (const [key, doc] of Object.entries(SHANTHI.documents)) {
       "cashFlow",
       "shares",
     ] as const) {
-      const n = doc.pages[section].pdf;
-      const values = REPORTED_FIELDS[section].map((field) => year[field]);
-      checkTokens(
-        pages[n - 1]?.text ?? "",
-        values,
-        `FY${year.year} PDF page ${n}`,
-      );
-      checked += values.length;
+      const page = doc.pages[section].pdf;
+      checks.push({
+        page,
+        values: REPORTED_FIELDS[section].map((field) => year[field]),
+        location: `FY${year.year} PDF page ${page}`,
+      });
     }
   }
   if (key === "fy26") {
     const extra = SHANTHI.fy26;
-    for (const [n, values] of [
-      [24, [extra.issuerEbitda]],
-      [157, [extra.currentInvestments]],
-      [158, [extra.fixedDeposits, extra.restrictedDividendCash]],
-      [164, [extra.supplierFinance]],
-      [167, [extra.labourCharge]],
-      [170, [Number((extra.statutoryTaxRate * 100).toFixed(3))]],
+    const { pages } = SHANTHI.documents.fy26;
+    for (const [page, values] of [
+      [pages.highlights.pdf, [extra.issuerEbitda]],
+      [pages.investments.pdf, [extra.currentInvestments]],
+      [pages.deposits.pdf, [extra.fixedDeposits, extra.restrictedDividendCash]],
+      [pages.supplierFinance.pdf, [extra.supplierFinance]],
+      [pages.labourCharge.pdf, [extra.labourCharge]],
+      [pages.tax.pdf, [Number((extra.statutoryTaxRate * 100).toFixed(3))]],
     ] as const) {
-      checkTokens(pages[n - 1]?.text ?? "", values, `FY2026 PDF page ${n}`);
-      checked += values.length;
+      checks.push({ page, values, location: `FY2026 PDF page ${page}` });
     }
+  }
+  const texts = await textByPdfPage(
+    bytes,
+    checks.map(({ page }) => page),
+  );
+  for (const { page, values, location } of checks) {
+    const text = texts.get(page);
+    if (text === undefined)
+      throw new Error(`${location} missing from the reviewed document`);
+    checkTokens(text, values, location);
+    checked += values.length;
   }
 }
 
@@ -87,15 +111,17 @@ const { bytes: ownershipBytes } = await checkedFile(
   ownership.url,
   ownership.sha256,
 );
-const ownershipPages = await readPdfPages(ownershipBytes);
+const ownershipPages = await textByPdfPage(ownershipBytes, [1, ownership.page]);
 checkTokens(
-  ownershipPages[ownership.page - 1].text,
+  ownershipPages.get(ownership.page) ?? "",
   [ownership.promoterShares, ownership.holdingCompanyShares],
   "March shareholding PDF page 2",
 );
 if (
   ownership.pledgedShares !== 0 ||
-  !/pledge[d]? or otherwise encumbered\?\s+No\b/i.test(ownershipPages[0].text)
+  !/pledge[d]? or otherwise encumbered\?\s+No\b/i.test(
+    ownershipPages.get(1) ?? "",
+  )
 )
   throw new Error(
     "Promoter pledge disclosure did not match the reviewed document",

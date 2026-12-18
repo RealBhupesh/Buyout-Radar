@@ -20,15 +20,24 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=moderate
       - run: npm run format:check
+      - name: Verify read-only MCP tools and CLI parity
+        run: |
+          npm --prefix tools/mcp ci --ignore-scripts
+          npm --prefix tools/mcp audit --audit-level=moderate
+          npm --prefix tools/mcp test
       - run: npm run typecheck
       - run: npm test
       - run: npm run eval
       - run: git diff --exit-code -- pipeline/eval/latest.json
       - run: npm run build
-      - run: npx playwright install --with-deps chromium
+      # These suites use Playwright’s default headless shell, not headed Chrome.
+      - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:e2e
         env:
           DATA_MODE: demo
+      - run: npm run test:e2e
+        env:
+          PLAYWRIGHT_DB_OUTAGE: "1"
   verify-database:
     runs-on: ubuntu-latest
     services:

@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "scope": {
+    "companyId": "pilot-shanthi-gears",
+    "mode": "filing",
+    "basis": "Standalone"
+  },
+  "report": {
+    "mode": "filing",
+    "status": "answered",
+    "claims": [
+      {
+        "metric": "revenue",
+        "year": 2025,
+        "status": "verified",
+        "reason": "matched_reviewed_cell",
+        "amount": {
+          "raw": 604.62,
+          "unit": "INR crore",
+          "crore": 604.62
+        },
+        "citation": {
+          "sourceId": "shanthi-2026",
+          "kind": "official-filing",
+          "sha256": "8b7f5f9dfa6b98009cd27c1b7f97196269a09ac09df3d1d03a135c9d1de03323",
+          "pdfPage": 24,
+          "printedPage": "24",
+          "url": "https://www.shanthigears.com/wp-content/uploads/2026/07/Annual-Report-2025-26.pdf#page=24",
+          "header": "2024-25",
+          "row": "Revenue (Excluding excise duty)"
+        }
+      },
+      {
+        "metric": "pat",
+        "year": 2025,
+        "status": "verified",
+        "reason": "matched_reviewed_cell",
+        "amount": {
+          "raw": 96.03,
+          "unit": "INR crore",
+          "crore": 96.03
+        },
+        "citation": {
+          "sourceId": "shanthi-2026",
+          "kind": "official-filing",
+          "sha256": "8b7f5f9dfa6b98009cd27c1b7f97196269a09ac09df3d1d03a135c9d1de03323",
+          "pdfPage": 24,
+          "printedPage": "24",
+          "url": "https://www.shanthigears.com/wp-content/uploads/2026/07/Annual-Report-2025-26.pdf#page=24",
+          "header": "2024-25",
+          "row": "Profit after Tax (PAT)"
+        }
+      },
+      {
+        "metric": "revenue",
+        "year": 2026,
+        "status": "verified",
+        "reason": "matched_reviewed_cell",
+        "amount": {
+          "raw": 518.72,
+          "unit": "INR crore",
+          "crore": 518.72
+        },
+        "citation": {
+          "sourceId": "shanthi-2026",
+          "kind": "official-filing",
+          "sha256": "8b7f5f9dfa6b98009cd27c1b7f97196269a09ac09df3d1d03a135c9d1de03323",
+          "pdfPage": 24,
+          "printedPage": "24",
+          "url": "https://www.shanthigears.com/wp-content/uploads/2026/07/Annual-Report-2025-26.pdf#page=24",
+          "header": "2025-26",
+          "row": "Revenue (Excluding excise duty)"
+        }
+      },
+      {
+        "metric": "pat",
+        "year": 2026,
+        "status": "verified",
+        "reason": "matched_reviewed_cell",
+        "amount": {
+          "raw": 76.66,
+          "unit": "INR crore",
+          "crore": 76.66
+        },
+        "citation": {
+          "sourceId": "shanthi-2026",
+          "kind": "official-filing",
+          "sha256": "8b7f5f9dfa6b98009cd27c1b7f97196269a09ac09df3d1d03a135c9d1de03323",
+          "pdfPage": 24,
+          "printedPage": "24",
+          "url": "https://www.shanthigears.com/wp-content/uploads/2026/07/Annual-Report-2025-26.pdf#page=24",
+          "header": "2025-26",
+          "row": "Profit after Tax (PAT)"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "stage": "plan",
+        "outcome": "bounded_claim_set",
+        "count": 4
+      },
+      {
+        "stage": "discover",
+        "outcome": "approved_source_found",
+        "count": 1
+      },
+      {
+        "stage": "inspect",
+        "outcome": "pdf_fingerprint_and_page_matched"
+      },
+      {
+        "stage": "route",
+        "outcome": "answered",
+        "count": 4
+      }
+    ],
+    "boundary": "Published filing figures only. This is not an independent audit, a deal recommendation, or approval to publish other figures."
+  }
+}

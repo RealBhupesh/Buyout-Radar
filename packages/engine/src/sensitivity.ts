@@ -48,6 +48,37 @@ export function solveHurdle(
     }
   };
   const upper = evaluate(high);
+  if (upper === null && variable === "growthRate") {
+    // Growth can make the upper case unfunded via working capital or cash
+    // shortfalls while a funded upward crossing remains inside the range.
+    // Sample only this fallback case; this is not a global root search.
+    const steps = 100;
+    let below: number | null = null;
+    for (let i = 0; i < steps; i++) {
+      const point = low + ((high - low) * i) / steps;
+      const rate = evaluate(point);
+      if (rate === null) {
+        below = null;
+      } else if (rate < a.hurdleRate) {
+        below = point;
+      } else {
+        if (i === 0) return low; // The supported domain starts here.
+        if (below === null) continue; // No funded, below-target neighbor.
+        let left: number = below,
+          right = point;
+        for (let iteration = 0; iteration < 90; iteration++) {
+          const middle: number = (left + right) / 2;
+          if (middle === left || middle === right) break;
+          const atMiddle = evaluate(middle);
+          if (atMiddle === null) return null; // Do not cross a known funding gap.
+          if (atMiddle < a.hurdleRate) left = middle;
+          else right = middle;
+        }
+        return right; // A checked funded point that meets the hurdle.
+      }
+    }
+    return null;
+  }
   if (upper === null || upper < a.hurdleRate) return null;
   const lower = evaluate(low);
   if (lower !== null && lower >= a.hurdleRate) return low;

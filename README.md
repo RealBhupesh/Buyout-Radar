@@ -93,6 +93,29 @@ A decision brief surfaces coverage, funding gaps, stress results and evidence st
 
 The official filing pilot records 30 reported revenue/PAT observations across seven original company PDFs. Source inspection exposes original units, PDF/printed pages, checked dates and SHA-256 fingerprints. Save a pilot company, track diligence, write notes, export sourced facts or print a private memo. Pilot research participates in the existing backup and restore system. Read the [release and verification notes](docs/analyst-pilot-release.md).
 
+## Run the research agent and MCP
+
+The bounded evidence workflow checks exact fiscal-year cells before reporting a number. It can cite a pinned source, abstain when evidence is missing, or route a disagreement for review. It runs without an LLM, database, provider key, or outbound network request.
+
+```sh
+npm run --silent research:brief
+npm run --silent research:brief -- --json
+npm run --silent research:brief -- --disagreement
+npm run --silent research:brief -- --filing --json
+```
+
+The default examples are fictional. The disagreement example intentionally returns nonzero with one amount withheld. Filing mode verifies the explicitly pinned Shanthi Gears annual report in the local cache; without the original bytes it abstains. To obtain the public document, run the separate `npm run verify:pilot -- --download` verifier. Reported history does not validate modeled deal returns.
+
+The CLI checks local issuer-PDF bytes. MCP reads bundled filing observations and replays synthetic review fixtures without re-verifying issuer PDFs.
+
+See the [evidence workflow](docs/research-agent.md) and [read-only MCP tools](docs/mcp.md) for terminal and host setup.
+
+Create and review a [pinned evidence receipt](docs/research-evidence-comparison.md) to detect source or fiscal-year drift before model use. The reviewer reports what was matched and why the historical inputs are blocked; it does not infer a complete underwriting model from two metrics.
+
+## Sourcing signals
+
+Open /signals for a [point-in-time sourcing simulation](docs/sourcing-signals.md). Its fictional watchlist ranks recent evidence, explains each trigger and separates unresolved conflicts from the triage queue. It does not find live deals or contact companies.
+
 ## Product boundaries
 
 No real 500-company database, manually verified LBO, 20-company human answer key, customer outreach or market-data license is claimed. V2 comparable deals, alerts, SEC filings and dedicated PDF one-pagers remain roadmap. Browser-printable private research memos are available. Financial assumptions are research scenarios. Notes are local to one browser; no multi-user authentication is implied.

@@ -8,6 +8,9 @@ export default function ErrorPage({ retry }: { retry: () => void }) {
       <button className="button primary" onClick={() => retry()}>
         Try again
       </button>
+      <Link className="text-button" href="/pilot">
+        Browse the filing pilot
+      </Link>
       <Link className="text-button" href="/">
         Return to Radar
       </Link>

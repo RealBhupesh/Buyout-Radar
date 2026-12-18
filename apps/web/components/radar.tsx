@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { screenFunnel, type Company, type FunnelExit } from "@buyout/engine";
 import {
@@ -41,9 +41,15 @@ import {
 export function Radar({
   companies,
   savedOnly = false,
+  featured,
+  screeningUnavailable = false,
+  editorial = false,
 }: {
   companies: Company[];
   savedOnly?: boolean;
+  featured?: ReactNode;
+  screeningUnavailable?: boolean;
+  editorial?: boolean;
 }) {
   const box = useStored("buyout:buybox:v1", DEFAULT_BUY_BOX, isBuyBox),
     saved = useStored<string[]>("buyout:saved:v1", [], isStringArray);
@@ -92,7 +98,10 @@ export function Radar({
       .flatMap((r) => (r.irr === null ? [] : [r.irr]))
       .sort((a, b) => a - b);
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
-  const demo = companies.some((c) => c.dataKind === "demo");
+  const demoCount = companies.filter((c) => c.dataKind === "demo").length;
+  const demo = demoCount > 0;
+  const mixed = demo && demoCount !== companies.length;
+  const sectorCount = new Set(companies.map((c) => c.sector)).size;
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -124,32 +133,63 @@ export function Radar({
     funnelInputs.map((f) => [f.id, f.hurdleDiscount]),
   );
   return (
-    <div className="page radar-page">
-      <header className="page-heading">
+    <div
+      className={`page radar-page${editorial ? " editorial-page editorial-radar" : ""}`}
+    >
+      <header
+        className={`page-heading${editorial ? " editorial-page-heading" : ""}`}
+      >
         <div>
+          {editorial && (
+            <p className="editorial-kicker">Research desk / Screening</p>
+          )}
           <h1>{savedOnly ? "Saved research" : "Opportunity radar"}</h1>
-          <p>
+          <p className={editorial ? "editorial-lede" : undefined}>
             {savedOnly
               ? "Your shortlist, diligence stages and next decisions."
-              : "Cash quality, acquisition pricing and five-year sponsor returns."}
+              : editorial
+                ? "Screen Indian mid-caps for cash quality, acquisition pricing and five-year buyout scenarios."
+                : "Cash quality, acquisition pricing and five-year sponsor returns."}
           </p>
+          {editorial && (
+            <nav className="editorial-page-jumps" aria-label="Radar sections">
+              <a href="#screen-title">View ranked companies</a>
+              <Link href="/signals" prefetch={false}>
+                Open sourcing signals
+              </Link>
+            </nav>
+          )}
         </div>
         <BuyBoxEditor value={box.value} onChange={box.setValue} />
       </header>
+      {!editorial && featured}
+      {screeningUnavailable && (
+        <div className="data-notice" role="status">
+          <span className="notice-mark">Showing saved pilot profiles only</span>
+          <p>
+            The screening database is unavailable. Your other saved IDs, notes
+            and workflows are still in this browser and included in backups.
+          </p>
+        </div>
+      )}
       <div className="data-notice">
         <span className="notice-mark">
           {savedOnly
             ? "Private research"
-            : demo
-              ? "Sample universe"
-              : "Published filings"}
+            : mixed
+              ? "Mixed evidence"
+              : demo
+                ? "Sample universe"
+                : "Published filings"}
         </span>
         <p>
           {savedOnly
-            ? "Your saved workspace can include fictional models and official filing profiles. Each record retains its evidence and review status."
-            : demo
-              ? `${companies.filter((c) => c.dataKind === "demo").length} fictional companies. Illustrative financials; modeled returns.`
-              : `${companies.length} listed companies built from their annual reports. Every reported value is found on the PDF page it cites; EBITDA is derived. Open any figure to see its source.`}
+            ? "Each available record retains its evidence and review status."
+            : mixed
+              ? `${demoCount} fictional companies alongside filing records. Check each record’s source and review status.`
+              : demo
+                ? `${demoCount} fictional companies. Illustrative financials; modeled returns.`
+                : `${companies.length} listed companies built from their annual reports. Every reported value is found on the PDF page it cites; EBITDA is derived. Open any figure to see its source.`}
         </p>
         <a href="/methodology">
           How to read this <Glyph name="arrow" size={13} />
@@ -163,7 +203,11 @@ export function Radar({
       {savedOnly ? (
         <section className="summary-grid" aria-label="Research workload">
           <div>
-            <span>Saved research</span>
+            <span>
+              {screeningUnavailable
+                ? "Saved filing profiles"
+                : "Saved research"}
+            </span>
             <strong>
               {workload.saved}
               <small>companies</small>
@@ -209,13 +253,16 @@ export function Radar({
               {companies.length}
               <small>companies</small>
             </strong>
-            <p>2 sectors · 5 financial years</p>
+            <p>
+              {sectorCount} {sectorCount === 1 ? "sector" : "sectors"} in this
+              universe
+            </p>
           </div>
           <div>
             <span>In your Buy Box</span>
             <strong>
               {qualified.length}
-              <small>opportunities</small>
+              <small>companies</small>
             </strong>
             <p>
               {pct(box.value.minIrr, 0)} IRR hurdle · ≤{box.value.maxPledge}%
@@ -244,9 +291,14 @@ export function Radar({
           </div>
         </section>
       )}
+      {editorial && featured}
       {!savedOnly && (
         <div className="radar-overview">
-          <OpportunityMap rows={rows} hurdle={box.value.minIrr} />
+          <OpportunityMap
+            rows={rows}
+            hurdle={box.value.minIrr}
+            enabled={box.ready}
+          />
           <section
             className="readiness-panel"
             aria-labelledby="readiness-title"
@@ -276,23 +328,13 @@ export function Radar({
             <p className="readiness-context">
               Full universe · Base assumptions
             </p>
-            <div className="pilot-entry">
-              <div>
-                <strong>Official filing pilot</strong>
-                <p>
-                  {PILOT_COMPANIES.length} real businesses · Source facts
-                  checked
-                </p>
-                <p>Independent review pending.</p>
-              </div>
-              <Link href="/pilot">
-                Inspect filings <Glyph name="arrow" size={13} />
-              </Link>
-            </div>
+            <Link className="text-button" href="/pilot">
+              Inspect official filings <Glyph name="arrow" size={13} />
+            </Link>
           </section>
         </div>
       )}
-      {!savedOnly && (
+      {!savedOnly && !screeningUnavailable && (
         <SourcingFunnel
           result={funnel}
           criteria={criteria}
@@ -305,12 +347,14 @@ export function Radar({
       <section className="screen-section" aria-labelledby="screen-title">
         <div className="section-toolbar">
           <div>
-            <h2 id="screen-title">
+            <h2 id="screen-title" tabIndex={editorial ? -1 : undefined}>
               {savedOnly ? "Saved companies" : "Ranked companies"}
             </h2>
             <p>
               {savedOnly
-                ? `${workload.saved} saved in this browser`
+                ? screeningUnavailable
+                  ? `${workload.saved} saved pilot profiles available`
+                  : `${workload.saved} saved in this browser`
                 : `${visible.length} companies in this view${exit ? " · funnel filter on" : ""}`}
             </p>
           </div>
@@ -318,6 +362,7 @@ export function Radar({
             <input
               type="checkbox"
               checked={box.value.onlyQualified}
+              disabled={!box.ready}
               onChange={(e) => set({ onlyQualified: e.target.checked })}
             />
             In my Buy Box only
@@ -330,6 +375,7 @@ export function Radar({
               ref={searchRef}
               aria-label="Search companies"
               placeholder="Search a company or ticker"
+              disabled={!box.ready}
               value={box.value.search}
               onChange={(e) => set({ search: e.target.value })}
             />
@@ -339,6 +385,7 @@ export function Radar({
             <span className="sr-only">Sector</span>
             <select
               aria-label="Sector"
+              disabled={!box.ready}
               value={box.value.sector}
               onChange={(e) => set({ sector: e.target.value })}
             >
@@ -360,6 +407,7 @@ export function Radar({
             <span className="sr-only">Sort companies</span>
             <select
               aria-label="Sort companies"
+              disabled={!box.ready}
               value={box.value.sort}
               onChange={(e) => set({ sort: e.target.value as BuyBox["sort"] })}
             >
@@ -400,26 +448,28 @@ export function Radar({
             <Glyph name="download" size={15} /> Export CSV
           </button>
           {savedOnly && <ResearchBackupTools />}
-          <div className="comparison-selection">
-            <span>{selected.length} / 4 selected</span>
-            {selected.length >= 2 ? (
-              <Link
-                className="button primary"
-                href={`/compare?ids=${selected.map(encodeURIComponent).join(",")}`}
-              >
-                Compare companies
-              </Link>
-            ) : (
-              <span className="fine-print">
-                Select 2–4 companies to compare
-              </span>
-            )}
-            {selected.length > 0 && (
-              <button className="text-button" onClick={() => setSelected([])}>
-                Clear selection
-              </button>
-            )}
-          </div>
+          {!screeningUnavailable && (
+            <div className="comparison-selection">
+              <span>{selected.length} / 4 selected</span>
+              {selected.length >= 2 ? (
+                <Link
+                  className="button primary"
+                  href={`/compare?ids=${selected.map(encodeURIComponent).join(",")}`}
+                >
+                  Compare companies
+                </Link>
+              ) : (
+                <span className="fine-print">
+                  Select 2–4 companies to compare
+                </span>
+              )}
+              {selected.length > 0 && (
+                <button className="text-button" onClick={() => setSelected([])}>
+                  Clear selection
+                </button>
+              )}
+            </div>
+          )}
         </div>
         {savedOnly && (
           <div className="workflow-filters">
@@ -427,6 +477,7 @@ export function Radar({
               Research stage
               <select
                 aria-label="Filter research stage"
+                disabled={!workflows.ready}
                 value={stage}
                 onChange={(e) => setStage(e.target.value)}
               >
@@ -440,6 +491,7 @@ export function Radar({
               Next actions
               <select
                 aria-label="Filter next actions"
+                disabled={!workflows.ready}
                 value={dueFilter}
                 onChange={(e) => setDueFilter(e.target.value)}
               >
@@ -456,32 +508,36 @@ export function Radar({
         <p className="action-feedback" role="status">
           {feedback || workflows.error}
         </p>
-        {(rows.length > 0 || pilotRows.length === 0) && (
-          <CompanyTable
-            rows={visible}
-            hurdleDiscounts={hurdleDiscounts}
-            selected={selected}
-            onCompare={(id) =>
-              setSelected((p) =>
-                p.includes(id)
-                  ? p.filter((x) => x !== id)
-                  : p.length < 4
-                    ? [...p, id]
-                    : p,
-              )
-            }
-            showWorkflow={savedOnly}
-            buyBox={box.value}
-            saved={saved.value}
-            onSave={(id) =>
-              saved.setValue((prev) =>
-                prev.includes(id)
-                  ? prev.filter((x) => x !== id)
-                  : [...prev, id],
-              )
-            }
-          />
+        {screeningUnavailable && pilotRows.length === 0 && (
+          <p>No saved pilot profiles match these filters.</p>
         )}
+        {!screeningUnavailable &&
+          (rows.length > 0 || pilotRows.length === 0) && (
+            <CompanyTable
+              rows={visible}
+              hurdleDiscounts={hurdleDiscounts}
+              selected={selected}
+              onCompare={(id) =>
+                setSelected((p) =>
+                  p.includes(id)
+                    ? p.filter((x) => x !== id)
+                    : p.length < 4
+                      ? [...p, id]
+                      : p,
+                )
+              }
+              showWorkflow={savedOnly}
+              buyBox={box.value}
+              saved={saved.value}
+              onSave={(id) =>
+                saved.setValue((prev) =>
+                  prev.includes(id)
+                    ? prev.filter((x) => x !== id)
+                    : [...prev, id],
+                )
+              }
+            />
+          )}
         {savedOnly && <PilotShortlist rows={pilotRows} />}
       </section>
       <div className="research-footnote">

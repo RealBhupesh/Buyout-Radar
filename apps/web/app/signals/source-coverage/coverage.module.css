@@ -1,0 +1,136 @@
+.header {
+  display: grid;
+  gap: 6px;
+  margin-bottom: clamp(20px, 3vw, 38px);
+}
+.eyebrow,
+.muted,
+.facts dt {
+  color: var(--muted);
+}
+.eyebrow,
+.facts dt {
+  font-weight: 650;
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  width: max-content;
+  max-width: 100%;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.boundary,
+.overview,
+.card {
+  padding: clamp(12px, 2.5vw, 18px) 0;
+  border-top: 1px solid var(--sage-deep);
+}
+.boundary {
+  border-top: 2px solid var(--editorial-accent);
+  margin-bottom: 8px;
+}
+.overview {
+  border-bottom: 1px solid var(--sage-deep);
+}
+.jumps {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+.sample {
+  margin: clamp(22px, 4.6vw, 56px) 0 0;
+}
+.sample > p {
+  margin-top: 6px;
+}
+.sample h2 {
+  scroll-margin-top: 12px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(25px, 3.4vw, 39px);
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.overview {
+  margin: 12px 0;
+}
+.overview p {
+  margin-top: 8px;
+}
+.facts {
+  display: grid;
+  gap: 8px;
+}
+.facts dd {
+  margin: 3px 0 0;
+}
+.overview .facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(22px, 4vw, 52px);
+  padding: 0;
+  margin: 16px 0;
+  list-style: none;
+}
+.card {
+  overflow-wrap: anywhere;
+  height: 100%;
+}
+.card h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(22px, 3.5vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.card p,
+.card .facts {
+  margin-top: 8px;
+}
+.status {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: 650;
+  color: var(--ink);
+  background: var(--sage);
+}
+.attention {
+  background: var(--editorial-accent-wash);
+  color: var(--editorial-accent);
+}
+.next {
+  padding-top: 8px;
+  border-top: 1px solid var(--sage-deep);
+}
+.details {
+  margin-top: 8px;
+}
+.details summary {
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  color: var(--editorial-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page :is(a, summary):focus-visible,
+.page h2:focus {
+  outline: 3px solid var(--editorial-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .jumps {
+    column-gap: 12px;
+    row-gap: 0;
+  }
+}

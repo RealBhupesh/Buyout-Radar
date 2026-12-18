@@ -1,0 +1,201 @@
+.header {
+  display: grid;
+  gap: 4px;
+  margin-bottom: clamp(20px, 3vw, 38px);
+}
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  width: max-content;
+  max-width: 100%;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.eyebrow,
+.muted,
+.notice {
+  color: var(--muted);
+}
+.eyebrow {
+  font-weight: 650;
+}
+.snapshots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 26px;
+  margin: 16px 0 22px;
+  border-bottom: 1px solid var(--sage-deep);
+}
+.snapshots > div,
+.decisionList,
+.evidenceSide {
+  padding: 12px 0;
+  border-top: 1px solid var(--sage-deep);
+  min-width: 0;
+}
+.snapshots dt,
+.evidenceList dt {
+  color: var(--muted);
+  font-weight: 650;
+}
+.snapshots dd,
+.evidenceList dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.snapshots dd p {
+  margin-top: 4px;
+}
+.board {
+  padding: clamp(16px, 3vw, 26px) 0;
+  margin: 22px 0;
+  border-block: 1px solid var(--sage-deep);
+}
+.board > h2,
+.page > section > h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(25px, 3.4vw, 37px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.board p {
+  margin-top: 5px;
+}
+.decisionGrid,
+.evidenceGrid {
+  display: grid;
+  gap: 0 24px;
+  margin-top: 16px;
+}
+.decisionGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.evidenceGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.decisionList ul,
+.bullets {
+  padding-inline-start: 18px;
+}
+.decisionList a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.downloads button,
+.decision select,
+.evidence > summary {
+  min-height: 44px;
+}
+.notice:empty {
+  display: none;
+}
+.events {
+  display: grid;
+  gap: 0;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+.card {
+  border-top: 1px solid var(--sage-deep);
+  padding: clamp(14px, 3vw, 24px) 0;
+  overflow-wrap: anywhere;
+}
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.card h3 {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(23px, 4vw, 31px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  font-weight: 400;
+}
+.status {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 4px 8px;
+  color: var(--ink);
+  background: var(--sage);
+  font-weight: 650;
+}
+.statusReview {
+  color: var(--rust);
+  background: var(--editorial-accent-wash);
+  box-shadow: inset 2px 0 currentColor;
+}
+.card p {
+  margin-top: 5px;
+}
+.decision {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+  font-weight: 650;
+}
+.decision select {
+  font-size: 16px;
+  max-width: 100%;
+  padding: 6px 10px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 4px;
+}
+.evidence {
+  margin-top: 10px;
+}
+.evidence > summary {
+  padding: 10px 2px;
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--editorial-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.evidenceList {
+  margin: 8px 0;
+}
+.evidenceList > div + div {
+  margin-top: 6px;
+}
+.exhibit {
+  padding-block: 10px;
+  border-top: 1px solid var(--sage-deep);
+}
+.exhibit blockquote {
+  margin: 8px 0;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--sage-deep);
+}
+.page :is(a, button, select, summary):focus-visible,
+.page h2:focus,
+.card:focus {
+  outline: 3px solid var(--editorial-accent);
+  outline-offset: 2px;
+}
+@media (max-width: 640px) {
+  .decisionGrid,
+  .evidenceGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 390px) {
+  .snapshots {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

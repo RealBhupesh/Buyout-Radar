@@ -6,6 +6,9 @@ import { dataMode } from "../lib/repository";
 import "./globals.css";
 import "../styles/analyst.css";
 import "../styles/finance.css";
+import "../styles/portfolio.css";
+import "../styles/sourcing.css";
+import "../styles/editorial.css";
 const sentient = localFont({
   src: [
     {

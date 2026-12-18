@@ -17,11 +17,22 @@ export function findNotePages(pages: Page[], maxPages = 18): Page[] {
     );
   return [...selected].sort((a, b) => a - b).map((i) => pages[i]);
 }
-export async function readPdfPages(buffer: Uint8Array): Promise<Page[]> {
+/** Read all pages by default, or only the supplied 1-based physical pages. */
+export async function readPdfPages(
+  buffer: Uint8Array,
+  pageNumbers?: readonly number[],
+): Promise<Page[]> {
+  const partial = pageNumbers && [...pageNumbers];
+  if (partial) {
+    // pdf-parse treats an empty partial list as a request for every page.
+    if (!partial.length) return [];
+    if (partial.some((page) => !Number.isSafeInteger(page) || page < 1))
+      throw new RangeError("PDF page numbers must be positive safe integers");
+  }
   const { PDFParse } = await import("pdf-parse");
   const parser = new PDFParse({ data: buffer });
   try {
-    const result = await parser.getText();
+    const result = await parser.getText(partial ? { partial } : undefined);
     return result.pages.map((p) => ({ page: p.num, text: p.text }));
   } finally {
     await parser.destroy();

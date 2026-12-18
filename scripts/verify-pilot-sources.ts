@@ -36,8 +36,10 @@ for (const source of PILOT_DOCUMENTS) {
     throw new Error(
       `${source.id}: document changed; re-check the facts before updating its fingerprint`,
     );
-  const pages = await readPdfPages(bytes),
-    page = pages.find((p) => p.page === source.pdfPage);
+  // Hash the full document, but extract text only from its mapped page.
+  const page = (await readPdfPages(bytes, [source.pdfPage])).find(
+    (p) => p.page === source.pdfPage,
+  );
   if (!page)
     throw new Error(`${source.id}: missing PDF page ${source.pdfPage}`);
   const tokens = page.text.replaceAll(",", "");
