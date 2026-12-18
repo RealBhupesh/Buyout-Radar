@@ -1,0 +1,537 @@
+{
+  "id": "univ-sterling-tools",
+  "name": "Sterling Tools",
+  "ticker": "STERTOOLS",
+  "isin": "INE334A01023",
+  "sector": "Auto components",
+  "description": "Sterling Tools makes high-tensile cold-forged fasteners for vehicle makers from plants in Faridabad, Palwal and near Bengaluru. It describes itself as India's second-largest automotive fastener manufacturer.",
+  "documents": [
+    {
+      "id": "univ-sterling-tools-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://nsearchives.nseindia.com/corporate/STERTOOLS_13082026175243_annualreport2526.pdf",
+      "sha256": "11ea416b71b46c7480aa2aac7b152359ac260d07f7c3c1d4e7f6cdaf77bcbe75",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-sterling-tools-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://stlfasteners.com/assets/upload/investors/20250519172521-f9cad571-1abe-4b38-a97d-95107c47ead8-1-428942965620.pdf",
+      "sha256": "a628a563efa845edf7cdbec09a5b5122a072d6f4074b40f242ef85c1dc5edf06",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-sterling-tools-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://stlfasteners.com/assets/upload/investors/20240214180316-sterling-tools-ar-2021-22-553046529815.pdf",
+      "sha256": "87b480ce6f8ad3fd264749e360c513e45dd48cc38cf31fa08cf0c4819bcd602d",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-sterling-tools-shp2606",
+      "title": "Shareholding pattern, quarter ended 30 June 2026",
+      "url": "https://stlfasteners.com/assets/upload/investors/20260725103439-shareholding-pattern240726-751290915955.pdf",
+      "sha256": "d81c14ca05e4850f3d701ddd8a981085af2b0fca5ef3f286c445f4aecf701880",
+      "units": "lakh",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-sterling-tools-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 123,
+          "values": [71672.27]
+        },
+        "otherIncome": {
+          "page": 123,
+          "values": [915.05]
+        },
+        "financeCosts": {
+          "page": 123,
+          "values": [514.98]
+        },
+        "depreciation": {
+          "page": 123,
+          "values": [3175.9]
+        },
+        "pbt": {
+          "page": 123,
+          "values": [8354.29]
+        },
+        "pat": {
+          "page": 123,
+          "values": [6420.21]
+        },
+        "taxPaid": {
+          "page": 124,
+          "values": [1988.14]
+        },
+        "capex": {
+          "page": 124,
+          "values": [1885.93]
+        },
+        "receivables": {
+          "page": 122,
+          "values": [7175.64]
+        },
+        "inventory": {
+          "page": 122,
+          "values": [11214.93]
+        },
+        "payables": {
+          "page": 122,
+          "values": [2013.05, 2353.49]
+        },
+        "cash": {
+          "page": 122,
+          "values": [3452.63]
+        },
+        "debt": {
+          "page": 122,
+          "values": [1222.87, 7829.18]
+        },
+        "equity": {
+          "page": 122,
+          "values": [52850.45]
+        },
+        "shares": {
+          "page": 144,
+          "values": [36344426]
+        },
+        "totalAssets": {
+          "page": 122,
+          "values": [69774.9]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 122,
+          "values": [69774.9]
+        },
+        "cfo": {
+          "page": 124,
+          "values": [8335.78]
+        },
+        "investing": {
+          "page": 124,
+          "values": [-3677.78]
+        },
+        "financing": {
+          "page": 124,
+          "values": [-1873.48]
+        },
+        "openingCash": {
+          "page": 124,
+          "values": [668.11]
+        },
+        "closingCash": {
+          "page": 124,
+          "values": [3452.63]
+        },
+        "exceptional": {
+          "page": 123,
+          "values": [949.64]
+        }
+      }
+    },
+    {
+      "doc": "univ-sterling-tools-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 123,
+          "values": [64478.34]
+        },
+        "otherIncome": {
+          "page": 123,
+          "values": [683.14]
+        },
+        "financeCosts": {
+          "page": 123,
+          "values": [585.19]
+        },
+        "depreciation": {
+          "page": 123,
+          "values": [3090.21]
+        },
+        "pbt": {
+          "page": 123,
+          "values": [5802.95]
+        },
+        "pat": {
+          "page": 123,
+          "values": [4286.97]
+        },
+        "taxPaid": {
+          "page": 124,
+          "values": [1546.64]
+        },
+        "capex": {
+          "page": 124,
+          "values": [3545.69]
+        },
+        "receivables": {
+          "page": 122,
+          "values": [5772.17]
+        },
+        "inventory": {
+          "page": 122,
+          "values": [11883.53]
+        },
+        "payables": {
+          "page": 122,
+          "values": [1126.76, 2134.83]
+        },
+        "cash": {
+          "page": 122,
+          "values": [668.11]
+        },
+        "debt": {
+          "page": 122,
+          "values": [2220.89, 7259.39]
+        },
+        "equity": {
+          "page": 122,
+          "values": [46701.56]
+        },
+        "shares": {
+          "page": 144,
+          "values": [36184318]
+        },
+        "totalAssets": {
+          "page": 122,
+          "values": [63578.46]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 122,
+          "values": [63578.46]
+        },
+        "cfo": {
+          "page": 124,
+          "values": [9051.87]
+        },
+        "investing": {
+          "page": 124,
+          "values": [-7010.14]
+        },
+        "financing": {
+          "page": 124,
+          "values": [-2142.44]
+        },
+        "openingCash": {
+          "page": 124,
+          "values": [768.82]
+        },
+        "closingCash": {
+          "page": 124,
+          "values": [668.11]
+        }
+      }
+    },
+    {
+      "doc": "univ-sterling-tools-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 133,
+          "values": [60813.75]
+        },
+        "otherIncome": {
+          "page": 133,
+          "values": [556.04]
+        },
+        "financeCosts": {
+          "page": 133,
+          "values": [761.88]
+        },
+        "depreciation": {
+          "page": 133,
+          "values": [3123.97]
+        },
+        "pbt": {
+          "page": 133,
+          "values": [5214.4]
+        },
+        "pat": {
+          "page": 133,
+          "values": [3884.53]
+        },
+        "taxPaid": {
+          "page": 134,
+          "values": [1442.73]
+        },
+        "capex": {
+          "page": 134,
+          "values": [1544.93]
+        },
+        "receivables": {
+          "page": 132,
+          "values": [6322.7]
+        },
+        "inventory": {
+          "page": 132,
+          "values": [13052.65]
+        },
+        "payables": {
+          "page": 132,
+          "values": [1042.17, 2314.74]
+        },
+        "cash": {
+          "page": 132,
+          "values": [757.15]
+        },
+        "debt": {
+          "page": 132,
+          "values": [2678.37, 7262.12]
+        },
+        "equity": {
+          "page": 132,
+          "values": [43162.5]
+        },
+        "shares": {
+          "page": 154,
+          "values": [36024211]
+        },
+        "totalAssets": {
+          "page": 132,
+          "values": [61638.29]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 132,
+          "values": [61638.29]
+        },
+        "cfo": {
+          "page": 134,
+          "values": [7697.93]
+        },
+        "investing": {
+          "page": 134,
+          "values": [-3445.74]
+        },
+        "financing": {
+          "page": 135,
+          "values": [-3938.88]
+        },
+        "openingCash": {
+          "page": 135,
+          "values": [443.84]
+        },
+        "closingCash": {
+          "page": 135,
+          "values": [757.15]
+        },
+        "exceptional": {
+          "page": 133,
+          "values": [39.71]
+        }
+      }
+    },
+    {
+      "doc": "univ-sterling-tools-ar2024",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 133,
+          "values": [59765.44]
+        },
+        "otherIncome": {
+          "page": 133,
+          "values": [588.39]
+        },
+        "financeCosts": {
+          "page": 133,
+          "values": [812.48]
+        },
+        "depreciation": {
+          "page": 133,
+          "values": [3087.32]
+        },
+        "pbt": {
+          "page": 133,
+          "values": [5671.91]
+        },
+        "pat": {
+          "page": 133,
+          "values": [4142.95]
+        },
+        "taxPaid": {
+          "page": 134,
+          "values": [1482.43]
+        },
+        "capex": {
+          "page": 134,
+          "values": [2964.23]
+        },
+        "receivables": {
+          "page": 132,
+          "values": [6524.25]
+        },
+        "inventory": {
+          "page": 132,
+          "values": [12442.57]
+        },
+        "payables": {
+          "page": 132,
+          "values": [964.62, 1897.99]
+        },
+        "cash": {
+          "page": 132,
+          "values": [443.84]
+        },
+        "debt": {
+          "page": 132,
+          "values": [3664.48, 8714.4]
+        },
+        "equity": {
+          "page": 132,
+          "values": [40144.98]
+        },
+        "shares": {
+          "page": 154,
+          "values": [36024211]
+        },
+        "totalAssets": {
+          "page": 132,
+          "values": [60881.11]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 132,
+          "values": [60881.11]
+        },
+        "cfo": {
+          "page": 134,
+          "values": [5843.37]
+        },
+        "investing": {
+          "page": 134,
+          "values": [-4317.56]
+        },
+        "financing": {
+          "page": 135,
+          "values": [-1158.28]
+        },
+        "openingCash": {
+          "page": 135,
+          "values": [76.31]
+        },
+        "closingCash": {
+          "page": 135,
+          "values": [443.84]
+        },
+        "exceptional": {
+          "page": 133,
+          "values": [344.26]
+        }
+      }
+    },
+    {
+      "doc": "univ-sterling-tools-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 93,
+          "values": [47124.25]
+        },
+        "otherIncome": {
+          "page": 93,
+          "values": [338.3]
+        },
+        "financeCosts": {
+          "page": 93,
+          "values": [662.65]
+        },
+        "depreciation": {
+          "page": 93,
+          "values": [2700.77]
+        },
+        "pbt": {
+          "page": 93,
+          "values": [3966.58]
+        },
+        "pat": {
+          "page": 93,
+          "values": [2972.81]
+        },
+        "taxPaid": {
+          "page": 95,
+          "values": [1067.84]
+        },
+        "capex": {
+          "page": 95,
+          "values": [4827.18]
+        },
+        "receivables": {
+          "page": 92,
+          "values": [4154.87]
+        },
+        "inventory": {
+          "page": 92,
+          "values": [10236.6]
+        },
+        "payables": {
+          "page": 92,
+          "values": [800.81, 1795.63]
+        },
+        "cash": {
+          "page": 92,
+          "values": [76.31]
+        },
+        "debt": {
+          "page": 92,
+          "values": [4261.29, 6491.39]
+        },
+        "equity": {
+          "page": 92,
+          "values": [36311.95]
+        },
+        "shares": {
+          "page": 115,
+          "values": [36024211]
+        },
+        "totalAssets": {
+          "page": 92,
+          "values": [54720.25]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 92,
+          "values": [54720.25]
+        },
+        "cfo": {
+          "page": 95,
+          "values": [5950.4]
+        },
+        "investing": {
+          "page": 95,
+          "values": [-5307.15]
+        },
+        "financing": {
+          "page": 96,
+          "values": [-762.92]
+        },
+        "openingCash": {
+          "page": 96,
+          "values": [195.98]
+        },
+        "closingCash": {
+          "page": 96,
+          "values": [76.31]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-sterling-tools-shp2606",
+    "page": 3,
+    "date": "2026-06-30",
+    "promoterShares": 23573478,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "page": 2,
+      "quote": "Whether any shares held by promoters are encumbered under 'Pledge'? No"
+    }
+  }
+}

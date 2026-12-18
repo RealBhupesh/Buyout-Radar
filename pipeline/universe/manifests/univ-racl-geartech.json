@@ -1,0 +1,537 @@
+{
+  "id": "univ-racl-geartech",
+  "name": "RACL Geartech",
+  "ticker": "RACLGEAR",
+  "isin": "INE704B01017",
+  "sector": "Auto components",
+  "description": "RACL Geartech manufactures precision-engineered gears and transmission components, supplied mainly to automotive manufacturers. A large share of its gear sales are exports.",
+  "documents": [
+    {
+      "id": "univ-racl-geartech-ar2026",
+      "title": "FY2026 annual report",
+      "url": "https://www.raclgeartech.com/uploads/prospectus/634ipdctfile_AnnualReportandAGMNotice.pdf",
+      "sha256": "e6e876d17c52b2336500b8a916a7234c7d19546bd78480fdce7a863ae5ec1c20",
+      "units": "crore",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-racl-geartech-ar2024",
+      "title": "FY2024 annual report",
+      "url": "https://www.raclgeartech.com/uploads/prospectus/443ipdctfile_AnnualReportofyear.pdf",
+      "sha256": "fbdf1a862e47b11ca34f468607f682b9aaa63ca46d1e5b59b4c421454e495d40",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-racl-geartech-ar2023",
+      "title": "FY2023 annual report",
+      "url": "https://www.raclgeartech.com/uploads/prospectus/271ipdctfile_AnnualReportfortheYear2022-23.pdf",
+      "sha256": "249a0edde69838c4fd8f7e820a431b81621be3a41a1ba35a7bce5ec56421224a",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-racl-geartech-ar2022",
+      "title": "FY2022 annual report",
+      "url": "https://www.raclgeartech.com/uploads/prospectus/5ipdctfile_AnnualReportfortheYear2021-22.pdf",
+      "sha256": "3d83210c6728e7b401c0eae53785937ff6a38e5906c29cd9bd761c8b85d4382c",
+      "units": "lakh",
+      "basis": "standalone"
+    },
+    {
+      "id": "univ-racl-geartech-shp2026q4",
+      "title": "Shareholding pattern, quarter ended 31 March 2026",
+      "url": "https://www.raclgeartech.com/uploads/prospectus/606ipdctfile_Shareholdingpattern.pdf",
+      "sha256": "22f65e0a7084dcb1adb092258c83160df5c7aa9dea7ad6d7ae47abd99d956425",
+      "units": "crore",
+      "basis": "standalone"
+    }
+  ],
+  "years": [
+    {
+      "doc": "univ-racl-geartech-ar2026",
+      "periodEnd": "2026-03-31",
+      "figures": {
+        "revenue": {
+          "page": 156,
+          "values": [477.76]
+        },
+        "otherIncome": {
+          "page": 156,
+          "values": [22.46]
+        },
+        "financeCosts": {
+          "page": 156,
+          "values": [29.69]
+        },
+        "depreciation": {
+          "page": 156,
+          "values": [33.52]
+        },
+        "pbt": {
+          "page": 156,
+          "values": [63.14]
+        },
+        "pat": {
+          "page": 156,
+          "values": [46.56]
+        },
+        "taxPaid": {
+          "page": 158,
+          "values": [7.4]
+        },
+        "capex": {
+          "page": 158,
+          "values": [49.16, 3.99]
+        },
+        "receivables": {
+          "page": 154,
+          "values": [153.32]
+        },
+        "inventory": {
+          "page": 154,
+          "values": [137.57]
+        },
+        "payables": {
+          "page": 155,
+          "values": [12.31, 46.23]
+        },
+        "cash": {
+          "page": 154,
+          "values": [0.09]
+        },
+        "debt": {
+          "page": 200,
+          "values": [59.63, 162.19]
+        },
+        "equity": {
+          "page": 154,
+          "values": [352.12]
+        },
+        "shares": {
+          "page": 176,
+          "values": [11788080]
+        },
+        "totalAssets": {
+          "page": 154,
+          "values": [693.5]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 155,
+          "values": [693.5]
+        },
+        "cfo": {
+          "page": 158,
+          "values": [81.77]
+        },
+        "investing": {
+          "page": 158,
+          "values": [-53.2]
+        },
+        "financing": {
+          "page": 159,
+          "values": [-28.52]
+        },
+        "openingCash": {
+          "page": 159,
+          "values": [0.04]
+        },
+        "closingCash": {
+          "page": 159,
+          "values": [0.09]
+        },
+        "exceptional": {
+          "page": 156,
+          "values": [-0.22]
+        }
+      }
+    },
+    {
+      "doc": "univ-racl-geartech-ar2026",
+      "periodEnd": "2025-03-31",
+      "figures": {
+        "revenue": {
+          "page": 156,
+          "values": [417.37]
+        },
+        "otherIncome": {
+          "page": 156,
+          "values": [9.92]
+        },
+        "financeCosts": {
+          "page": 156,
+          "values": [31.92]
+        },
+        "depreciation": {
+          "page": 156,
+          "values": [29.93]
+        },
+        "pbt": {
+          "page": 156,
+          "values": [34.37]
+        },
+        "pat": {
+          "page": 156,
+          "values": [25.47]
+        },
+        "taxPaid": {
+          "page": 158,
+          "values": [5.07]
+        },
+        "capex": {
+          "page": 158,
+          "values": [45.24, 2.6]
+        },
+        "receivables": {
+          "page": 154,
+          "values": [140.33]
+        },
+        "inventory": {
+          "page": 154,
+          "values": [133.16]
+        },
+        "payables": {
+          "page": 155,
+          "values": [6.19, 43.3]
+        },
+        "cash": {
+          "page": 154,
+          "values": [0.04]
+        },
+        "debt": {
+          "page": 200,
+          "values": [85.1, 212.49]
+        },
+        "equity": {
+          "page": 154,
+          "values": [228.76]
+        },
+        "shares": {
+          "page": 176,
+          "values": [10781600]
+        },
+        "totalAssets": {
+          "page": 154,
+          "values": [631.64]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 155,
+          "values": [631.64]
+        },
+        "cfo": {
+          "page": 158,
+          "values": [62.91]
+        },
+        "investing": {
+          "page": 158,
+          "values": [-45.98]
+        },
+        "financing": {
+          "page": 159,
+          "values": [-16.97]
+        },
+        "openingCash": {
+          "page": 159,
+          "values": [0.07]
+        },
+        "closingCash": {
+          "page": 159,
+          "values": [0.04]
+        }
+      }
+    },
+    {
+      "doc": "univ-racl-geartech-ar2024",
+      "periodEnd": "2024-03-31",
+      "figures": {
+        "revenue": {
+          "page": 137,
+          "values": [41728.68]
+        },
+        "otherIncome": {
+          "page": 137,
+          "values": [574.87]
+        },
+        "financeCosts": {
+          "page": 137,
+          "values": [2363.49]
+        },
+        "depreciation": {
+          "page": 137,
+          "values": [2455.02]
+        },
+        "pbt": {
+          "page": 137,
+          "values": [5373.54]
+        },
+        "pat": {
+          "page": 137,
+          "values": [3980.73]
+        },
+        "taxPaid": {
+          "page": 139,
+          "values": [1463.1]
+        },
+        "capex": {
+          "page": 139,
+          "values": [9316.17, 266.45]
+        },
+        "receivables": {
+          "page": 135,
+          "values": [11512.75]
+        },
+        "inventory": {
+          "page": 135,
+          "values": [11880.18]
+        },
+        "payables": {
+          "page": 136,
+          "values": [1101.86, 3606.67]
+        },
+        "cash": {
+          "page": 135,
+          "values": [36.03]
+        },
+        "debt": {
+          "page": 177,
+          "values": [28153.37]
+        },
+        "equity": {
+          "page": 135,
+          "values": [20526.84]
+        },
+        "shares": {
+          "page": 70,
+          "values": [10781600]
+        },
+        "totalAssets": {
+          "page": 135,
+          "values": [58038.61]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 136,
+          "values": [58038.61]
+        },
+        "cfo": {
+          "page": 139,
+          "values": [3513.42]
+        },
+        "investing": {
+          "page": 139,
+          "values": [-9257.54]
+        },
+        "financing": {
+          "page": 140,
+          "values": [5523.85]
+        },
+        "openingCash": {
+          "page": 140,
+          "values": [256.3]
+        },
+        "closingCash": {
+          "page": 140,
+          "values": [36.03]
+        }
+      }
+    },
+    {
+      "doc": "univ-racl-geartech-ar2023",
+      "periodEnd": "2023-03-31",
+      "figures": {
+        "revenue": {
+          "page": 109,
+          "values": [35820.98]
+        },
+        "otherIncome": {
+          "page": 109,
+          "values": [913.39]
+        },
+        "financeCosts": {
+          "page": 109,
+          "values": [2065.69]
+        },
+        "depreciation": {
+          "page": 109,
+          "values": [1869.05]
+        },
+        "pbt": {
+          "page": 109,
+          "values": [5132.76]
+        },
+        "pat": {
+          "page": 109,
+          "values": [3745.07]
+        },
+        "taxPaid": {
+          "page": 110,
+          "values": [741.39]
+        },
+        "capex": {
+          "page": 110,
+          "values": [6183.3, 1594.22]
+        },
+        "receivables": {
+          "page": 108,
+          "values": [8449.03]
+        },
+        "inventory": {
+          "page": 108,
+          "values": [9526.86]
+        },
+        "payables": {
+          "page": 108,
+          "values": [653.37, 3119.97]
+        },
+        "cash": {
+          "page": 108,
+          "values": [256.3]
+        },
+        "debt": {
+          "page": 108,
+          "values": [8548.0, 11577.59]
+        },
+        "equity": {
+          "page": 108,
+          "values": [16748.6]
+        },
+        "shares": {
+          "page": 66,
+          "values": [10781600]
+        },
+        "totalAssets": {
+          "page": 108,
+          "values": [44429.99]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 108,
+          "values": [44429.99]
+        },
+        "cfo": {
+          "page": 110,
+          "values": [6029.68]
+        },
+        "investing": {
+          "page": 110,
+          "values": [-7578.12]
+        },
+        "financing": {
+          "page": 110,
+          "values": [1748.21]
+        },
+        "openingCash": {
+          "page": 110,
+          "values": [56.53]
+        },
+        "closingCash": {
+          "page": 110,
+          "values": [256.3]
+        }
+      }
+    },
+    {
+      "doc": "univ-racl-geartech-ar2022",
+      "periodEnd": "2022-03-31",
+      "figures": {
+        "revenue": {
+          "page": 80,
+          "values": [27121.34]
+        },
+        "otherIncome": {
+          "page": 80,
+          "values": [387.92]
+        },
+        "financeCosts": {
+          "page": 80,
+          "values": [1239.15]
+        },
+        "depreciation": {
+          "page": 80,
+          "values": [1570.44]
+        },
+        "pbt": {
+          "page": 80,
+          "values": [3295.26]
+        },
+        "pat": {
+          "page": 80,
+          "values": [2394.73]
+        },
+        "taxPaid": {
+          "page": 81,
+          "values": [758.28]
+        },
+        "capex": {
+          "page": 81,
+          "values": [5717.62]
+        },
+        "receivables": {
+          "page": 79,
+          "values": [7691.62]
+        },
+        "inventory": {
+          "page": 79,
+          "values": [5674.62]
+        },
+        "payables": {
+          "page": 79,
+          "values": [363.63, 2561.47]
+        },
+        "cash": {
+          "page": 79,
+          "values": [67.57]
+        },
+        "debt": {
+          "page": 79,
+          "values": [7137.06, 9046.17]
+        },
+        "equity": {
+          "page": 79,
+          "values": [13140.09]
+        },
+        "shares": {
+          "page": 60,
+          "values": [10781600]
+        },
+        "totalAssets": {
+          "page": 79,
+          "values": [35122.01]
+        },
+        "totalEquityAndLiabilities": {
+          "page": 79,
+          "values": [35122.01]
+        },
+        "cfo": {
+          "page": 81,
+          "values": [1180.84]
+        },
+        "investing": {
+          "page": 81,
+          "values": [-5586.44]
+        },
+        "financing": {
+          "page": 81,
+          "values": [4399.68]
+        },
+        "openingCash": {
+          "page": 81,
+          "values": [73.49]
+        },
+        "closingCash": {
+          "page": 81,
+          "values": [67.57]
+        }
+      }
+    }
+  ],
+  "ownership": {
+    "doc": "univ-racl-geartech-shp2026q4",
+    "page": 5,
+    "date": "2026-03-31",
+    "promoterShares": 5031782,
+    "pledgedShares": 0,
+    "pledgeStatement": {
+      "page": 2,
+      "quote": "Whether any shares held by promoters are encumbered under \"Pledged\"? No"
+    }
+  }
+}

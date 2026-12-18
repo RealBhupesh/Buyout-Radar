@@ -4,7 +4,7 @@ Target GitHub repository: RealBhupesh/Buyout-Radar. Production branch: main. Tar
 
 ## Environment
 
-- `DATA_MODE=demo` runs offline fixtures. `DATA_MODE=supabase` reads published rows only.
+- Leave `DATA_MODE` unset to serve the committed real universe (`apps/web/data/universe.json`); this is the intended production setting. `DATA_MODE=demo` serves the fictional fixtures and `DATA_MODE=supabase` reads published rows only. Any other value fails at startup rather than serving a different dataset. If the Vercel project still sets `DATA_MODE=demo`, remove it before showing the site.
 - `SUPABASE_URL=https://rkozqqngurkjlofiihav.supabase.co`
 - `SUPABASE_ANON_KEY`: publishable API key, provided privately to the host environment.
 - `GROQ_API_KEY`: local pipeline only unless a private worker is introduced. The web app never calls Groq for public visitors.
