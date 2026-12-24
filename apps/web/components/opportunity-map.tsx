@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import type { Research } from "../lib/research";
+import type { ResearchRow } from "../lib/research";
 import { pct } from "../lib/format";
 import { Glyph } from "./icons";
 export function OpportunityMap({
@@ -10,13 +9,12 @@ export function OpportunityMap({
   hurdle,
   enabled,
 }: {
-  rows: Research[];
+  rows: ResearchRow[];
   hurdle: number;
   enabled: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const reduce = useReducedMotion();
   const eligible = rows.filter(
     (r) => r.irr !== null && r.cash.averageConversion !== null,
   );
@@ -186,18 +184,10 @@ export function OpportunityMap({
                 onFocus={() => setHovered(r.company.id)}
                 onMouseEnter={() => setHovered(r.company.id)}
               >
-                <motion.circle
-                  initial={false}
-                  animate={{
-                    cx: x(r.cash.averageConversion ?? 0),
-                    cy: y(r.irr!),
-                    r: focus?.company.id === r.company.id ? 8 : 5,
-                  }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 130, damping: 24 }
-                  }
+                <circle
+                  cx={x(r.cash.averageConversion ?? 0)}
+                  cy={y(r.irr!)}
+                  r={focus?.company.id === r.company.id ? 8 : 5}
                   fill={
                     r.irr! >= hurdle ? "var(--data-hue)" : "var(--plot-neutral)"
                   }

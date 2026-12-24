@@ -38,20 +38,24 @@ export async function checkResearchDatabase() {
 }
 
 async function loadCompanies(
-  id?: string,
+  ids?: string[],
   timeoutMs = 8_000,
 ): Promise<Company[]> {
   if (dataMode() === "demo")
-    return id ? DEMO_COMPANIES.filter((c) => c.id === id) : DEMO_COMPANIES;
+    return ids
+      ? DEMO_COMPANIES.filter((c) => ids.includes(c.id))
+      : DEMO_COMPANIES;
+  if (ids?.length === 0) return [];
   let query = researchDatabase()
     .from("companies")
     .select(companyProjection)
     .eq("is_published", true)
     .order("name")
     .order("id");
-  if (id) query = query.eq("id", id);
+  if (ids)
+    query = ids.length === 1 ? query.eq("id", ids[0]) : query.in("id", ids);
   const { data, error } = await query
-    .limit(id ? 1 : 1000)
+    .limit(ids?.length ?? 1000)
     .retry(false)
     .abortSignal(AbortSignal.timeout(timeoutMs));
   if (error) throw new ResearchDatabaseUnavailable();
@@ -124,5 +128,7 @@ export const getScreeningUniverse = cache(async () => {
   }
 });
 export const getCompany = cache(
-  async (id: string) => (await loadCompanies(id))[0],
+  async (id: string) => (await loadCompanies([id]))[0],
 );
+/** Reads only the requested records; order follows the database, not `ids`. */
+export const getCompaniesById = (ids: string[]) => loadCompanies(ids);

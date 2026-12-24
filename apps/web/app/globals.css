@@ -482,6 +482,14 @@ h3 {
 .map-chart a circle {
   cursor: pointer;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .map-chart a circle {
+    transition:
+      cx 0.45s ease-out,
+      cy 0.45s ease-out,
+      r 0.45s ease-out;
+  }
+}
 .map-chart a:focus circle {
   stroke: white;
   stroke-width: 3px;

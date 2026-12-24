@@ -2,9 +2,14 @@ import type { Company, SourceRef } from "@buyout/engine";
 export function provenanceIssues(c: Company): string[] {
   if (c.dataKind === "demo") return [];
   const issues: string[] = [];
+  const refs = new Map<string, SourceRef>();
+  for (const s of c.sources) {
+    const key = `${s.year}:${s.field}`;
+    if (!refs.has(key)) refs.set(key, s); // The first reference is the one shown.
+  }
   for (const f of c.financials)
     for (const field of Object.keys(f).filter((k) => k !== "year")) {
-      const ref = c.sources.find((s) => s.field === field && s.year === f.year);
+      const ref = refs.get(`${f.year}:${field}`);
       if (
         !ref ||
         ref.kind !== "filing" ||

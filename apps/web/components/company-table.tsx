@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import type { Research, BuyBox } from "../lib/research";
+import type { ResearchRow, BuyBox } from "../lib/research";
 import { inBuyBox } from "../lib/research";
 import { crore, multiple, pct } from "../lib/format";
 import { CompanyWorkflowSummary } from "./company-workflow";
@@ -15,7 +15,7 @@ export function CompanyTable({
   onCompare,
   showWorkflow = false,
 }: {
-  rows: Research[];
+  rows: ResearchRow[];
   buyBox: BuyBox;
   saved: string[];
   onSave: (id: string) => void;

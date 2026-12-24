@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { PILOT_COMPANIES } from "../../../lib/pilot";
 import { PilotWorkspace } from "../../../components/pilot-workspace";
+// Bundled filing facts: render once at build time.
+export const generateStaticParams = () =>
+  PILOT_COMPANIES.map(({ id }) => ({ id }));
 export async function generateMetadata({
   params,
 }: {
