@@ -37,7 +37,7 @@ export async function checkResearchDatabase() {
   if (error) throw new Error("Research database health check failed");
 }
 
-async function loadCompanies(
+async function readCompanies(
   ids?: string[],
   timeoutMs = 8_000,
 ): Promise<Company[]> {
@@ -108,6 +108,77 @@ async function loadCompanies(
     c.qualityIssues = [...c.qualityIssues, ...provenanceIssues(c)];
     return c;
   });
+}
+
+/** Longest configurable reuse, so a typo cannot pin old research for hours. */
+const MAX_CACHE_SECONDS = 300;
+const DEFAULT_CACHE_SECONDS = 10;
+const MAX_CACHE_ENTRIES = 200;
+
+function cacheMs() {
+  const raw = process.env.RESEARCH_CACHE_SECONDS?.trim();
+  const seconds = raw ? Number(raw) : DEFAULT_CACHE_SECONDS;
+  // A malformed setting falls back to always reading the database.
+  return Number.isFinite(seconds) && seconds > 0
+    ? Math.min(seconds, MAX_CACHE_SECONDS) * 1000
+    : 0;
+}
+
+const cached = new Map<string, { readAt: number; companies: Company[] }>();
+const inFlight = new Map<string, Promise<Company[]>>();
+
+/**
+ * Reuses a successful database read within this server process for a few
+ * seconds. Entries expire outright and are never served stale. Failures and
+ * missing records are not stored, so recovery and new companies show at once.
+ */
+async function loadCompanies(
+  ids?: string[],
+  timeoutMs = 8_000,
+): Promise<Company[]> {
+  const ttl = cacheMs();
+  if (dataMode() === "demo" || ids?.length === 0 || !ttl)
+    return readCompanies(ids, timeoutMs);
+  // Settings are part of the key: another project or role never shares data.
+  const scope = JSON.stringify([
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_ANON_KEY,
+  ]);
+  const wanted = ids && [...new Set(ids)].sort();
+  const key = scope + (wanted ? JSON.stringify(wanted) : "");
+  const now = performance.now();
+  const fresh = (k: string) => {
+    const entry = cached.get(k);
+    if (entry && now - entry.readAt < ttl) return entry.companies;
+    cached.delete(k);
+    return undefined;
+  };
+  const universe = fresh(scope);
+  if (!wanted && universe) return universe;
+  if (wanted) {
+    const known = universe?.filter((c) => wanted.includes(c.id));
+    if (known?.length === wanted.length) return known;
+    const exact = fresh(key);
+    if (exact) return exact;
+  }
+  // Callers with different time budgets must not inherit each other's abort.
+  const flight = `${timeoutMs}:${key}`;
+  const pending = inFlight.get(flight);
+  if (pending) return pending;
+  const read = readCompanies(wanted, timeoutMs)
+    .then((companies) => {
+      if (companies.length && (!wanted || companies.length === wanted.length)) {
+        // Age counts from the request, so data is never older than the limit.
+        cached.delete(key);
+        cached.set(key, { readAt: now, companies });
+        if (cached.size > MAX_CACHE_ENTRIES)
+          cached.delete(cached.keys().next().value!);
+      }
+      return companies;
+    })
+    .finally(() => inFlight.delete(flight));
+  inFlight.set(flight, read);
+  return read;
 }
 export const getCompanies = cache(async () => loadCompanies());
 

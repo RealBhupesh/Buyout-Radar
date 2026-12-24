@@ -28,6 +28,12 @@ In Supabase mode, `/api/health` checks that the published research query is read
 
 Run `PLAYWRIGHT_DB_OUTAGE=1 npm run test:e2e` after the build to verify the limited homepage, pilot-to-underwriting journey, and backup using an unreachable local database fixture instead of any deployed credentials.
 
+## Database read cache
+
+In Supabase mode each server process reuses a successful company read for up to 10 seconds. A published change, including unpublishing a company, can therefore take that long to appear, and pages may keep working for that long into an outage. Entries expire outright; expired data is never served. Failed reads and missing companies are not stored, and `/api/health` always queries the database.
+
+Set `RESEARCH_CACHE_SECONDS` to change the limit (maximum 300). `0` or an invalid value turns the cache off. Processes do not share a cache, so two requests can briefly see different versions, and a cold start always reads the database. Demo mode does not use it.
+
 ## Recovery
 
 A DB outage produces a labelled limited state on the home and saved-research pages, never sample results substituted for the configured database. Retry the page after the database recovers. Revert a code regression with a normal Git revert, test, then push. For emergency traffic rollback, use Vercel's prior ready deployment. Data migrations are additive; take a backup before any future destructive schema change.
