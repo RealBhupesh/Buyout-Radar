@@ -3,8 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import type { Company, Adjustment, SourceRef } from "@buyout/engine";
 import { DEMO_COMPANIES } from "./demo";
 import { provenanceIssues } from "./provenance";
+// Only the columns mapped below; a universe read repeats them per source row.
+// A single literal so the client can infer row types.
 const companyProjection =
-  "*,financials:financials!financials_company_id_fkey(*),adjustments:adjustments!adjustments_company_id_fkey(*),source_refs:source_refs!source_refs_company(*)";
+  "id,name,ticker,sector,description,market_cap,promoter_pct,pledged_pct,entry_multiple,growth_rate,data_kind,quality_issues,financials:financials!financials_company_id_fkey(data),adjustments:adjustments!adjustments_company_id_fkey(id,period,label,amount,quote,page,filing_id,status),source_refs:source_refs!source_refs_company(field,period,filing_id,page,url,title,kind)";
 
 export const dataMode = () =>
   process.env.DATA_MODE === "supabase" ? "supabase" : "demo";

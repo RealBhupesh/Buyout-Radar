@@ -7,6 +7,7 @@ import {
   sensitivity,
   solveHurdle,
 } from "../packages/engine/src/index";
+import { num } from "../apps/web/lib/format";
 import { DEMO_COMPANIES } from "../apps/web/lib/demo";
 import { getCompaniesById } from "../apps/web/lib/repository";
 import {
@@ -116,4 +117,58 @@ it("reads only the compared companies from the database", async () => {
   expect(url.searchParams.get("id")).toBe("in.(one,two)");
   expect(url.searchParams.get("is_published")).toBe("eq.true");
   expect(url.searchParams.get("limit")).toBe("2");
+  expect(url.searchParams.get("select")).not.toContain("*");
+});
+
+it("reads every column the page model needs from a projected row", async () => {
+  // Serve only the selected columns, as PostgREST would, and require a full
+  // round trip. A column missing from the projection fails here.
+  const source = DEMO_COMPANIES[0];
+  const pick = (row: Record<string, unknown>, columns: string) =>
+    Object.fromEntries(columns.split(",").map((k) => [k, row[k]]));
+  vi.stubEnv("DATA_MODE", "supabase");
+  vi.stubEnv("SUPABASE_URL", "https://projection.example");
+  vi.stubEnv("SUPABASE_ANON_KEY", "test-key");
+  vi.stubGlobal("fetch", async (input: string | URL) => {
+    const select = new URL(String(input)).searchParams.get("select")!;
+    const nested = (name: string) =>
+      new RegExp(`${name}![a-z_]+\\(([^)]*)\\)`).exec(select)![1];
+    const row = {
+      ...source,
+      market_cap: source.marketCap,
+      promoter_pct: source.promoterPct,
+      pledged_pct: source.pledgedPct,
+      entry_multiple: source.entryMultiple,
+      growth_rate: source.growthRate,
+      data_kind: source.dataKind,
+      quality_issues: source.qualityIssues,
+    };
+    return Response.json([
+      {
+        ...pick(row, select.split(",financials:")[0]),
+        financials: source.financials.map((data) =>
+          pick({ data }, nested("financials")),
+        ),
+        adjustments: source.adjustments.map((a) =>
+          pick(
+            { ...a, period: a.year, filing_id: a.filingId },
+            nested("adjustments"),
+          ),
+        ),
+        source_refs: source.sources.map((s) =>
+          pick(
+            { ...s, period: s.year, filing_id: s.filingId },
+            nested("source_refs"),
+          ),
+        ),
+      },
+    ]);
+  });
+  expect(await getCompaniesById([source.id])).toEqual([source]);
+});
+
+it("formats Indian digit groups for each precision", () => {
+  expect(num(1234567.891)).toBe("12,34,568");
+  expect(num(1234567.891, 2)).toBe("12,34,567.89");
+  expect(num(1234567.891)).toBe("12,34,568");
 });
