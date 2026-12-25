@@ -1,6 +1,35 @@
 import type { Adjustment, Assumptions, FinancialYear } from "./types";
 import { runLbo } from "./lbo";
 import { projectCashFlows } from "./projections";
+import { irr } from "./irr";
+import { MAX_VALUATION_MULTIPLE } from "./validation";
+
+// Changing only the sale price leaves financing, taxes and operating cash flows
+// unchanged. Validate and fund the schedule once for the entire range of exits.
+function exitReturns(
+  base: FinancialYear,
+  adjustments: Adjustment[],
+  a: Assumptions,
+): (multiple: number) => number | null {
+  try {
+    const model = runLbo(base, adjustments, { ...a, exitMultiple: 0 });
+    if (!model.investable) return () => null;
+    const last = model.projections.at(-1)!;
+    const flows = Array<number>(a.holdYears + 1).fill(0);
+    flows[0] = -model.sponsorEquity;
+    return (multiple) => {
+      if (multiple < 0 || multiple > MAX_VALUATION_MULTIPLE) return null;
+      flows[a.holdYears] = Math.max(
+        0,
+        last.ebitda * multiple - last.closingDebt + last.cash,
+      );
+      return irr(flows);
+    };
+  } catch {
+    return () => null;
+  }
+}
+
 export function sensitivity(
   base: FinancialYear,
   adjustments: Adjustment[],
@@ -14,21 +43,25 @@ export function sensitivity(
   const columns = offsets.map((n) =>
     kind === "multiples" ? a.exitMultiple + n : a.growthRate + n * 0.02,
   );
-  const cells = rows.map((row) =>
-    columns.map((col) => {
+  const cells = rows.map((row) => {
+    if (kind === "multiples") {
+      return columns.map(
+        exitReturns(base, adjustments, { ...a, entryMultiple: row }),
+      );
+    }
+    return columns.map((col) => {
       try {
         const m = runLbo(base, adjustments, {
           ...a,
-          ...(kind === "multiples"
-            ? { entryMultiple: row, exitMultiple: col }
-            : { leverage: row, growthRate: col }),
+          leverage: row,
+          growthRate: col,
         });
         return m.investable ? m.irr : null;
       } catch {
         return null;
       }
-    }),
-  );
+    });
+  });
   return { rows, columns, cells };
 }
 export function solveHurdle(
@@ -39,14 +72,17 @@ export function solveHurdle(
 ): number | null {
   let low = variable === "growthRate" ? -0.5 : 0,
     high = variable === "growthRate" ? 0.5 : 30;
-  const evaluate = (v: number) => {
-    try {
-      const m = runLbo(base, adjustments, { ...a, [variable]: v });
-      return m.investable ? m.irr : null;
-    } catch {
-      return null;
-    }
-  };
+  const evaluate =
+    variable === "exitMultiple"
+      ? exitReturns(base, adjustments, a)
+      : (growthRate: number) => {
+          try {
+            const model = runLbo(base, adjustments, { ...a, growthRate });
+            return model.investable ? model.irr : null;
+          } catch {
+            return null;
+          }
+        };
   const upper = evaluate(high);
   if (upper === null && variable === "growthRate") {
     // Growth can make the upper case unfunded via working capital or cash
@@ -83,12 +119,13 @@ export function solveHurdle(
   const lower = evaluate(low);
   if (lower !== null && lower >= a.hurdleRate) return low;
   for (let i = 0; i < 90; i++) {
-    const mid = (low + high) / 2,
-      r = evaluate(mid);
+    const mid = (low + high) / 2;
+    if (mid === low || mid === high) break;
+    const r = evaluate(mid);
     if (r === null || r < a.hurdleRate) low = mid;
     else high = mid;
   }
-  return (low + high) / 2;
+  return high;
 }
 export function stressTest(
   base: FinancialYear,

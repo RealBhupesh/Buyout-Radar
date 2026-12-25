@@ -25,6 +25,7 @@ const FINANCIAL_FIELDS = [
 const nonblank = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 const fiscalYear = (value: number) => Number.isSafeInteger(value) && value > 0;
+export const MAX_VALUATION_MULTIPLE = 100;
 
 export function validateAssumptions(a: Assumptions): string[] {
   const errors: string[] = [];
@@ -47,9 +48,9 @@ export function validateAssumptions(a: Assumptions): string[] {
   if (a.interestRate <= 0) errors.push("Interest rate must be positive");
   if (
     a.entryMultiple <= 0 ||
-    a.entryMultiple > 100 ||
+    a.entryMultiple > MAX_VALUATION_MULTIPLE ||
     a.exitMultiple < 0 ||
-    a.exitMultiple > 100
+    a.exitMultiple > MAX_VALUATION_MULTIPLE
   )
     errors.push("Invalid valuation multiple");
   if (a.leverage < 0 || a.leverage > 10)

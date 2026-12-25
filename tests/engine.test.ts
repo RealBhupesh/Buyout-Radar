@@ -79,6 +79,22 @@ describe("independent finance identities", () => {
     expect(irr([100, 200])).toBeNull();
     expect(irr([-100, 230, -132])).toBeNull();
   });
+  it("distinguishes a terminal payout from interim distributions", () => {
+    expect(irr([-100, 60, 55])).toBeCloseTo(0.1, 12);
+    expect(irr([-100, 80, 0])).toBeCloseTo(-0.2, 12);
+    expect(irr([-100, 0, 25])).toBeCloseTo(-0.5, 12);
+    expect(irr([-100, 100])).toBe(0);
+    expect(irr([-1, 2 ** 41])).toBeNull();
+    expect(irr([-1, 1e-14])).toBe(-0.999999999);
+    for (const flows of [
+      [],
+      [-1],
+      [-Infinity, 12],
+      [-1, NaN, 1],
+      [-1, Infinity],
+    ])
+      expect(irr(flows)).toBeNull();
+  });
   it("flags cash shortfalls instead of manufacturing cash", () => {
     const m = runLbo(base, [], { ...DEFAULT_ASSUMPTIONS, capexRate: 0.8 });
     expect(m.fundingGap).toBeGreaterThan(0);
@@ -91,6 +107,36 @@ describe("independent finance identities", () => {
       runLbo(base, [], { ...DEFAULT_ASSUMPTIONS, exitMultiple: root! }).irr,
     ).toBeCloseTo(0.2, 6);
   });
+  it("reuses one funded schedule and returns an attainable exit for every supported hold", () => {
+    const spy = vi.spyOn(lbo, "runLbo");
+    try {
+      for (let holdYears = 1; holdYears <= 10; holdYears++) {
+        const a = {
+          ...DEFAULT_ASSUMPTIONS,
+          holdYears,
+          cashSweep: holdYears / 10,
+        };
+        spy.mockClear();
+        const multiple = solveHurdle(base, [], a, "exitMultiple");
+        expect(spy).toHaveBeenCalledTimes(1);
+        expect(multiple).not.toBeNull();
+        const result = runLbo(base, [], { ...a, exitMultiple: multiple! });
+        expect(result.irr).toBeGreaterThanOrEqual(a.hurdleRate);
+        expect(result.irr).toBeCloseTo(a.hurdleRate, 10);
+      }
+    } finally {
+      spy.mockRestore();
+    }
+  });
+  it("keeps exit requirements within the funded model domain", () => {
+    const a = DEFAULT_ASSUMPTIONS;
+    const solve = (changes: Partial<typeof a>) =>
+      solveHurdle(base, [], { ...a, ...changes }, "exitMultiple");
+    expect(solve({ holdYears: 10, leverage: 0, hurdleRate: -0.5 })).toBe(0);
+    expect(solve({ hurdleRate: 2 })).toBeNull();
+    expect(solve({ capexRate: 0.8 })).toBeNull();
+    expect(solve({ holdYears: 0 })).toBeNull();
+  });
   it("computes FCF from the increase in working capital", () => {
     const previous = { ...base, year: 2025, receivables: 100 };
     expect(cashMetrics([previous, base]).years[1].freeCashFlow).toBe(100);
@@ -101,6 +147,33 @@ describe("independent finance identities", () => {
       runLbo(base, [], DEFAULT_ASSUMPTIONS).irr!,
       10,
     );
+  });
+  it("prices every multiple cell like an independent model, including invalid and unfunded cells", () => {
+    for (const changes of [
+      { exitMultiple: 0 },
+      { exitMultiple: 100 },
+      { entryMultiple: 2 },
+      { capexRate: 0.8 },
+      { holdYears: 10, cashSweep: 0.3 },
+    ]) {
+      const a = { ...DEFAULT_ASSUMPTIONS, ...changes };
+      const grid = sensitivity(base, [], a, "multiples");
+      grid.rows.forEach((entryMultiple, i) => {
+        grid.columns.forEach((exitMultiple, j) => {
+          let expected = null;
+          try {
+            expected = runLbo(base, [], {
+              ...a,
+              entryMultiple,
+              exitMultiple,
+            }).irr;
+          } catch {
+            // Invalid transactions are disabled in the sensitivity grid.
+          }
+          expect(grid.cells[i][j]).toBe(expected);
+        });
+      });
+    }
   });
   it("rejects nonfinite and out of range inputs", () => {
     expect(() =>
