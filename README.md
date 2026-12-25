@@ -29,6 +29,21 @@ npm run test:e2e
 
 Playwright needs `npx playwright install chromium` once. Tests start a dedicated local production server on port 3217. Set `PLAYWRIGHT_PORT` to use a different port or `BASE_URL` to test an existing deployment.
 
+### Faster repeat runs
+
+On Linux with Bash, `flock`, Node 24 and npm 11, run `bash scripts/refresh-dependencies.sh` to prepare both the workspace and the read-only MCP tools. It runs the locked installs on first use. Later runs check the runtime, manifests, lockfiles, installed package metadata and required tool paths, then refresh only the affected tree. The MCP install keeps scripts disabled. Stop local servers before a refresh that will replace dependencies.
+
+Use `bash scripts/refresh-dependencies.sh --force` to rebuild both trees if other installed files are damaged. CI continues to use clean installs.
+
+For quick feedback while editing, select the relevant tests and reuse TypeScript's incremental build information.
+
+```sh
+./node_modules/.bin/tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/buyout.tsbuildinfo
+npm test -- tests/engine.test.ts tests/research.test.ts tests/api.test.ts
+```
+
+To measure model performance, run `node --import tsx scripts/bench-underwriting.mjs`. An optional path to a trusted baseline repository lets the script check matching results and alternate timings between both engines. It runs the same funded demo cases through each engine and reports median microseconds per call.
+
 ## Workspace
 
 - `apps/web`: Next.js research UI, public read-only model/export APIs, source inspection.
@@ -46,6 +61,8 @@ Playwright needs `npx playwright install chromium` once. Tests start a dedicated
 ## Features
 
 Radar ranking, search, sector filters, saved research and editable Buy Box. Company histories, quality of earnings, working capital, debt capacity, stress case, live five-year LBO, return attribution, two sensitivity grids, hurdle solver, promoter lens, rule-based bear case, private notes, scenario links and Excel export.
+
+Press **Ctrl K** or **⌘ K** to search by company or ticker. **Enter** opens the only match and **Escape** clears the search. Choose a model status to isolate funded cases, funding shortfalls or incomplete evidence. Select a research signal to see how a company compares with your Buy Box thresholds. The underwriting controls show the IRR change from the base case. Hurdle requirements show the maximum entry price supported by the scenario when a funded solution exists.
 
 ## Research workflow tools
 
