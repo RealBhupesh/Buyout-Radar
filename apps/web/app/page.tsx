@@ -1,7 +1,8 @@
-import Link from "next/link";
+import { IntentLink } from "../components/intent-link";
 import { FeaturedDossier } from "../components/featured-dossier";
 import { Radar } from "../components/radar";
 import { getScreeningUniverse } from "../lib/repository";
+import { researchRow } from "../lib/research";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,7 @@ export default async function Page() {
   if (universe.available)
     return (
       <Radar
-        companies={universe.companies}
+        research={universe.companies.map(researchRow)}
         featured={<FeaturedDossier />}
         editorial
       />
@@ -46,9 +47,9 @@ export default async function Page() {
               Retry screening
             </button>
           </form>
-          <Link className="text-button" href="/watchlist">
+          <IntentLink className="text-button" href="/watchlist">
             Open saved research
-          </Link>
+          </IntentLink>
         </div>
       </section>
       <FeaturedDossier />

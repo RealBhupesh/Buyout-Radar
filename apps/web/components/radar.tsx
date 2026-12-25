@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { screenFunnel, type Company, type FunnelExit } from "@buyout/engine";
+import { screenFunnel, type FunnelExit } from "@buyout/engine";
+import { IntentLink } from "./intent-link";
 import {
-  analyze,
   DEFAULT_BUY_BOX,
   inBuyBox,
   screen,
   type BuyBox,
+  type RadarRow,
+  type ResearchRow,
 } from "../lib/research";
 import { isStringArray, useStored } from "../lib/storage";
 import { pct } from "../lib/format";
@@ -35,17 +37,16 @@ import {
   DEFAULT_FUNNEL,
   FUNNEL_KEY,
   funnelCriteria,
-  funnelRow,
   isFunnelSettings,
 } from "../lib/funnel";
 export function Radar({
-  companies,
+  research,
   savedOnly = false,
   featured,
   screeningUnavailable = false,
   editorial = false,
 }: {
-  companies: Company[];
+  research: RadarRow[];
   savedOnly?: boolean;
   featured?: ReactNode;
   screeningUnavailable?: boolean;
@@ -59,7 +60,7 @@ export function Radar({
     [selected, setSelected] = useState<string[]>([]),
     [feedback, setFeedback] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const research = useMemo(() => companies.map(analyze), [companies]);
+  const companies = useMemo(() => research.map((r) => r.company), [research]);
   const rows = screen(
     research,
     box.value,
@@ -120,7 +121,7 @@ export function Radar({
     isFunnelSettings,
   );
   const [exit, setExit] = useState<FunnelExit | null>(null);
-  const funnelInputs = useMemo(() => research.map(funnelRow), [research]);
+  const funnelInputs = useMemo(() => research.map((r) => r.funnel), [research]);
   const criteria = funnelCriteria(box.value, funnelSettings.value);
   const funnel = screenFunnel(funnelInputs, criteria);
   const exitIds = exit
@@ -452,12 +453,12 @@ export function Radar({
             <div className="comparison-selection">
               <span>{selected.length} / 4 selected</span>
               {selected.length >= 2 ? (
-                <Link
+                <IntentLink
                   className="button primary"
                   href={`/compare?ids=${selected.map(encodeURIComponent).join(",")}`}
                 >
                   Compare companies
-                </Link>
+                </IntentLink>
               ) : (
                 <span className="fine-print">
                   Select 2–4 companies to compare

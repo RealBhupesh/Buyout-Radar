@@ -1,6 +1,6 @@
 import type { Adjustment, Assumptions, FinancialYear } from "./types";
 import { runLbo } from "./lbo";
-import { projectCashFlows } from "./projections";
+import { forecast } from "./projections";
 
 const FUNDED = 1e-8;
 
@@ -70,7 +70,7 @@ function shocked(
   model: ReturnType<typeof runLbo>,
   shock: number,
 ) {
-  const years = projectCashFlows(
+  const f = forecast(
     base,
     model.entryEbitda,
     model.initialDebt,
@@ -78,18 +78,14 @@ function shocked(
     a.holdYears,
     1 - shock,
   );
-  const last = years.at(-1)!;
-  const funded = years.reduce((s, p) => s + p.fundingGap, 0) < FUNDED;
+  const funded = f.fundingGap < FUNDED;
   return {
     funded,
-    covered: years.every(
-      (p) => p.coverage === null || p.coverage >= a.coverageFloor,
-    ),
+    covered: f.minCoverage >= a.coverageFloor,
     capitalPreserved:
       funded &&
-      years.every((p) => p.ebitda > 0) &&
-      last.ebitda * a.exitMultiple - last.closingDebt + last.cash >=
-        model.sponsorEquity,
+      f.positiveEbitda &&
+      f.ebitda * a.exitMultiple - f.closingDebt + f.cash >= model.sponsorEquity,
   };
 }
 
@@ -110,6 +106,7 @@ export function ebitdaHeadroom(
     if (shocked(base, a, model, high)[test]) return high;
     for (let i = 0; i < 60; i++) {
       const mid = (low + high) / 2;
+      if (mid === low || mid === high) break; // No representable shock between.
       if (shocked(base, a, model, mid)[test]) low = mid;
       else high = mid;
     }

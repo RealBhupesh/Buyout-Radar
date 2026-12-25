@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { IntentLink } from "./intent-link";
 import { useMemo, useState } from "react";
 import {
   cashMetrics,
@@ -118,7 +118,7 @@ export function CompanyWorkbench({
   return (
     <div className="page company-page">
       <div className="company-breadcrumb">
-        <Link href="/">Radar</Link>
+        <IntentLink href="/">Radar</IntentLink>
         <span>/</span>
         <span>{company.sector}</span>
         <span>/</span>

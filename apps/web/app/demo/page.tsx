@@ -1,5 +1,6 @@
 import { Radar } from "../../components/radar";
 import { DEMO_COMPANIES } from "../../lib/demo";
+import { researchRow } from "../../lib/research";
 export const metadata = { title: "Fictional demo universe" };
 export default function DemoPage() {
   return (
@@ -9,7 +10,7 @@ export default function DemoPage() {
         their financials are invented to demonstrate the workflow. The real
         universe is on <a href="/">Radar</a>.
       </p>
-      <Radar companies={DEMO_COMPANIES} />
+      <Radar research={DEMO_COMPANIES.map(researchRow)} />
     </>
   );
 }

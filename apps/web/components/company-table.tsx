@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
+import { IntentLink } from "./intent-link";
 import { useState } from "react";
-import type { Research, BuyBox } from "../lib/research";
+import type { ResearchRow, BuyBox } from "../lib/research";
 import { inBuyBox } from "../lib/research";
 import { crore, multiple, pct } from "../lib/format";
 import { CompanyWorkflowSummary } from "./company-workflow";
@@ -17,7 +18,7 @@ export function CompanyTable({
   showWorkflow = false,
   hurdleDiscounts,
 }: {
-  rows: Research[];
+  rows: ResearchRow[];
   buyBox: BuyBox;
   saved: string[];
   onSave: (id: string) => void;
@@ -89,12 +90,12 @@ export function CompanyTable({
                 </td>
                 <td>
                   <div className="company-identity">
-                    <Link href={`/company/${r.company.id}`}>
+                    <IntentLink href={`/company/${r.company.id}`}>
                       <strong>{r.company.name}</strong>
                       <span>
                         {r.company.ticker} · {r.company.sector}
                       </span>
-                    </Link>
+                    </IntentLink>
                   </div>
                 </td>
                 <td>{crore(r.company.marketCap)}</td>

@@ -157,3 +157,11 @@ describe("stageRule", () => {
     expect(stageRule("price", c)).toContain("a 20% IRR");
   });
 });
+
+import { researchRow } from "../apps/web/lib/research";
+describe("researchRow funnel inputs", () => {
+  it("carries the funnel row computed on the server", () => {
+    for (const c of DEMO_COMPANIES.slice(0, 5))
+      expect(researchRow(c).funnel).toEqual(funnelRow(analyze(c)));
+  });
+});

@@ -8,6 +8,9 @@ export const metadata = {
     "A retrospective, filing-backed FY2026 acquisition scenario for Shanthi Gears.",
 };
 
+// Bundled filing facts: render once at build time.
+export const generateStaticParams = () => [{ id: SHANTHI_ID }];
+
 export default async function UnderwritingPage({
   params,
 }: {
