@@ -1,6 +1,7 @@
 import type { Adjustment, Assumptions, FinancialYear } from "./types";
 import { runLbo } from "./lbo";
 import { projectCashFlows } from "./projections";
+import { MAX_VALUATION_MULTIPLE } from "./validation";
 
 const FUNDED = 1e-8;
 
@@ -52,7 +53,12 @@ export function maxEntryPrice(
   const entryEV = (sponsorEquity + model.initialDebt) / (1 + a.feesRate);
   const entryMultiple = entryEV / model.entryEbitda;
   const equityValue = entryEV - base.debt + base.cash;
-  if (equityValue < 0 || entryMultiple <= 0 || entryMultiple > 100) return null;
+  if (
+    equityValue < 0 ||
+    entryMultiple <= 0 ||
+    entryMultiple > MAX_VALUATION_MULTIPLE
+  )
+    return null;
   return {
     targetIrr,
     entryMultiple,
@@ -68,16 +74,19 @@ function shocked(
   base: FinancialYear,
   a: Assumptions,
   model: ReturnType<typeof runLbo>,
-  shock: number,
+  ebitdaFactor: number,
 ) {
-  const years = projectCashFlows(
-    base,
-    model.entryEbitda,
-    model.initialDebt,
-    a,
-    a.holdYears,
-    1 - shock,
-  );
+  const years =
+    ebitdaFactor === 1
+      ? model.projections
+      : projectCashFlows(
+          base,
+          model.entryEbitda,
+          model.initialDebt,
+          a,
+          a.holdYears,
+          ebitdaFactor,
+        );
   const last = years.at(-1)!;
   const funded = years.reduce((s, p) => s + p.fundingGap, 0) < FUNDED;
   return {
@@ -103,14 +112,26 @@ export function ebitdaHeadroom(
   a: Assumptions,
 ) {
   const model = runLbo(base, adjustments, a);
+  // All three searches probe the same plan. Funding and capital preservation
+  // can share an entire boundary when a cash shortfall is the first failure.
+  const probes = new Map<number, ReturnType<typeof shocked>>();
+  const evaluate = (shock: number) => {
+    const factor = 1 - shock;
+    const existing = probes.get(factor);
+    if (existing) return existing;
+    const result = shocked(base, a, model, factor);
+    probes.set(factor, result);
+    return result;
+  };
   const solve = (test: keyof ReturnType<typeof shocked>) => {
-    if (!shocked(base, a, model, 0)[test]) return null;
+    if (!evaluate(0)[test]) return null;
     let low = 0,
       high = 0.99;
-    if (shocked(base, a, model, high)[test]) return high;
+    if (evaluate(high)[test]) return high;
     for (let i = 0; i < 60; i++) {
       const mid = (low + high) / 2;
-      if (shocked(base, a, model, mid)[test]) low = mid;
+      if (mid === low || mid === high) break;
+      if (evaluate(mid)[test]) low = mid;
       else high = mid;
     }
     return low;

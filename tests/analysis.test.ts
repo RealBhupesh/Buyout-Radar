@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import * as projections from "../packages/engine/src/projections";
 import {
   DEFAULT_ASSUMPTIONS,
   companyAssumptions,
@@ -61,6 +62,30 @@ describe("returns analytics", () => {
     const at = runLbo(base, [], a).irr!;
     expect(maxEntryPrice(base, [], a, at)!.headroom).toBeCloseTo(0, 10);
     expect(maxEntryPrice(base, [], { ...a, capexRate: 0.8 })).toBeNull();
+  });
+  it("projects each distinct stress once when funding also limits capital protection", () => {
+    const project = vi.spyOn(projections, "projectCashFlows");
+    try {
+      // With no debt, tax or growth, 200 of EBITDA must cover 150 of capex.
+      // A 15× sale still preserves the sponsor cheque at that 25% shock.
+      const h = ebitdaHeadroom(base, [], {
+        ...a,
+        leverage: 0,
+        holdYears: 1,
+        taxRate: 0,
+        growthRate: 0,
+        capexRate: 0.15,
+        exitMultiple: 15,
+      });
+      expect(h.funding).toBeCloseTo(0.25, 9);
+      expect(h.capital).toBe(h.funding);
+      expect(h.coverage).toBe(0.99);
+      const factors = project.mock.calls.map((args) => args[5] ?? 1);
+      expect(factors.length).toBeGreaterThan(1);
+      expect(new Set(factors).size).toBe(factors.length);
+    } finally {
+      project.mockRestore();
+    }
   });
   it("finds the EBITDA shortfall at which each protection gives way", () => {
     const h = ebitdaHeadroom(base, [], a);
