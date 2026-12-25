@@ -1,4 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
+import * as excel from "@buyout/excel";
+import ExcelJS from "exceljs";
 import { POST } from "../apps/web/app/api/companies/[id]/model/route";
 import { GET as exportModel } from "../apps/web/app/api/companies/[id]/export/route";
 import { GET as listCompanies } from "../apps/web/app/api/companies/route";
@@ -82,6 +84,27 @@ it("distinguishes rejected screening reads from an empty published universe", as
     companies: [],
   });
 });
+it("limits comparison reads to the selected published IDs and retains source evidence", async () => {
+  vi.stubEnv("DATA_MODE", "supabase");
+  vi.stubEnv("SUPABASE_URL", "https://research.example");
+  vi.stubEnv("SUPABASE_ANON_KEY", "test-key");
+  const fetch = vi.fn(async (_url: string) => Response.json([]));
+  vi.stubGlobal("fetch", fetch);
+  expect(await getCompanies([])).toEqual([]);
+  expect(fetch).not.toHaveBeenCalled();
+  await getCompanies(["one", "two"]);
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const { searchParams } = new URL(fetch.mock.calls[0][0]);
+  expect(searchParams.get("id")).toBe("in.(one,two)");
+  expect(searchParams.get("limit")).toBe("2");
+  expect(searchParams.get("is_published")).toBe("eq.true");
+  expect(searchParams.get("select")).toContain(
+    "financials_company_id_fkey(data)",
+  );
+  expect(searchParams.get("select")).toContain(
+    "source_refs_company(field,period,filing_id,page,url,title,kind)",
+  );
+});
 
 it("aborts a slow homepage read without shortening the full screening API budget", async () => {
   vi.stubEnv("DATA_MODE", "supabase");
@@ -145,6 +168,35 @@ it("models a valid company without credentials and tags the data kind", async ()
   expect(body.dataKind).toBe("demo");
   expect(body.model.investable).toBe(true);
   expect(body.assumptions.growthRate).toBe(0.1);
+});
+
+it("shares only successful demo base exports and recalculates edited scenarios", async () => {
+  vi.stubEnv("DATA_MODE", "demo");
+  const build = vi.spyOn(excel, "buildWorkbook");
+  const download = (growthRate?: number) => {
+    const url = new URL("http://localhost/api/companies/demo-01/export");
+    if (growthRate !== undefined)
+      url.searchParams.set("scenario", JSON.stringify({ growthRate }));
+    return exportModel(new Request(url), context("demo-01"));
+  };
+  build.mockRejectedValueOnce(new Error("Transient workbook failure"));
+  expect((await download()).status).toBe(400);
+  const [first, second] = await Promise.all([download(), download(0.055)]);
+  expect(build).toHaveBeenCalledTimes(2);
+  expect(first.status).toBe(200);
+  expect(first.headers.get("Cache-Control")).toBe("no-store");
+  const bytes = await first.arrayBuffer();
+  expect(await second.arrayBuffer()).toEqual(bytes);
+  const edited = await download(0.15);
+  expect(build).toHaveBeenCalledTimes(3);
+  const result = async (buffer: ArrayBuffer) => {
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load(buffer as never);
+    return book.getWorksheet("Returns")!.getCell("B8").result;
+  };
+  expect(await result(await edited.arrayBuffer())).toBeGreaterThan(
+    Number(await result(bytes)),
+  );
 });
 it("rejects inherited property names and malformed assumptions", () => {
   expect(() => parseScenario({ toString: 1 }, DEFAULT_ASSUMPTIONS)).toThrow(

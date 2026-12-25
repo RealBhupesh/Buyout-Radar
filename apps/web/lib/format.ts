@@ -1,8 +1,15 @@
-export const num = (v: number, digits = 0) =>
-  new Intl.NumberFormat("en-IN", {
-    maximumFractionDigits: digits,
-    minimumFractionDigits: digits,
-  }).format(v);
+const numberFormats = new Map<number, Intl.NumberFormat>();
+export function num(v: number, digits = 0) {
+  let format = numberFormats.get(digits);
+  if (!format) {
+    format = new Intl.NumberFormat("en-IN", {
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+    });
+    numberFormats.set(digits, format);
+  }
+  return format.format(v);
+}
 export const crore = (v: number) => `₹${num(v)} Cr`;
 export const pct = (v: number | null, digits = 1) =>
   v === null || !Number.isFinite(v)

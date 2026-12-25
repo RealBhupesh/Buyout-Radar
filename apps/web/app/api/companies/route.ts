@@ -1,10 +1,9 @@
-import { getCompanies } from "../../../lib/repository";
-import { analyze } from "../../../lib/research";
+import { getCompanies, screeningRows } from "../../../lib/repository";
 import { researchUnavailable } from "../../../lib/api";
 export const dynamic = "force-dynamic";
 export async function GET() {
   try {
-    const rows = (await getCompanies()).map(analyze);
+    const rows = screeningRows(await getCompanies());
     return Response.json(
       {
         data: rows.map((r) => ({

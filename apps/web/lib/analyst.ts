@@ -54,9 +54,8 @@ export function researchWorkload(
   workflows: Workflow[],
   today = localDate(),
 ) {
-  const rows = [...new Set(ids)].map(
-    (id) => workflows.find((w) => w.companyId === id) ?? emptyWorkflow(id),
-  );
+  const byId = new Map(workflows.map((w) => [w.companyId, w]));
+  const rows = [...new Set(ids)].map((id) => byId.get(id) ?? emptyWorkflow(id));
   return {
     saved: rows.length,
     reviewing: rows.filter(
@@ -82,20 +81,26 @@ export function screenPilotResearch<
 >(
   companies: T[],
   saved: string[],
-  filters: { search: string; sector: string; onlyQualified: boolean },
+  filters: {
+    search: string;
+    sector: string;
+    onlyQualified: boolean;
+    readiness?: string;
+  },
   workflows: Workflow[],
   stage: string,
   dueFilter: string,
 ): T[] {
+  // The pilot has reported facts, but these readiness states all describe
+  // modeled screening companies.
+  if (filters.readiness || filters.onlyQualified) return [];
+  const search = filters.search.trim().toLowerCase();
   return companies.filter((c) => {
     const w =
       workflows.find((w) => w.companyId === c.id) ?? emptyWorkflow(c.id);
     return (
       saved.includes(c.id) &&
-      !filters.onlyQualified &&
-      `${c.name} ${c.ticker}`
-        .toLowerCase()
-        .includes(filters.search.toLowerCase()) &&
+      `${c.name} ${c.ticker}`.toLowerCase().includes(search) &&
       (filters.sector === "All sectors" || filters.sector === c.sector) &&
       (stage === "All stages" || stage === w.stage) &&
       actionMatches(w, dueFilter)

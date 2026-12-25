@@ -1,9 +1,9 @@
-import type { Research } from "./research";
+import type { ScreeningRow } from "./research";
 import { csvCell } from "./csv";
 export { csvCell } from "./csv";
 import { pilotFacts, type PilotCompany } from "./pilot";
 export function researchCsv(
-  rows: Research[],
+  rows: ScreeningRow[],
   pilots: PilotCompany[] = [],
 ): string {
   const header = [

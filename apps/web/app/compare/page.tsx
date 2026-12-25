@@ -10,7 +10,7 @@ export default async function ComparePage({
   searchParams: Promise<{ ids?: string | string[] }>;
 }) {
   const { ids, notices } = comparisonIds((await searchParams).ids);
-  const universe = await getCompanies();
+  const universe = await getCompanies(ids);
   const companies = ids.flatMap((id) => {
     const c = universe.find((c) => c.id === id);
     return c ? [c] : [];

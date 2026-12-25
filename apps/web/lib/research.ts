@@ -64,6 +64,49 @@ export function analyze(company: Company) {
   };
 }
 export type Research = ReturnType<typeof analyze>;
+
+/** Only the fields used by screening, list exports and the public list API. */
+export function screeningRow(company: Company) {
+  const {
+    id,
+    name,
+    ticker,
+    sector,
+    marketCap,
+    promoterPct,
+    pledgedPct,
+    dataKind,
+  } = company;
+  const r = analyze(company);
+  return {
+    company: {
+      id,
+      name,
+      ticker,
+      sector,
+      marketCap,
+      promoterPct,
+      pledgedPct,
+      dataKind,
+    },
+    latest: r.latest && {
+      year: r.latest.year,
+      revenue: r.latest.revenue,
+      pat: r.latest.pat,
+    },
+    assumptions: { entryMultiple: r.assumptions.entryMultiple },
+    cash: { averageConversion: r.cash.averageConversion },
+    model: r.model && { fundingGap: r.model.fundingGap },
+    valid: r.valid,
+    status: r.status,
+    irr: r.irr,
+    issues: r.issues,
+    fitScore: r.fitScore,
+    impliedPremium: r.impliedPremium,
+  };
+}
+export type ScreeningRow = ReturnType<typeof screeningRow>;
+
 export interface BuyBox {
   search: string;
   sector: string;
@@ -73,6 +116,7 @@ export interface BuyBox {
   minCap: number;
   maxCap: number;
   onlyQualified: boolean;
+  readiness?: ScreeningRow["status"];
   sort: "irr" | "conversion" | "marketCap";
 }
 export const DEFAULT_BUY_BOX: BuyBox = {
@@ -86,25 +130,37 @@ export const DEFAULT_BUY_BOX: BuyBox = {
   onlyQualified: false,
   sort: "irr",
 };
-export function inBuyBox(r: Research, b: BuyBox) {
-  return (
-    r.valid &&
-    r.irr !== null &&
-    r.irr >= b.minIrr &&
-    (r.cash.averageConversion ?? -1) >= b.minConversion &&
-    r.company.pledgedPct <= b.maxPledge &&
-    r.company.marketCap >= b.minCap &&
-    r.company.marketCap <= b.maxCap
-  );
+export function buyBoxChecks(r: ScreeningRow, b: BuyBox) {
+  return {
+    irr: r.valid && r.irr !== null && r.irr >= b.minIrr,
+    conversion:
+      r.cash.averageConversion !== null &&
+      r.cash.averageConversion >= b.minConversion,
+    pledge: r.company.pledgedPct <= b.maxPledge,
+    marketCap:
+      r.company.marketCap >= b.minCap && r.company.marketCap <= b.maxCap,
+  };
 }
-export function screen(rows: Research[], b: BuyBox, watchIds?: string[]) {
+export function inBuyBox(r: ScreeningRow, b: BuyBox) {
+  const { irr, conversion, pledge, marketCap } = buyBoxChecks(r, b);
+  return irr && conversion && pledge && marketCap;
+}
+export function screen<T extends ScreeningRow>(
+  rows: T[],
+  b: BuyBox,
+  watchIds?: string[],
+) {
+  const watch = watchIds && new Set(watchIds);
+  const search = b.search.trim().toLowerCase();
   return rows
     .filter(
       (r) =>
-        (!watchIds || watchIds.includes(r.company.id)) &&
-        `${r.company.name} ${r.company.ticker}`
-          .toLowerCase()
-          .includes(b.search.toLowerCase()) &&
+        (!watch || watch.has(r.company.id)) &&
+        (!b.readiness || r.status === b.readiness) &&
+        (!search ||
+          `${r.company.name} ${r.company.ticker}`
+            .toLowerCase()
+            .includes(search)) &&
         (b.sector === "All sectors" || r.company.sector === b.sector) &&
         (!b.onlyQualified || inBuyBox(r, b)),
     )

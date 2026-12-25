@@ -62,6 +62,10 @@ export function isBuyBox(x: unknown): x is BuyBox {
     typeof b.sector === "string" &&
     b.sector.length <= 100 &&
     typeof b.onlyQualified === "boolean" &&
+    (b.readiness === undefined ||
+      b.readiness === "complete" ||
+      b.readiness === "unfunded" ||
+      b.readiness === "incomplete") &&
     ["irr", "conversion", "marketCap"].includes(b.sort) &&
     [b.minIrr, b.minConversion, b.maxPledge, b.minCap, b.maxCap].every(
       Number.isFinite,

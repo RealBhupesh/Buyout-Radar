@@ -3,8 +3,14 @@ import { createClient } from "@supabase/supabase-js";
 import type { Company, Adjustment, SourceRef } from "@buyout/engine";
 import { DEMO_COMPANIES } from "./demo";
 import { provenanceIssues } from "./provenance";
-const companyProjection =
-  "*,financials:financials!financials_company_id_fkey(*),adjustments:adjustments!adjustments_company_id_fkey(*),source_refs:source_refs!source_refs_company(*)";
+import { screeningRow, type ScreeningRow } from "./research";
+const companyProjection = `
+  id,name,ticker,sector,description,market_cap,promoter_pct,pledged_pct,
+  entry_multiple,growth_rate,data_kind,quality_issues,
+  financials:financials!financials_company_id_fkey(data),
+  adjustments:adjustments!adjustments_company_id_fkey(id,period,label,amount,quote,page,filing_id,status),
+  source_refs:source_refs!source_refs_company(field,period,filing_id,page,url,title,kind)
+`;
 
 export const dataMode = () =>
   process.env.DATA_MODE === "supabase" ? "supabase" : "demo";
@@ -38,20 +44,24 @@ export async function checkResearchDatabase() {
 }
 
 async function loadCompanies(
-  id?: string,
+  ids?: string[],
   timeoutMs = 8_000,
 ): Promise<Company[]> {
+  if (ids?.length === 0) return [];
   if (dataMode() === "demo")
-    return id ? DEMO_COMPANIES.filter((c) => c.id === id) : DEMO_COMPANIES;
+    return ids
+      ? DEMO_COMPANIES.filter((c) => ids.includes(c.id))
+      : DEMO_COMPANIES;
   let query = researchDatabase()
     .from("companies")
     .select(companyProjection)
     .eq("is_published", true)
     .order("name")
     .order("id");
-  if (id) query = query.eq("id", id);
+  if (ids)
+    query = ids.length === 1 ? query.eq("id", ids[0]) : query.in("id", ids);
   const { data, error } = await query
-    .limit(id ? 1 : 1000)
+    .limit(ids?.length ?? 1000)
     .retry(false)
     .abortSignal(AbortSignal.timeout(timeoutMs));
   if (error) throw new ResearchDatabaseUnavailable();
@@ -105,7 +115,16 @@ async function loadCompanies(
     return c;
   });
 }
-export const getCompanies = cache(async () => loadCompanies());
+export const getCompanies = cache(async (ids?: string[]) => loadCompanies(ids));
+
+// Only the bundled, immutable demo universe can be reused between requests.
+// Each database result must reflect that read's evidence and publication state.
+let demoRows: ScreeningRow[] | undefined;
+export function screeningRows(companies: Company[]) {
+  if (companies === DEMO_COMPANIES)
+    return (demoRows ??= companies.map(screeningRow));
+  return companies.map(screeningRow);
+}
 
 // A failed read differs from a successful read of an empty universe. Only pages
 // with their own limited-state UI opt in; the APIs still report HTTP 503.
@@ -124,5 +143,5 @@ export const getScreeningUniverse = cache(async () => {
   }
 });
 export const getCompany = cache(
-  async (id: string) => (await loadCompanies(id))[0],
+  async (id: string) => (await loadCompanies([id]))[0],
 );
