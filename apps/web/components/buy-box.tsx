@@ -100,6 +100,7 @@ export function BuyBoxEditor({
             search: value.search,
             sector: value.sector,
             sort: value.sort,
+            readiness: value.readiness,
           })
         }
       >

@@ -1,11 +1,97 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import type { Research, BuyBox } from "../lib/research";
-import { inBuyBox } from "../lib/research";
+import type { ScreeningRow, BuyBox } from "../lib/research";
+import { buyBoxChecks, inBuyBox } from "../lib/research";
 import { crore, multiple, pct } from "../lib/format";
 import { CompanyWorkflowSummary } from "./company-workflow";
+import { PanelDialog } from "./dialog";
 import { Glyph } from "./icons";
+
+function signalLabel(row: ScreeningRow, box: BuyBox) {
+  if (row.status === "incomplete") return "Data incomplete";
+  if (row.status === "unfunded") return "Funding shortfall";
+  return inBuyBox(row, box) ? "In your Buy Box" : "Outside Buy Box";
+}
+
+function ScreeningDetails({
+  row,
+  box,
+  onClose,
+}: {
+  row: ScreeningRow;
+  box: BuyBox;
+  onClose: () => void;
+}) {
+  const checks = buyBoxChecks(row, box);
+  const { company, model } = row;
+  const criteria = [
+    ["Model IRR", pct(row.irr), `At least ${pct(box.minIrr)}`, checks.irr],
+    [
+      "Cash conversion",
+      pct(row.cash.averageConversion),
+      `At least ${pct(box.minConversion)}`,
+      checks.conversion,
+    ],
+    [
+      "Promoter pledge",
+      `${company.pledgedPct.toFixed(1)}%`,
+      `At most ${box.maxPledge}%`,
+      checks.pledge,
+    ],
+    [
+      "Market cap",
+      crore(company.marketCap),
+      `${crore(box.minCap)} – ${crore(box.maxCap)}`,
+      checks.marketCap,
+    ],
+  ] as const;
+  return (
+    <PanelDialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={`Buy Box · ${company.name}`}
+      description={`${signalLabel(row, box)}. Base case for ${company.ticker} · ${company.dataKind === "demo" ? "Fictional company" : "Published financials"}.`}
+    >
+      {!row.valid && (
+        <p className="signal-reason">
+          {row.issues.length
+            ? row.issues.join(". ")
+            : model?.fundingGap
+              ? `The base case needs ${crore(model.fundingGap)} of additional funding.`
+              : "Check projected earnings and cash flows."}{" "}
+          Returns are withheld.
+        </p>
+      )}
+      <dl className="screening-checks">
+        {criteria.map(([label, value, threshold, passes]) => (
+          <div key={label}>
+            <dt>
+              {label}
+              <span>{threshold}</span>
+            </dt>
+            <dd>
+              {value}
+              <span data-passed={passes}>
+                {passes
+                  ? "Meets"
+                  : value === "Unavailable"
+                    ? "Withheld"
+                    : "Outside"}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <Link className="button primary" href={`/company/${company.id}`}>
+        Open company <Glyph name="arrow" size={15} />
+      </Link>
+    </PanelDialog>
+  );
+}
+
 export function CompanyTable({
   rows,
   buyBox,
@@ -15,7 +101,7 @@ export function CompanyTable({
   onCompare,
   showWorkflow = false,
 }: {
-  rows: Research[];
+  rows: ScreeningRow[];
   buyBox: BuyBox;
   saved: string[];
   onSave: (id: string) => void;
@@ -24,6 +110,9 @@ export function CompanyTable({
   showWorkflow?: boolean;
 }) {
   const [limit, setLimit] = useState(12);
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  const inspected =
+    inspectedId && rows.find((r) => r.company.id === inspectedId);
   if (!rows.length)
     return (
       <div className="empty-state">
@@ -85,21 +174,15 @@ export function CompanyTable({
                     </Link>
                   </div>
                 </td>
-                <td>{crore(r.company.marketCap)}</td>
-                <td>{multiple(r.assumptions.entryMultiple)}</td>
-                <td>
-                  <div className="conversion-cell">
-                    <span>{pct(r.cash.averageConversion, 0)}</span>
-                    <div className="conversion-track">
-                      <i
-                        style={{
-                          width: `${Math.max(0, Math.min(100, (r.cash.averageConversion ?? 0) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
+                <td data-label="Market cap">{crore(r.company.marketCap)}</td>
+                <td data-label="Entry">
+                  {multiple(r.assumptions.entryMultiple)}
+                </td>
+                <td data-label="Cash conv.">
+                  {pct(r.cash.averageConversion, 0)}
                 </td>
                 <td
+                  data-label="Model IRR"
                   className={
                     r.irr !== null && r.irr >= buyBox.minIrr
                       ? "return-good"
@@ -109,23 +192,15 @@ export function CompanyTable({
                   <strong>{r.valid ? pct(r.irr) : "Unavailable"}</strong>
                 </td>
                 <td>
-                  <span
-                    className={
-                      !r.valid
-                        ? "signal issue"
-                        : inBuyBox(r, buyBox)
-                          ? "signal qualified"
-                          : "signal"
-                    }
+                  <button
+                    type="button"
+                    className={r.valid ? "signal" : "signal issue"}
+                    aria-haspopup="dialog"
+                    aria-label={`${signalLabel(r, buyBox)} · Buy Box checks for ${r.company.name}`}
+                    onClick={() => setInspectedId(r.company.id)}
                   >
-                    {r.status === "incomplete"
-                      ? "Data incomplete"
-                      : r.status === "unfunded"
-                        ? "Funding shortfall"
-                        : inBuyBox(r, buyBox)
-                          ? "In your Buy Box"
-                          : "Outside Buy Box"}
-                  </span>
+                    {signalLabel(r, buyBox)}
+                  </button>
                 </td>
                 {showWorkflow && (
                   <td>
@@ -150,6 +225,13 @@ export function CompanyTable({
           </tbody>
         </table>
       </div>
+      {inspected && (
+        <ScreeningDetails
+          row={inspected}
+          box={buyBox}
+          onClose={() => setInspectedId(null)}
+        />
+      )}
       <div className="table-bottom">
         <span>
           Showing {Math.min(limit, rows.length)} of {rows.length} companies

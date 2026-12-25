@@ -1,6 +1,6 @@
 "use client";
 import type { Assumptions, Company, LboResult } from "@buyout/engine";
-import { stressTest } from "@buyout/engine";
+import type { stressTest } from "@buyout/engine";
 import { pct, crore, multiple } from "../lib/format";
 import { DEFAULT_BUY_BOX } from "../lib/research";
 import { isBuyBox } from "../lib/workflow";
@@ -10,12 +10,14 @@ export function DecisionSummary({
   company,
   assumptions,
   model,
+  stress,
   complete,
   onEvidence,
 }: {
   company: Company;
   assumptions: Assumptions;
   model: LboResult | null;
+  stress: ReturnType<typeof stressTest> | null;
   complete: boolean;
   onEvidence: () => void;
 }) {
@@ -24,10 +26,6 @@ export function DecisionSummary({
     model?.projections.flatMap((p) =>
       p.coverage === null ? [] : [p.coverage],
     ) ?? [];
-  const stress =
-    complete && model
-      ? stressTest(company.financials.at(-1)!, company.adjustments, assumptions)
-      : null;
   return (
     <section className="decision-summary" aria-label="Decision brief">
       <div className="work-section-heading">

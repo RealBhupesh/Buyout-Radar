@@ -1,11 +1,11 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import type { Assumptions, LboResult } from "@buyout/engine";
+import { pct, multiple } from "../lib/format";
 
 const subscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
-import type { Assumptions } from "@buyout/engine";
-import { pct, multiple } from "../lib/format";
 const primary = [
   {
     key: "entryMultiple",
@@ -140,14 +140,25 @@ const advanced = [
 ] as const;
 export function AssumptionDials({
   value,
+  model,
+  complete,
+  baselineIrr,
   onChange,
   onReset,
 }: {
   value: Assumptions;
+  model: LboResult | null;
+  complete: boolean;
+  baselineIrr: number | null;
   onChange: (a: Assumptions) => void;
   onReset: () => void;
 }) {
   const ready = useSyncExternalStore(subscribe, clientReady, serverReady);
+  const irr = complete && model?.investable ? model.irr : null;
+  const change =
+    irr !== null && baselineIrr !== null
+      ? Math.round((irr - baselineIrr) * 1000) / 10
+      : null;
   return (
     <aside className="assumption-panel" aria-label="Live model assumptions">
       <div className="assumption-heading">
@@ -156,7 +167,36 @@ export function AssumptionDials({
           Reset
         </button>
       </div>
-      <p>Your assumptions. The model responds.</p>
+      <div
+        className="assumption-returns"
+        role="status"
+        aria-label="Live assumption feedback"
+        aria-atomic="true"
+      >
+        {irr !== null && model ? (
+          <>
+            <div>
+              <strong>{pct(irr)}</strong> IRR
+              <span>{multiple(model.moic)} MOIC</span>
+            </div>
+            {change !== null && (
+              <span>
+                {change > 0 ? "+" : ""}
+                {change.toFixed(1)} pp vs base case
+              </span>
+            )}
+          </>
+        ) : (
+          <span>
+            Returns withheld ·{" "}
+            {!complete
+              ? "Incomplete evidence"
+              : model && !model.investable
+                ? "Funding shortfall"
+                : "Check assumptions"}
+          </span>
+        )}
+      </div>
       <div className="scenario-presets">
         <button
           disabled={!ready}

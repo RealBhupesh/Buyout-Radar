@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FeaturedDossier } from "../components/featured-dossier";
 import { Radar } from "../components/radar";
-import { getScreeningUniverse } from "../lib/repository";
+import { getScreeningUniverse, screeningRows } from "../lib/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export default async function Page() {
   if (universe.available)
     return (
       <Radar
-        companies={universe.companies}
+        research={screeningRows(universe.companies)}
         featured={<FeaturedDossier />}
         editorial
       />

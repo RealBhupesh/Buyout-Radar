@@ -209,6 +209,51 @@
 .assumption-heading .text-button {
   font-size: 13px;
 }
+.assumption-returns {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  padding: 10px 0;
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px solid var(--sage-deep);
+  font-size: 13px;
+  color: var(--muted);
+}
+.assumption-returns > div {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--ink);
+}
+.assumption-returns strong,
+.entry-ceiling > div strong {
+  font-size: 23px;
+  font-weight: 500;
+  color: var(--data-hue);
+}
+.assumption-returns > div span {
+  margin-left: auto;
+}
+.entry-ceiling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  padding: 16px;
+  margin: 18px 0;
+  background: var(--quiet);
+  font-size: 14px;
+}
+.entry-ceiling span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.entry-ceiling p {
+  flex: 1 1 260px;
+  line-height: 1.55;
+}
 .assumption-panel > p {
   font-size: 13px;
   color: var(--muted);

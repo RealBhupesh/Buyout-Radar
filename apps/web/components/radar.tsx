@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import type { Company } from "@buyout/engine";
+import { useRouter } from "next/navigation";
 import {
-  analyze,
   DEFAULT_BUY_BOX,
   inBuyBox,
   screen,
   type BuyBox,
+  type ScreeningRow,
 } from "../lib/research";
 import { isStringArray, useStored } from "../lib/storage";
 import { pct } from "../lib/format";
@@ -30,14 +30,44 @@ import { downloadText, researchCsv } from "../lib/research-export";
 import { researchWorkload, screenPilotResearch } from "../lib/analyst";
 import { PILOT_COMPANIES } from "../lib/pilot";
 import { PilotShortlist } from "./pilot-shortlist";
+
+const readinessOptions = [
+  ["complete", "Funded base cases"],
+  ["unfunded", "Funding shortfall"],
+  ["incomplete", "Incomplete evidence"],
+] as const;
+
+function describeUniverse(research: ScreeningRow[]) {
+  const counts = { complete: 0, unfunded: 0, incomplete: 0 };
+  const sectors = new Set<string>();
+  const ids = new Set(PILOT_COMPANIES.map((c) => c.id));
+  const rates: number[] = [];
+  let demoCount = 0;
+  for (const { company, status, irr } of research) {
+    counts[status]++;
+    ids.add(company.id);
+    sectors.add(company.sector);
+    if (company.dataKind === "demo") demoCount++;
+    if (irr !== null) rates.push(irr);
+  }
+  rates.sort((a, b) => a - b);
+  const middle = Math.floor(rates.length / 2);
+  const median = !rates.length
+    ? null
+    : rates.length % 2
+      ? rates[middle]
+      : (rates[middle - 1] + rates[middle]) / 2;
+  return { counts, ids, sectors: [...sectors], demoCount, median };
+}
+
 export function Radar({
-  companies,
+  research,
   savedOnly = false,
   featured,
   screeningUnavailable = false,
   editorial = false,
 }: {
-  companies: Company[];
+  research: ScreeningRow[];
   savedOnly?: boolean;
   featured?: ReactNode;
   screeningUnavailable?: boolean;
@@ -51,21 +81,26 @@ export function Radar({
     [selected, setSelected] = useState<string[]>([]),
     [feedback, setFeedback] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const research = useMemo(() => companies.map(analyze), [companies]);
-  const rows = screen(
-    research,
-    box.value,
-    savedOnly ? saved.value : undefined,
-  ).filter((r) => {
-    if (!savedOnly) return true;
-    const w =
-      workflows.value.find((w) => w.companyId === r.company.id) ??
-      emptyWorkflow(r.company.id);
-    return (
-      (stage === "All stages" || w.stage === stage) &&
-      actionMatches(w, dueFilter)
-    );
-  });
+  const screenTitle = useRef<HTMLHeadingElement>(null);
+  const router = useRouter();
+  const { counts, ids, sectors, demoCount, median } = useMemo(
+    () => describeUniverse(research),
+    [research],
+  );
+  const watchIds = savedOnly ? saved.value : undefined;
+  const rows = useMemo(() => {
+    const screened = screen(research, box.value, watchIds);
+    if (!watchIds || (stage === "All stages" && dueFilter === "all"))
+      return screened;
+    const byId = new Map(workflows.value.map((w) => [w.companyId, w]));
+    return screened.filter((r) => {
+      const w = byId.get(r.company.id) ?? emptyWorkflow(r.company.id);
+      return (
+        (stage === "All stages" || w.stage === stage) &&
+        actionMatches(w, dueFilter)
+      );
+    });
+  }, [research, box.value, watchIds, workflows.value, stage, dueFilter]);
   const pilotRows = savedOnly
     ? screenPilotResearch(
         PILOT_COMPANIES,
@@ -76,36 +111,59 @@ export function Radar({
         dueFilter,
       )
     : [];
-  const knownIds = new Set([
-    ...companies.map((c) => c.id),
-    ...PILOT_COMPANIES.map((c) => c.id),
-  ]);
-  const workload = researchWorkload(
-    saved.value.filter((id) => knownIds.has(id)),
-    workflows.value,
+  const workload = useMemo(
+    () =>
+      savedOnly &&
+      researchWorkload(
+        saved.value.filter((id) => ids.has(id)),
+        workflows.value,
+      ),
+    [savedOnly, saved.value, workflows.value, ids],
   );
-  const qualified = research.filter((r) => inBuyBox(r, box.value));
-  const valid = research.filter((r) => r.valid),
-    sorted = valid
-      .flatMap((r) => (r.irr === null ? [] : [r.irr]))
-      .sort((a, b) => a - b);
-  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
-  const demoCount = companies.filter((c) => c.dataKind === "demo").length;
+  const singleMatch =
+    box.value.search.trim() && rows.length + pilotRows.length === 1
+      ? rows[0]
+        ? `/company/${encodeURIComponent(rows[0].company.id)}`
+        : `/pilot/${encodeURIComponent(pilotRows[0].id)}`
+      : null;
+  const qualified = research.filter((r) => inBuyBox(r, box.value)).length;
   const demo = demoCount > 0;
-  const mixed = demo && demoCount !== companies.length;
-  const sectorCount = new Set(companies.map((c) => c.sector)).size;
+  const mixed = demo && demoCount !== research.length;
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        e.key.toLowerCase() === "k" &&
+        !e.altKey &&
+        !document.querySelector('[role="dialog"]')
+      ) {
         e.preventDefault();
         searchRef.current?.focus();
+        searchRef.current?.select();
       }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, []);
-  const set = (next: Partial<BuyBox>) =>
+  const set = (next: Partial<BuyBox>) => {
+    setFeedback("");
     box.setValue({ ...box.value, ...next });
+  };
+  const filterByReadiness = (readiness: BuyBox["readiness"]) =>
+    set({
+      readiness,
+      onlyQualified:
+        readiness && readiness !== "complete" ? false : box.value.onlyQualified,
+    });
+  const toggleComparison = (id: string) => {
+    setSelected((current) =>
+      current.includes(id)
+        ? current.filter((x) => x !== id)
+        : current.length < 4
+          ? [...current, id]
+          : current,
+    );
+  };
   return (
     <div
       className={`page radar-page${editorial ? " editorial-page editorial-radar" : ""}`}
@@ -127,14 +185,27 @@ export function Radar({
           </p>
           {editorial && (
             <nav className="editorial-page-jumps" aria-label="Radar sections">
-              <a href="#screen-title">View ranked companies</a>
+              <a href="#screen-title">
+                View ranked companies <Glyph name="arrow" size={15} />
+              </a>
+              <button
+                type="button"
+                disabled={!box.ready}
+                onClick={() => searchRef.current?.focus()}
+              >
+                <Glyph name="search" size={15} /> Find a company
+              </button>
               <Link href="/signals" prefetch={false}>
                 Open sourcing signals
               </Link>
             </nav>
           )}
         </div>
-        <BuyBoxEditor value={box.value} onChange={box.setValue} />
+        {editorial ? (
+          featured
+        ) : (
+          <BuyBoxEditor value={box.value} onChange={box.setValue} />
+        )}
       </header>
       {!editorial && featured}
       {screeningUnavailable && (
@@ -163,7 +234,7 @@ export function Radar({
               ? `${demoCount} fictional companies alongside filing records. Check each record’s source and review status.`
               : demo
                 ? `${demoCount} fictional companies. Illustrative financials; modeled returns.`
-                : `${companies.length} filing records. Open a financial figure to inspect its evidence where available.`}
+                : `${research.length} filing records. Open a financial figure to inspect its evidence where available.`}
         </p>
         <a href="/methodology">
           How to read this <Glyph name="arrow" size={13} />
@@ -174,7 +245,7 @@ export function Radar({
           {box.error || saved.error}
         </p>
       )}
-      {savedOnly ? (
+      {workload ? (
         <section className="summary-grid" aria-label="Research workload">
           <div>
             <span>
@@ -224,18 +295,18 @@ export function Radar({
           <div>
             <span>Research universe</span>
             <strong>
-              {companies.length}
+              {research.length}
               <small>companies</small>
             </strong>
             <p>
-              {sectorCount} {sectorCount === 1 ? "sector" : "sectors"} in this
-              universe
+              {sectors.length} {sectors.length === 1 ? "sector" : "sectors"} in
+              this universe
             </p>
           </div>
           <div>
             <span>In your Buy Box</span>
             <strong>
-              {qualified.length}
+              {qualified}
               <small>companies</small>
             </strong>
             <p>
@@ -254,18 +325,15 @@ export function Radar({
           <div>
             <span>Funded base cases</span>
             <strong>
-              {valid.length}
+              {counts.complete}
               <small>complete models</small>
             </strong>
             <p>
-              {research.filter((r) => r.status === "incomplete").length} data
-              issues · {research.filter((r) => r.status === "unfunded").length}{" "}
-              funding gaps
+              {counts.incomplete} data issues · {counts.unfunded} funding gaps
             </p>
           </div>
         </section>
       )}
-      {editorial && featured}
       {!savedOnly && (
         <div className="radar-overview">
           <OpportunityMap
@@ -281,44 +349,51 @@ export function Radar({
               <h2 id="readiness-title">Model readiness</h2>
               <span>{research.length} companies</span>
             </div>
-            <dl className="readiness-list">
-              <div>
-                <dt>Funded base cases</dt>
-                <dd>{valid.length}</dd>
-              </div>
-              <div>
-                <dt>Funding shortfall</dt>
-                <dd>
-                  {research.filter((r) => r.status === "unfunded").length}
-                </dd>
-              </div>
-              <div>
-                <dt>Incomplete evidence</dt>
-                <dd>
-                  {research.filter((r) => r.status === "incomplete").length}
-                </dd>
-              </div>
-            </dl>
             <p className="readiness-context">
               Full universe · Base assumptions
             </p>
-            <Link className="text-button" href="/pilot">
-              Inspect official filings <Glyph name="arrow" size={13} />
-            </Link>
+            <div className="readiness-list">
+              {readinessOptions.map(([status, label]) => (
+                <button
+                  key={status}
+                  type="button"
+                  disabled={!box.ready || !counts[status]}
+                  aria-pressed={box.value.readiness === status}
+                  onClick={() => {
+                    filterByReadiness(
+                      box.value.readiness === status ? undefined : status,
+                    );
+                    screenTitle.current?.focus();
+                  }}
+                >
+                  <span>{label}</span>
+                  <strong>{counts[status]}</strong>
+                  <Glyph name="arrow" size={14} />
+                  <span className="readiness-bar" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${(100 * counts[status]) / Math.max(1, research.length)}%`,
+                      }}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+            <BuyBoxEditor value={box.value} onChange={box.setValue} />
           </section>
         </div>
       )}
       <section className="screen-section" aria-labelledby="screen-title">
         <div className="section-toolbar">
           <div>
-            <h2 id="screen-title" tabIndex={editorial ? -1 : undefined}>
+            <h2 ref={screenTitle} id="screen-title" tabIndex={-1}>
               {savedOnly ? "Saved companies" : "Ranked companies"}
             </h2>
-            <p>
-              {savedOnly
+            <p aria-live="polite" aria-atomic="true">
+              {workload
                 ? screeningUnavailable
                   ? `${workload.saved} saved pilot profiles available`
-                  : `${workload.saved} saved in this browser`
+                  : `${rows.length + pilotRows.length} of ${workload.saved} saved in this browser`
                 : `${rows.length} companies in this view`}
             </p>
           </div>
@@ -327,7 +402,12 @@ export function Radar({
               type="checkbox"
               checked={box.value.onlyQualified}
               disabled={!box.ready}
-              onChange={(e) => set({ onlyQualified: e.target.checked })}
+              onChange={(e) =>
+                set({
+                  onlyQualified: e.target.checked,
+                  readiness: e.target.checked ? undefined : box.value.readiness,
+                })
+              }
             />
             In my Buy Box only
           </label>
@@ -339,11 +419,24 @@ export function Radar({
               ref={searchRef}
               aria-label="Search companies"
               placeholder="Search a company or ticker"
+              maxLength={500}
+              aria-keyshortcuts="Control+K Meta+K"
+              aria-describedby="search-help"
               disabled={!box.ready}
               value={box.value.search}
               onChange={(e) => set({ search: e.target.value })}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing) return;
+                if (e.key === "Enter" && singleMatch) router.push(singleMatch);
+                if (e.key === "Escape") set({ search: "" });
+              }}
             />
-            <kbd>⌘ K</kbd>
+            <kbd aria-hidden="true">
+              {singleMatch ? "Enter ↵" : "Ctrl / ⌘ K"}
+            </kbd>
+            <span className="sr-only" id="search-help">
+              Press Enter to open a single match. Escape clears the search.
+            </span>
           </label>
           <label>
             <span className="sr-only">Sector</span>
@@ -356,7 +449,7 @@ export function Radar({
               <option>All sectors</option>
               {[
                 ...new Set([
-                  ...companies.map((c) => c.sector),
+                  ...sectors,
                   ...(savedOnly ? PILOT_COMPANIES.map((c) => c.sector) : []),
                   ...(box.value.sector !== "All sectors"
                     ? [box.value.sector]
@@ -367,6 +460,28 @@ export function Radar({
               ))}
             </select>
           </label>
+          {!screeningUnavailable && (
+            <label>
+              <span className="sr-only">Model readiness</span>
+              <select
+                aria-label="Model readiness"
+                disabled={!box.ready}
+                value={box.value.readiness ?? ""}
+                onChange={(e) =>
+                  filterByReadiness(
+                    (e.target.value || undefined) as BuyBox["readiness"],
+                  )
+                }
+              >
+                <option value="">All statuses</option>
+                {readinessOptions.map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label>
             <span className="sr-only">Sort companies</span>
             <select
@@ -382,19 +497,35 @@ export function Radar({
           </label>
           {(box.value.search ||
             box.value.sector !== "All sectors" ||
-            box.value.onlyQualified) && (
+            box.value.onlyQualified ||
+            box.value.readiness ||
+            stage !== "All stages" ||
+            dueFilter !== "all") && (
             <button
               className="text-button"
-              onClick={() =>
-                set({ search: "", sector: "All sectors", onlyQualified: false })
-              }
+              onClick={() => {
+                set({
+                  search: "",
+                  sector: "All sectors",
+                  onlyQualified: false,
+                  readiness: undefined,
+                });
+                setStage("All stages");
+                setDueFilter("all");
+              }}
             >
               Clear filters
             </button>
           )}
         </div>
         <div className="research-tools" aria-label="Research tools">
-          <SavedScreens box={box.value} onLoad={box.setValue} />
+          <SavedScreens
+            box={box.value}
+            onLoad={(next) => {
+              setFeedback("");
+              box.setValue(next);
+            }}
+          />
           <button
             className="button tonal"
             disabled={!rows.length && !pilotRows.length}
@@ -415,6 +546,23 @@ export function Radar({
           {!screeningUnavailable && (
             <div className="comparison-selection">
               <span>{selected.length} / 4 selected</span>
+              {selected.map((id) => {
+                const company = research.find(
+                  (r) => r.company.id === id,
+                )?.company;
+                return (
+                  company && (
+                    <button
+                      key={id}
+                      className="comparison-remove"
+                      onClick={() => toggleComparison(id)}
+                      aria-label={`Remove ${company.name} from comparison`}
+                    >
+                      {company.ticker} <Glyph name="close" size={12} />
+                    </button>
+                  )
+                );
+              })}
               {selected.length >= 2 ? (
                 <Link
                   className="button primary"
@@ -480,15 +628,7 @@ export function Radar({
             <CompanyTable
               rows={rows}
               selected={selected}
-              onCompare={(id) =>
-                setSelected((p) =>
-                  p.includes(id)
-                    ? p.filter((x) => x !== id)
-                    : p.length < 4
-                      ? [...p, id]
-                      : p,
-                )
-              }
+              onCompare={toggleComparison}
               showWorkflow={savedOnly}
               buyBox={box.value}
               saved={saved.value}

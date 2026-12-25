@@ -2,10 +2,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  cashMetrics,
-  companyAssumptions,
   debtCapacity,
-  normalizedEbitda,
+  maxEntryPrice,
   runLbo,
   solveHurdle,
   stressTest,
@@ -60,22 +58,31 @@ export function CompanyWorkbench({
   const model = computation.model,
     complete = baseline.issues.length === 0,
     valid = complete && model?.investable;
-  const capacity = model
-    ? debtCapacity(
-        model.entryEbitda,
-        a.leverage,
-        a.interestRate,
-        a.coverageFloor,
-      )
-    : null;
-  const stress = model ? stressTest(base, company.adjustments, a) : null;
-  const neededGrowth = valid
-    ? solveHurdle(base, company.adjustments, a, "growthRate")
-    : null;
-  const neededExit = valid
-    ? solveHurdle(base, company.adjustments, a, "exitMultiple")
-    : null;
-  const cash = cashMetrics(company.financials),
+  const { capacity, stress, neededGrowth, neededExit, entryPrice } =
+    useMemo(() => {
+      const active = tab === "Underwriting" && model;
+      const solve = active && valid;
+      return {
+        capacity: active
+          ? debtCapacity(
+              model.entryEbitda,
+              a.leverage,
+              a.interestRate,
+              a.coverageFloor,
+            )
+          : null,
+        stress:
+          active && complete ? stressTest(base, company.adjustments, a) : null,
+        neededGrowth: solve
+          ? solveHurdle(base, company.adjustments, a, "growthRate")
+          : null,
+        neededExit: solve
+          ? solveHurdle(base, company.adjustments, a, "exitMultiple")
+          : null,
+        entryPrice: solve ? maxEntryPrice(base, company.adjustments, a) : null,
+      };
+    }, [a, base, company.adjustments, complete, model, tab, valid]);
+  const cash = baseline.cash,
     isSaved = saved.value.includes(company.id);
   const exportModel = async () => {
     setExporting(true);
@@ -210,6 +217,7 @@ export function CompanyWorkbench({
                 assumptions={a}
                 model={model}
                 complete={complete}
+                stress={stress}
                 onEvidence={() => setTab("Sources & notes")}
               />
               <section
@@ -366,9 +374,11 @@ export function CompanyWorkbench({
                   }
                 >
                   <strong>20% EBITDA stress</strong>
-                  {stress?.firstBreach
-                    ? `Coverage first breaches ${multiple(a.coverageFloor)} in FY${stress.firstBreach}.`
-                    : `No coverage breach in the ${a.holdYears}-year modeled hold.`}
+                  {!stress
+                    ? "Withheld until the financial evidence is complete."
+                    : stress.firstBreach
+                      ? `Coverage first breaches ${multiple(a.coverageFloor)} in FY${stress.firstBreach}.`
+                      : `No coverage breach in the ${a.holdYears}-year modeled hold.`}
                   {stress && stress.fundingGap > 0
                     ? ` Additional funding needed: ${crore(stress.fundingGap)}.`
                     : ""}
@@ -377,6 +387,23 @@ export function CompanyWorkbench({
               <ValueBridge model={model} />
               <section className="work-section hurdle-section">
                 <h2>Hurdle requirements</h2>
+                {entryPrice && (
+                  <div className="entry-ceiling">
+                    <div>
+                      <strong>{multiple(entryPrice.entryMultiple, 2)}</strong>
+                      <span>Maximum entry EV / EBITDA</span>
+                    </div>
+                    <p>
+                      At a {pct(a.hurdleRate)} hurdle, the maximum enterprise
+                      value is <strong>{crore(entryPrice.entryEV)}</strong>.
+                      This is{" "}
+                      {Math.abs(entryPrice.headroom) < 0.0005
+                        ? "in line with your entry price"
+                        : `${pct(Math.abs(entryPrice.headroom))} ${entryPrice.headroom > 0 ? "above" : "below"} your entry price`}{" "}
+                      at the current exit and financing assumptions.
+                    </p>
+                  </div>
+                )}
                 <p className="section-explainer">
                   Holding everything else constant, to reach your{" "}
                   {pct(a.hurdleRate, 0)} IRR hurdle:
@@ -453,9 +480,11 @@ export function CompanyWorkbench({
                 </p>
                 <ul>
                   <li>
-                    {stress?.firstBreach
-                      ? `A 20% EBITDA decline breaks coverage in FY${stress.firstBreach}.`
-                      : "A 20% EBITDA decline passes modeled coverage. Test a deeper recession and customer losses."}
+                    {!stress
+                      ? "Resolve missing evidence before relying on a stress test."
+                      : stress.firstBreach
+                        ? `A 20% EBITDA decline breaks coverage in FY${stress.firstBreach}.`
+                        : "A 20% EBITDA decline passes modeled coverage. Test a deeper recession and customer losses."}
                   </li>
                   <li>
                     {a.exitMultiple > a.entryMultiple
@@ -499,8 +528,11 @@ export function CompanyWorkbench({
         </div>
         <AssumptionDials
           value={a}
+          model={model}
+          complete={complete}
+          baselineIrr={baseline.irr}
           onChange={setA}
-          onReset={() => setA(companyAssumptions(company))}
+          onReset={() => setA(baseline.assumptions)}
         />
       </div>
       <SourceInspector

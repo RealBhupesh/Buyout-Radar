@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { sensitivity, type Company, type Assumptions } from "@buyout/engine";
 import { pct, multiple } from "../lib/format";
-export function SensitivityGrid({
+export const SensitivityGrid = memo(function SensitivityGrid({
   company,
   assumptions,
   onChange,
@@ -97,4 +97,4 @@ export function SensitivityGrid({
       </p>
     </section>
   );
-}
+});

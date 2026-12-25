@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   companyAssumptions,
   type Assumptions,
@@ -25,19 +25,27 @@ export function ScenarioLibrary({
   onLoad: (a: Assumptions) => void;
 }) {
   const store = useStored<SavedScenario[]>(KEYS.scenarios, [], isScenarios);
-  const [name, setName] = useState(""),
+  const [open, setOpen] = useState(false),
+    [name, setName] = useState(""),
     [selected, setSelected] = useState<string[]>([]),
     [message, setMessage] = useState("");
-  const scenarios = store.value.filter((s) => s.companyId === company.id);
-  const base = companyAssumptions(company);
-  const cases = [
-    { id: "base", name: "Base case", assumptions: base },
-    ...scenarios.filter((s) => selected.includes(s.id)),
-  ];
-  const results = cases.map((s) => scenarioAnalysis(company, s.assumptions));
+  const { scenarios, base, cases, results } = useMemo(() => {
+    const scenarios = store.value.filter((s) => s.companyId === company.id);
+    const base = companyAssumptions(company);
+    const cases = [
+      { id: "base", name: "Base case", assumptions: base },
+      ...scenarios.filter((s) => selected.includes(s.id)),
+    ];
+    const results = open
+      ? cases.map((s) => scenarioAnalysis(company, s.assumptions))
+      : [];
+    return { scenarios, base, cases, results };
+  }, [company, store.value, selected, open]);
   return (
     <PanelDialog
       wide
+      open={open}
+      onOpenChange={setOpen}
       title="Scenario library"
       description="Save assumptions for this company. Comparisons recalculate against current published financials; saved scenarios are not historical return snapshots."
       trigger={<button className="button tonal">Scenarios</button>}

@@ -1,26 +1,25 @@
 "use client";
-import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { memo, useState } from "react";
 import Link from "next/link";
-import type { Research } from "../lib/research";
+import type { ScreeningRow } from "../lib/research";
 import { pct } from "../lib/format";
 import { Glyph } from "./icons";
-export function OpportunityMap({
+export const OpportunityMap = memo(function OpportunityMap({
   rows,
   hurdle,
   enabled,
 }: {
-  rows: Research[];
+  rows: ScreeningRow[];
   hurdle: number;
   enabled: boolean;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const reduce = useReducedMotion();
   const eligible = rows.filter(
     (r) => r.irr !== null && r.cash.averageConversion !== null,
   );
-  const focus = eligible.find((r) => r.company.id === hovered) ?? eligible[0];
+  const active = eligible.find((r) => r.company.id === hovered);
+  const focus = active ?? eligible[0];
   const xs = eligible.map((r) => r.cash.averageConversion!);
   const ys = eligible.map((r) => r.irr!);
   const lowX =
@@ -186,34 +185,16 @@ export function OpportunityMap({
                 onFocus={() => setHovered(r.company.id)}
                 onMouseEnter={() => setHovered(r.company.id)}
               >
-                <motion.circle
-                  initial={false}
-                  animate={{
-                    cx: x(r.cash.averageConversion ?? 0),
-                    cy: y(r.irr!),
-                    r: focus?.company.id === r.company.id ? 8 : 5,
-                  }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 130, damping: 24 }
-                  }
+                <circle
+                  cx={x(r.cash.averageConversion!)}
+                  cy={y(r.irr!)}
+                  r={focus === r ? 8 : 5}
                   fill={
                     r.irr! >= hurdle ? "var(--data-hue)" : "var(--plot-neutral)"
                   }
-                  stroke={
-                    focus?.company.id === r.company.id
-                      ? "var(--ink)"
-                      : "var(--surface)"
-                  }
-                  strokeWidth={focus?.company.id === r.company.id ? 2 : 1}
-                  opacity={
-                    hovered &&
-                    eligible.some((point) => point.company.id === hovered) &&
-                    hovered !== r.company.id
-                      ? 0.4
-                      : 0.95
-                  }
+                  stroke={focus === r ? "var(--ink)" : "var(--surface)"}
+                  strokeWidth={focus === r ? 2 : 1}
+                  opacity={active && active !== r ? 0.4 : 0.95}
                 />
                 <title>{`${r.company.name}: ${pct(r.irr)} IRR, ${pct(r.cash.averageConversion)} cash conversion`}</title>
               </a>
@@ -227,4 +208,4 @@ export function OpportunityMap({
       </div>
     </section>
   );
-}
+});
