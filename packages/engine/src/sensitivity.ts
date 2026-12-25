@@ -4,6 +4,19 @@ import { projectCashFlows } from "./projections";
 import { irr } from "./irr";
 import { MAX_VALUATION_MULTIPLE } from "./validation";
 
+function fundedIrr(
+  base: FinancialYear,
+  adjustments: Adjustment[],
+  a: Assumptions,
+) {
+  try {
+    const model = runLbo(base, adjustments, a);
+    return model.investable ? model.irr : null;
+  } catch {
+    return null;
+  }
+}
+
 // Changing only the sale price leaves financing, taxes and operating cash flows
 // unchanged. Validate and fund the schedule once for the entire range of exits.
 function exitReturns(
@@ -26,7 +39,10 @@ function exitReturns(
       return irr(flows);
     };
   } catch {
-    return () => null;
+    // At extreme scales a zero sale price can overflow the multiple-change
+    // bridge even when the requested price is finite. Check those exits in full.
+    return (exitMultiple) =>
+      fundedIrr(base, adjustments, { ...a, exitMultiple });
   }
 }
 
@@ -49,18 +65,9 @@ export function sensitivity(
         exitReturns(base, adjustments, { ...a, entryMultiple: row }),
       );
     }
-    return columns.map((col) => {
-      try {
-        const m = runLbo(base, adjustments, {
-          ...a,
-          leverage: row,
-          growthRate: col,
-        });
-        return m.investable ? m.irr : null;
-      } catch {
-        return null;
-      }
-    });
+    return columns.map((growthRate) =>
+      fundedIrr(base, adjustments, { ...a, leverage: row, growthRate }),
+    );
   });
   return { rows, columns, cells };
 }
@@ -75,14 +82,8 @@ export function solveHurdle(
   const evaluate =
     variable === "exitMultiple"
       ? exitReturns(base, adjustments, a)
-      : (growthRate: number) => {
-          try {
-            const model = runLbo(base, adjustments, { ...a, growthRate });
-            return model.investable ? model.irr : null;
-          } catch {
-            return null;
-          }
-        };
+      : (growthRate: number) =>
+          fundedIrr(base, adjustments, { ...a, growthRate });
   const upper = evaluate(high);
   if (upper === null && variable === "growthRate") {
     // Growth can make the upper case unfunded via working capital or cash

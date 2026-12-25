@@ -8,13 +8,15 @@ The acquisition refinances existing debt. Uses = (entry EV - old debt + old cash
 
 Revenue grows geometrically. Margin shifts linearly to the total margin change over the hold. Cash taxes apply to positive EBITDA less depreciation and interest. Interest uses opening debt, a conservative convention. Mandatory repayments are a fraction of initial debt, capped by remaining debt. Sweep applies after mandatory repayment. Unswept cash accumulates and can cover future shortfalls. Unfunded balances invalidate a scenario because additional equity or financing is not modeled.
 
-Exit equity is floored at zero. No interim sponsor distributions. Standard conventional cash flows have one initial negative and nonnegative subsequent flows. The IRR solver deliberately rejects multiple sign changes. For a single terminal distribution, the annualized MOIC formula agrees with IRR.
+Exit equity is floored at zero. The model pays the sponsor only at exit, so IRR is `MOIC^(1 / hold years) − 1`. A total loss gives an IRR of −100%. The general IRR solver uses bisection for interim distributions and rejects cash flows with multiple sign changes.
 
 The bridge is EBITDA growth at entry multiple, multiple change on exit EBITDA, net debt reduction including retained cash, and negative transaction fees. If terminal equity is underwater the equity floor must be identified separately from true debt repayment. The engine identities and export regressions enforce reconciliation.
 
 A 20% EBITDA stress is a parallel annual EBITDA shock with fixed opening acquisition debt, recalculated taxes, debt repayments and cash. It reports first coverage breach and funding shortfall separately. No claim is made about legal covenant definitions.
 
-Sensitivity cells recalculate the full engine. Reverse solving is bounded and holds all other assumptions constant. An unreachable hurdle returns no result. The workbook contains ten years and selects exit by hold years; changing a browser assumption produces a new workbook. Sensitivities are labeled snapshots; they are not Excel data tables.
+The operating sensitivity grid recalculates the forecast for each combination of leverage and growth. In the multiples grid, each entry price has one financing and operating schedule. Changing only the sale price affects exit equity and sponsor returns, so the grid and the exit hurdle calculation can reuse that schedule. If the reference sale overflows the value bridge, the engine checks each requested price independently. Invalid and unfunded cases show no return.
+
+Reverse solving is bounded and holds all other assumptions constant. An unreachable hurdle returns no result. The workbook contains ten years and selects exit by hold years. Changing a browser assumption produces a new workbook. The sensitivity tables in the workbook show snapshots of the selected scenario.
 
 Defaults follow the supplied plan and are not independently validated Indian financing or tax advice. No financing offer, take-private feasibility or investment recommendation is implied.
 

@@ -137,6 +137,32 @@ describe("independent finance identities", () => {
     expect(solve({ capexRate: 0.8 })).toBeNull();
     expect(solve({ holdYears: 0 })).toBeNull();
   });
+  it("checks each sale independently when a zero exit overflows the value bridge", () => {
+    const scaled = { ...base, revenue: 1e306, ebitda: 1e306 };
+    const a = {
+      ...DEFAULT_ASSUMPTIONS,
+      leverage: 0,
+      entryMultiple: 100,
+      exitMultiple: 50,
+      growthRate: 1,
+      holdYears: 1,
+      feesRate: 0,
+      hurdleRate: -0.6,
+    };
+    expect(() => runLbo(scaled, [], { ...a, exitMultiple: 0 })).toThrow(
+      /Nonfinite transaction/,
+    );
+    const center = runLbo(scaled, [], a);
+    expect(center.investable).toBe(true);
+    const grid = sensitivity(scaled, [], a, "multiples");
+    expect(grid.cells[2][2]).toBe(center.irr);
+    expect(grid.cells[3][2]).toBeNull(); // Entry above the supported limit.
+    const exitMultiple = solveHurdle(scaled, [], a, "exitMultiple");
+    expect(exitMultiple).not.toBeNull();
+    const check = runLbo(scaled, [], { ...a, exitMultiple: exitMultiple! });
+    expect(check.irr).toBeGreaterThanOrEqual(a.hurdleRate);
+    expect(check.irr).toBeCloseTo(a.hurdleRate, 10);
+  });
   it("computes FCF from the increase in working capital", () => {
     const previous = { ...base, year: 2025, receivables: 100 };
     expect(cashMetrics([previous, base]).years[1].freeCashFlow).toBe(100);
