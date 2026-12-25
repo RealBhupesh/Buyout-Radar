@@ -17,6 +17,7 @@ export function CompanyTable({
   onCompare,
   showWorkflow = false,
   hurdleDiscounts,
+  precedentMedian = null,
 }: {
   rows: ResearchRow[];
   buyBox: BuyBox;
@@ -27,6 +28,8 @@ export function CompanyTable({
   showWorkflow?: boolean;
   /** Hurdle equity value / market value - 1, by company id. */
   hurdleDiscounts?: Map<string, number | null>;
+  /** Median disclosed EV / EBITDA of precedent control deals, for reference. */
+  precedentMedian?: number | null;
 }) {
   const [limit, setLimit] = useState(12);
   if (!rows.length)
@@ -56,7 +59,14 @@ export function CompanyTable({
               </th>
               <th scope="col">Company</th>
               <th scope="col">Market cap</th>
-              <th scope="col">Entry EV / EBITDA</th>
+              <th scope="col">
+                Entry EV / EBITDA
+                {precedentMedian !== null && (
+                  <span className="th-note">
+                    precedent median {multiple(precedentMedian)}
+                  </span>
+                )}
+              </th>
               <th scope="col">Cash conversion</th>
               <th scope="col">Model IRR</th>
               {hurdleDiscounts && (
@@ -99,7 +109,22 @@ export function CompanyTable({
                   </div>
                 </td>
                 <td>{crore(r.company.marketCap)}</td>
-                <td>{multiple(r.assumptions.entryMultiple)}</td>
+                <td
+                  className={
+                    precedentMedian !== null &&
+                    r.assumptions.entryMultiple > precedentMedian
+                      ? "above-precedent"
+                      : undefined
+                  }
+                  title={
+                    precedentMedian !== null &&
+                    r.assumptions.entryMultiple > precedentMedian
+                      ? "Above the median of disclosed precedent control deals"
+                      : undefined
+                  }
+                >
+                  {multiple(r.assumptions.entryMultiple)}
+                </td>
                 <td>
                   <div className="conversion-cell">
                     <span>{pct(r.cash.averageConversion, 0)}</span>

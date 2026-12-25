@@ -33,12 +33,17 @@ import { researchWorkload, screenPilotResearch } from "../lib/analyst";
 import { PILOT_COMPANIES } from "../lib/pilot";
 import { PilotShortlist } from "./pilot-shortlist";
 import { SourcingFunnel } from "./funnel";
+import precedents from "../data/precedents.json";
+import { precedentSummary, type Precedent } from "../lib/precedents";
 import {
   DEFAULT_FUNNEL,
   FUNNEL_KEY,
   funnelCriteria,
   isFunnelSettings,
 } from "../lib/funnel";
+const PRECEDENT_MEDIAN = precedentSummary(
+  precedents as Precedent[],
+).medianEvEbitda;
 export function Radar({
   research,
   savedOnly = false,
@@ -517,6 +522,7 @@ export function Radar({
             <CompanyTable
               rows={visible}
               hurdleDiscounts={hurdleDiscounts}
+              precedentMedian={PRECEDENT_MEDIAN}
               selected={selected}
               onCompare={(id) =>
                 setSelected((p) =>

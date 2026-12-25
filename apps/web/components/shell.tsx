@@ -11,6 +11,7 @@ const destinations = [
   { href: "/", label: "Opportunity radar" },
   { href: "/signals", label: "Sourcing signals" },
   { href: "/signals/inbox", label: "Sourcing inbox" },
+  { href: "/precedents", label: "Precedent deals" },
   { href: "/pilot", label: "Filing pilot" },
   { href: "/watchlist", label: "Saved research" },
   { href: "/methodology", label: "Methodology" },
