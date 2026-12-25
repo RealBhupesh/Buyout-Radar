@@ -4,6 +4,16 @@ import type { Adjustment, Assumptions, FinancialYear } from "./types";
 const ASSUMPTION_FIELDS = Object.keys(
   DEFAULT_ASSUMPTIONS,
 ) as (keyof Assumptions)[];
+const UNIT_RATE_FIELDS = [
+  "interestRate",
+  "taxRate",
+  "cashSweep",
+  "feesRate",
+  "capexRate",
+  "depreciationRate",
+  "workingCapitalRate",
+  "amortizationRate",
+] as const satisfies readonly (keyof Assumptions)[];
 const FINANCIAL_FIELDS = [
   "year",
   "revenue",
@@ -33,16 +43,7 @@ export function validateAssumptions(a: Assumptions): string[] {
   for (const k of ASSUMPTION_FIELDS)
     if (!Object.hasOwn(a, k) || !Number.isFinite(a[k]))
       errors.push(k + " must be finite");
-  for (const k of [
-    "interestRate",
-    "taxRate",
-    "cashSweep",
-    "feesRate",
-    "capexRate",
-    "depreciationRate",
-    "workingCapitalRate",
-    "amortizationRate",
-  ] as const)
+  for (const k of UNIT_RATE_FIELDS)
     if (a[k] < 0 || a[k] > 1) errors.push(`${k} must be between 0 and 1`);
   if (a.interestRate <= 0) errors.push("Interest rate must be positive");
   if (

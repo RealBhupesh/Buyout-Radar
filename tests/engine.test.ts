@@ -158,8 +158,8 @@ describe("bounded financed growth-hurdle fallback", () => {
     const exemplar = runLbo(base, [], DEFAULT_ASSUMPTIONS);
     const observed: number[] = [];
     const spy = vi
-      .spyOn(lbo, "runLbo")
-      .mockImplementation((_base, _adjustments, a) => {
+      .spyOn(lbo, "transact")
+      .mockImplementation((_base, _entryEbitda, a) => {
         observed.push(a.growthRate);
         const irr = returnsAt(a.growthRate);
         return { ...exemplar, investable: irr !== null, irr };

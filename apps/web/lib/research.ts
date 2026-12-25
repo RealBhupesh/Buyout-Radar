@@ -64,6 +64,56 @@ export function analyze(company: Company) {
   };
 }
 export type Research = ReturnType<typeof analyze>;
+
+/** The part of a company's analysis that screens, tables and exports display. */
+export interface ResearchRow {
+  company: Pick<
+    Company,
+    | "id"
+    | "name"
+    | "ticker"
+    | "sector"
+    | "marketCap"
+    | "promoterPct"
+    | "pledgedPct"
+    | "dataKind"
+  >;
+  assumptions: { entryMultiple: number };
+  latest: { year: number; revenue: number; pat: number } | null;
+  cash: { averageConversion: number | null };
+  valid: boolean;
+  status: Research["status"];
+  irr: number | null;
+}
+/**
+ * Analyzes on the server and drops statements, sources and projections, so a
+ * list page does not send every company's evidence ledger to the browser.
+ */
+export function researchRow(company: Company): ResearchRow {
+  const { assumptions, latest, cash, valid, status, irr } = analyze(company);
+  const { id, name, ticker, sector, marketCap, promoterPct, pledgedPct } =
+    company;
+  return {
+    company: {
+      id,
+      name,
+      ticker,
+      sector,
+      marketCap,
+      promoterPct,
+      pledgedPct,
+      dataKind: company.dataKind,
+    },
+    assumptions: { entryMultiple: assumptions.entryMultiple },
+    latest: latest
+      ? { year: latest.year, revenue: latest.revenue, pat: latest.pat }
+      : null,
+    cash: { averageConversion: cash.averageConversion },
+    valid,
+    status,
+    irr,
+  };
+}
 export interface BuyBox {
   search: string;
   sector: string;
@@ -86,7 +136,7 @@ export const DEFAULT_BUY_BOX: BuyBox = {
   onlyQualified: false,
   sort: "irr",
 };
-export function inBuyBox(r: Research, b: BuyBox) {
+export function inBuyBox(r: ResearchRow, b: BuyBox) {
   return (
     r.valid &&
     r.irr !== null &&
@@ -97,7 +147,11 @@ export function inBuyBox(r: Research, b: BuyBox) {
     r.company.marketCap <= b.maxCap
   );
 }
-export function screen(rows: Research[], b: BuyBox, watchIds?: string[]) {
+export function screen<Row extends ResearchRow>(
+  rows: Row[],
+  b: BuyBox,
+  watchIds?: string[],
+) {
   return rows
     .filter(
       (r) =>

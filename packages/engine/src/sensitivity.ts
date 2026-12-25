@@ -1,6 +1,33 @@
 import type { Adjustment, Assumptions, FinancialYear } from "./types";
-import { runLbo } from "./lbo";
+import { entryEbitdaOf, runLbo, transact } from "./lbo";
 import { projectCashFlows } from "./projections";
+import { validateAssumptions, validateLboInputs } from "./validation";
+
+/**
+ * Funded IRR for trial assumptions, or null when unfunded or invalid. Base
+ * financials and evidence are checked once, not again for every trial.
+ */
+function trialIrr(
+  base: FinancialYear,
+  adjustments: Adjustment[],
+  valid: Assumptions,
+): ((trial: Assumptions) => number | null) | null {
+  if (validateLboInputs(base, adjustments, valid).length) return null;
+  let entryEbitda: number;
+  try {
+    entryEbitda = entryEbitdaOf(base, adjustments);
+  } catch {
+    return null;
+  }
+  return (trial) => {
+    try {
+      const m = transact(base, entryEbitda, trial);
+      return m.investable ? m.irr : null;
+    } catch {
+      return null;
+    }
+  };
+}
 export function sensitivity(
   base: FinancialYear,
   adjustments: Adjustment[],
@@ -14,20 +41,23 @@ export function sensitivity(
   const columns = offsets.map((n) =>
     kind === "multiples" ? a.exitMultiple + n : a.growthRate + n * 0.02,
   );
-  const cells = rows.map((row) =>
+  const scenarios = rows.map((row) =>
     columns.map((col) => {
-      try {
-        const m = runLbo(base, adjustments, {
-          ...a,
-          ...(kind === "multiples"
-            ? { entryMultiple: row, exitMultiple: col }
-            : { leverage: row, growthRate: col }),
-        });
-        return m.investable ? m.irr : null;
-      } catch {
-        return null;
-      }
+      const trial = {
+        ...a,
+        ...(kind === "multiples"
+          ? { entryMultiple: row, exitMultiple: col }
+          : { leverage: row, growthRate: col }),
+      };
+      return validateAssumptions(trial).length ? null : trial;
     }),
+  );
+  // Any valid cell establishes the shared inputs; the others differ only in
+  // assumptions that were just checked.
+  const valid = scenarios.flat().find((trial) => trial !== null);
+  const evaluate = valid ? trialIrr(base, adjustments, valid) : null;
+  const cells = scenarios.map((row) =>
+    row.map((trial) => (trial && evaluate ? evaluate(trial) : null)),
   );
   return { rows, columns, cells };
 }
@@ -39,13 +69,14 @@ export function solveHurdle(
 ): number | null {
   let low = variable === "growthRate" ? -0.5 : 0,
     high = variable === "growthRate" ? 0.5 : 30;
+  // Every value inside the search range is a valid assumption, so checking one
+  // endpoint covers all trials.
+  const trial = { ...a, [variable]: high };
+  const irrOf = trialIrr(base, adjustments, trial);
+  if (!irrOf) return null;
   const evaluate = (v: number) => {
-    try {
-      const m = runLbo(base, adjustments, { ...a, [variable]: v });
-      return m.investable ? m.irr : null;
-    } catch {
-      return null;
-    }
+    trial[variable] = v;
+    return irrOf(trial);
   };
   const upper = evaluate(high);
   if (upper === null && variable === "growthRate") {
@@ -82,9 +113,24 @@ export function solveHurdle(
   if (upper === null || upper < a.hurdleRate) return null;
   const lower = evaluate(low);
   if (lower !== null && lower >= a.hurdleRate) return low;
+  if (variable === "exitMultiple") {
+    // The operating forecast does not depend on the exit price, so exit equity
+    // is linear in the multiple and the requirement is exact.
+    const m = transact(base, entryEbitdaOf(base, adjustments), {
+      ...a,
+      exitMultiple: high,
+    });
+    const required = m.sponsorEquity * (1 + a.hurdleRate) ** a.holdYears;
+    const exitEbitda = m.exitEV / high;
+    return Math.min(
+      high,
+      Math.max(low, high - (m.exitEquity - required) / exitEbitda),
+    );
+  }
   for (let i = 0; i < 90; i++) {
-    const mid = (low + high) / 2,
-      r = evaluate(mid);
+    const mid = (low + high) / 2;
+    if (mid === low || mid === high) break; // No representable value between.
+    const r = evaluate(mid);
     if (r === null || r < a.hurdleRate) low = mid;
     else high = mid;
   }
