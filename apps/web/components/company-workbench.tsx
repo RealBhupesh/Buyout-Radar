@@ -384,7 +384,7 @@ export function CompanyWorkbench({
                     : ""}
                 </p>
               </section>
-              <ValueBridge model={model} />
+              {valid && <ValueBridge model={model} />}
               <section className="work-section hurdle-section">
                 <h2>Hurdle requirements</h2>
                 {entryPrice && (

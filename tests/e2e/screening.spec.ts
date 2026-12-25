@@ -115,6 +115,8 @@ test("mobile ranking, live returns and entry price stay visible without horizont
     name: "Live assumption feedback",
   });
   await expect(feedback).toContainText("18.2%");
+  const bridge = page.getByRole("heading", { name: "Equity value bridge" });
+  await expect(bridge).toBeVisible();
   await expect(page.getByText("Maximum entry EV / EBITDA")).toBeVisible();
   await page
     .getByRole("slider", { name: "Revenue growth", exact: true })
@@ -128,9 +130,11 @@ test("mobile ranking, live returns and entry price stay visible without horizont
     .getByRole("spinbutton", { name: "Capex / revenue (%)" })
     .fill("40");
   await expect(feedback).toContainText("Funding shortfall");
+  await expect(bridge).toHaveCount(0);
   await expect(feedback).not.toContainText("MOIC");
   await expect(page.getByText("Maximum entry EV / EBITDA")).toHaveCount(0);
   await page.goto("/company/demo-18");
   await expect(feedback).toContainText("Incomplete evidence");
+  await expect(bridge).toHaveCount(0);
   await expect(feedback).not.toContainText("MOIC");
 });

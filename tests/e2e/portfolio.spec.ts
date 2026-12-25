@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { DEFAULT_BUY_BOX } from "../../apps/web/lib/research";
 
 const simulateOutage = process.env.PLAYWRIGHT_DB_OUTAGE === "1";
 async function expectNoPageOverflow(page: Page) {
@@ -90,13 +91,17 @@ test("saved pilot and all local notes remain backed up while screening is down",
 }) => {
   test.skip(!simulateOutage, "Requires offline database mode");
   await page.goto("/");
-  await page.evaluate(() => {
-    localStorage.setItem("buyout:saved:v1", JSON.stringify(["demo-01"]));
-    localStorage.setItem(
-      "buyout:note:demo-01:v1",
-      JSON.stringify("Synthetic offline test note"),
-    );
-  });
+  await page.evaluate(
+    (box) => {
+      localStorage.setItem("buyout:buybox:v1", JSON.stringify(box));
+      localStorage.setItem("buyout:saved:v1", JSON.stringify(["demo-01"]));
+      localStorage.setItem(
+        "buyout:note:demo-01:v1",
+        JSON.stringify("Synthetic offline test note"),
+      );
+    },
+    { ...DEFAULT_BUY_BOX, readiness: "unfunded" },
+  );
   await page.getByRole("link", { name: "Open Shanthi Gears dossier" }).click();
   await page
     .getByRole("button", { name: "Save research", exact: true })
@@ -104,6 +109,9 @@ test("saved pilot and all local notes remain backed up while screening is down",
   await page.getByRole("link", { name: "Saved research", exact: true }).click();
   await expect(
     page.getByText("Showing saved pilot profiles only"),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Model status filtering is paused/),
   ).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Saved filing pilot" }),
@@ -116,6 +124,7 @@ test("saved pilot and all local notes remain backed up while screening is down",
   expect(content).toContain("demo-01");
   expect(content).toContain("Synthetic offline test note");
   expect(content).toContain("pilot-shanthi-gears");
+  expect(content).toContain("unfunded");
 });
 
 test("first input waits for browser hydration instead of losing a selection", async ({

@@ -37,6 +37,13 @@ const readinessOptions = [
   ["incomplete", "Incomplete evidence"],
 ] as const;
 
+function focusSearch(input: HTMLInputElement | null) {
+  if (!input || input.disabled) return;
+  input.focus({ preventScroll: true });
+  input.select();
+  input.scrollIntoView({ block: "start", behavior: "instant" });
+}
+
 function describeUniverse(research: ScreeningRow[]) {
   const counts = { complete: 0, unfunded: 0, incomplete: 0 };
   const sectors = new Set<string>();
@@ -105,7 +112,9 @@ export function Radar({
     ? screenPilotResearch(
         PILOT_COMPANIES,
         saved.value,
-        box.value,
+        screeningUnavailable
+          ? { ...box.value, readiness: undefined }
+          : box.value,
         workflows.value,
         stage,
         dueFilter,
@@ -138,8 +147,7 @@ export function Radar({
         !document.querySelector('[role="dialog"]')
       ) {
         e.preventDefault();
-        searchRef.current?.focus();
-        searchRef.current?.select();
+        focusSearch(searchRef.current);
       }
     };
     window.addEventListener("keydown", handler);
@@ -191,7 +199,7 @@ export function Radar({
               <button
                 type="button"
                 disabled={!box.ready}
-                onClick={() => searchRef.current?.focus()}
+                onClick={() => focusSearch(searchRef.current)}
               >
                 <Glyph name="search" size={15} /> Find a company
               </button>
@@ -214,6 +222,8 @@ export function Radar({
           <p>
             The screening database is unavailable. Your other saved IDs, notes
             and workflows are still in this browser and included in backups.
+            {box.value.readiness &&
+              " Model status filtering is paused until screening returns."}
           </p>
         </div>
       )}
@@ -394,7 +404,7 @@ export function Radar({
                 ? screeningUnavailable
                   ? `${workload.saved} saved pilot profiles available`
                   : `${rows.length + pilotRows.length} of ${workload.saved} saved in this browser`
-                : `${rows.length} companies in this view`}
+                : `${rows.length} ${rows.length === 1 ? "company" : "companies"} in this view`}
             </p>
           </div>
           <label className="qualified-toggle">

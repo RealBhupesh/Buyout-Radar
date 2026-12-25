@@ -26,10 +26,17 @@ function ScreeningDetails({
   const checks = buyBoxChecks(row, box);
   const { company, model } = row;
   const criteria = [
-    ["Model IRR", pct(row.irr), `At least ${pct(box.minIrr)}`, checks.irr],
+    [
+      "Model IRR",
+      row.valid && row.irr !== null ? pct(row.irr) : null,
+      `At least ${pct(box.minIrr)}`,
+      checks.irr,
+    ],
     [
       "Cash conversion",
-      pct(row.cash.averageConversion),
+      row.cash.averageConversion === null
+        ? null
+        : pct(row.cash.averageConversion),
       `At least ${pct(box.minConversion)}`,
       checks.conversion,
     ],
@@ -73,13 +80,9 @@ function ScreeningDetails({
               <span>{threshold}</span>
             </dt>
             <dd>
-              {value}
+              {value ?? "Unavailable"}
               <span data-passed={passes}>
-                {passes
-                  ? "Meets"
-                  : value === "Unavailable"
-                    ? "Withheld"
-                    : "Outside"}
+                {passes ? "Meets" : value === null ? "Withheld" : "Outside"}
               </span>
             </dd>
           </div>
@@ -234,14 +237,16 @@ export function CompanyTable({
       )}
       <div className="table-bottom">
         <span>
-          Showing {Math.min(limit, rows.length)} of {rows.length} companies
+          Showing {Math.min(limit, rows.length)} of {rows.length}{" "}
+          {rows.length === 1 ? "company" : "companies"}
         </span>
         {limit < rows.length && (
           <button
             className="text-button"
             onClick={() => setLimit((n) => n + 12)}
           >
-            Show 12 more <Glyph name="plus" size={14} />
+            Show {Math.min(12, rows.length - limit)} more{" "}
+            <Glyph name="plus" size={14} />
           </button>
         )}
         <span>INR crore · Five-year hold</span>

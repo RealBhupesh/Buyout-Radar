@@ -91,7 +91,7 @@ export const OpportunityMap = memo(function OpportunityMap({
           </label>
           <button
             aria-pressed={expanded}
-            disabled={!enabled}
+            disabled={!enabled || !eligible.length}
             onClick={() => setExpanded((v) => !v)}
           >
             Expand clustered points
