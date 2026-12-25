@@ -1,4 +1,13 @@
 import type { Assumptions, FinancialYear, Projection } from "./types";
+
+// Check amounts as the row is built. This avoids allocating a second array
+// of all its fields for every year of every sensitivity and downside probe.
+function finite<T extends number | null>(value: T): T {
+  if (value !== null && !Number.isFinite(value))
+    throw new Error("Nonfinite forecast result; check input scale");
+  return value;
+}
+
 export function projectCashFlows(
   base: FinancialYear,
   entryEbitda: number,
@@ -35,33 +44,28 @@ export function projectCashFlows(
     cash = Math.max(0, cash - shortfall) + Math.max(0, afterMandatory - sweep);
     const closingDebt = Math.max(0, debt - mandatory - sweep);
     const debtService = interest + mandatory;
-    const projection: Projection = {
-      year: base.year + year,
-      revenue,
-      ebitda,
-      depreciation,
-      interest,
-      tax,
-      capex,
-      deltaWC,
-      freeCashFlow,
-      openingDebt: debt,
-      mandatory,
-      sweep,
-      closingDebt,
-      cash,
-      fundingGap,
-      coverage: interest > 0 ? ebitda / interest : null,
-      netLeverage: ebitda > 0 ? (closingDebt - cash) / ebitda : null,
-      dscr: debtService > 0 ? (freeCashFlow + interest) / debtService : null,
-    };
-    if (
-      Object.values(projection).some(
-        (value) => value !== null && !Number.isFinite(value),
-      )
-    )
-      throw new Error("Nonfinite forecast result; check input scale");
-    projections.push(projection);
+    projections.push({
+      year: finite(base.year + year),
+      revenue: finite(revenue),
+      ebitda: finite(ebitda),
+      depreciation: finite(depreciation),
+      interest: finite(interest),
+      tax: finite(tax),
+      capex: finite(capex),
+      deltaWC: finite(deltaWC),
+      freeCashFlow: finite(freeCashFlow),
+      openingDebt: finite(debt),
+      mandatory: finite(mandatory),
+      sweep: finite(sweep),
+      closingDebt: finite(closingDebt),
+      cash: finite(cash),
+      fundingGap: finite(fundingGap),
+      coverage: finite(interest > 0 ? ebitda / interest : null),
+      netLeverage: finite(ebitda > 0 ? (closingDebt - cash) / ebitda : null),
+      dscr: finite(
+        debtService > 0 ? (freeCashFlow + interest) / debtService : null,
+      ),
+    });
     debt = closingDebt;
     prevRevenue = revenue;
   }

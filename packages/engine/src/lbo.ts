@@ -9,6 +9,16 @@ import { normalizedEbitda } from "./earnings";
 import { debtCapacity } from "./debt";
 import { irr } from "./irr";
 import { validateLboInputs } from "./validation";
+
+function hasNonfiniteNumber<T extends object>(record: T) {
+  for (const key in record) {
+    if (!Object.hasOwn(record, key)) continue;
+    const value = record[key];
+    if (typeof value === "number" && !Number.isFinite(value)) return true;
+  }
+  return false;
+}
+
 export function runLbo(
   base: FinancialYear,
   adjustments: Adjustment[],
@@ -74,12 +84,7 @@ export function runLbo(
       total: exitEquity - sponsorEquity,
     },
   };
-  const { projections: _, bridge, ...transaction } = model;
-  if (
-    [...Object.values(transaction), ...Object.values(bridge)].some(
-      (value) => typeof value === "number" && !Number.isFinite(value),
-    )
-  )
+  if (hasNonfiniteNumber(model) || hasNonfiniteNumber(model.bridge))
     throw new Error("Nonfinite transaction result; check input scale");
   return model;
 }

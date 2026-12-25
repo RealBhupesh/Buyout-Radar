@@ -117,4 +117,16 @@ describe("deterministic LBO input and output boundary", () => {
     expect(model.irr).toBeNull();
     expect(model.moic).toBeNull();
   });
+
+  it("distinguishes absent debt ratios from overflowing ones", () => {
+    const unlevered = runLbo(base, [], { ...assumptions, leverage: 0 });
+    for (const year of unlevered.projections) {
+      expect(year.coverage).toBeNull();
+      expect(year.dscr).toBeNull();
+    }
+    // Positive interest rounds to a tiny finite amount, but coverage overflows.
+    expect(() =>
+      runLbo(base, [], { ...assumptions, interestRate: 1e-310 }),
+    ).toThrow(/Nonfinite forecast/);
+  });
 });
