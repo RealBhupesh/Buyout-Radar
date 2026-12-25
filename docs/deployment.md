@@ -34,6 +34,8 @@ In Supabase mode each server process reuses a successful company read for up to 
 
 Set `RESEARCH_CACHE_SECONDS` to change the limit (maximum 300). `0` or an invalid value turns the cache off. Processes do not share a cache, so two requests can briefly see different versions, and a cold start always reads the database. Demo mode does not use it.
 
+Separately, pointing at, focusing or touching a company link loads that page before the click. The browser can reuse that copy for up to 30 seconds (`staleTimes.static` in `apps/web/next.config.ts`), on top of the server limit above. A reload always asks the server.
+
 ## Recovery
 
 A DB outage produces a labelled limited state on the home and saved-research pages, never sample results substituted for the configured database. Retry the page after the database recovers. Revert a code regression with a normal Git revert, test, then push. For emergency traffic rollback, use Vercel's prior ready deployment. Data migrations are additive; take a backup before any future destructive schema change.

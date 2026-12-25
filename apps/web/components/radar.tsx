@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { IntentLink } from "./intent-link";
 import {
   DEFAULT_BUY_BOX,
   inBuyBox,
@@ -415,12 +416,12 @@ export function Radar({
             <div className="comparison-selection">
               <span>{selected.length} / 4 selected</span>
               {selected.length >= 2 ? (
-                <Link
+                <IntentLink
                   className="button primary"
                   href={`/compare?ids=${selected.map(encodeURIComponent).join(",")}`}
                 >
                   Compare companies
-                </Link>
+                </IntentLink>
               ) : (
                 <span className="fine-print">
                   Select 2–4 companies to compare

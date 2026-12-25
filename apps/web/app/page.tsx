@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "../components/intent-link";
 import { FeaturedDossier } from "../components/featured-dossier";
 import { Radar } from "../components/radar";
 import { getScreeningUniverse } from "../lib/repository";
@@ -47,9 +47,9 @@ export default async function Page() {
               Retry screening
             </button>
           </form>
-          <Link className="text-button" href="/watchlist">
+          <IntentLink className="text-button" href="/watchlist">
             Open saved research
-          </Link>
+          </IntentLink>
         </div>
       </section>
       <FeaturedDossier />

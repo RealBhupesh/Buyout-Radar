@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { IntentLink } from "./intent-link";
 import type { ResearchRow } from "../lib/research";
 import { pct } from "../lib/format";
 import { Glyph } from "./icons";
@@ -52,10 +53,10 @@ export function OpportunityMap({
           {focus ? (
             <>
               <span>{focus.company.sector}</span>
-              <Link href={`/company/${focus.company.id}`}>
+              <IntentLink href={`/company/${focus.company.id}`}>
                 {focus.company.name}
                 <Glyph name="arrow" size={18} />
-              </Link>
+              </IntentLink>
               <div>
                 <strong>{pct(focus.irr)}</strong>
                 <span>5-year model IRR</span>
@@ -177,7 +178,8 @@ export function OpportunityMap({
               Model IRR
             </text>
             {eligible.map((r) => (
-              <a
+              <Link
+                prefetch={false}
                 key={r.company.id}
                 href={`/company/${r.company.id}`}
                 aria-label={`${r.company.name}, IRR ${pct(r.irr)}`}
@@ -206,7 +208,7 @@ export function OpportunityMap({
                   }
                 />
                 <title>{`${r.company.name}: ${pct(r.irr)} IRR, ${pct(r.cash.averageConversion)} cash conversion`}</title>
-              </a>
+              </Link>
             ))}
           </svg>
         </div>

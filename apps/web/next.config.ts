@@ -3,6 +3,9 @@ const config: NextConfig = {
   transpilePackages: ["@buyout/engine", "@buyout/excel"],
   serverExternalPackages: ["exceljs"],
   poweredByHeader: false,
+  // A page loaded ahead of a click is reusable for 30 seconds, not Next's five
+  // minutes, so research opened from a link stays close to the database.
+  experimental: { staleTimes: { static: 30 } },
   async headers() {
     return [
       {

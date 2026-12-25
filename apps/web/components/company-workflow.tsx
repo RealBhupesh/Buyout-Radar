@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { IntentLink } from "./intent-link";
 import { useStored } from "../lib/storage";
 import {
   KEYS,
@@ -60,7 +60,7 @@ export function CompanyWorkflowSummary({
         </select>
       </label>
       {a && (
-        <Link
+        <IntentLink
           className={
             a.dueDate && a.dueDate < localDate()
               ? "due-overdue"
@@ -70,7 +70,7 @@ export function CompanyWorkflowSummary({
         >
           {a.text}
           {a.dueDate && <span>Due {a.dueDate}</span>}
-        </Link>
+        </IntentLink>
       )}
       {w.error && (
         <span role="status" className="error-text">

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "../../components/intent-link";
 import { getCompaniesById } from "../../lib/repository";
 import { comparisonIds } from "../../lib/workflow";
 import { CompanyComparison } from "../../components/company-comparison";
@@ -29,9 +29,9 @@ export default async function ComparePage({
             financials.
           </p>
         </div>
-        <Link className="button tonal" href="/">
+        <IntentLink className="button tonal" href="/">
           Back to Radar
-        </Link>
+        </IntentLink>
       </header>
       {notices.map((n) => (
         <p key={n} role="status" className="data-notice">

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { IntentLink } from "./intent-link";
 import type { Company } from "@buyout/engine";
 import { analyze } from "../lib/research";
 import { scenarioAnalysis } from "../lib/workflow";
@@ -90,7 +90,7 @@ export function CompanyComparison({ companies }: { companies: Company[] }) {
               <th scope="col">Measure</th>
               {companies.map((c) => (
                 <th key={c.id} scope="col">
-                  <Link href={`/company/${c.id}`}>{c.name}</Link>
+                  <IntentLink href={`/company/${c.id}`}>{c.name}</IntentLink>
                   <span>{c.ticker}</span>
                 </th>
               ))}
