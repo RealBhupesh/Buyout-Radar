@@ -47,6 +47,7 @@ Playwright needs `npx playwright install chromium` once. Tests start a dedicated
 - `apps/web`: Next.js research UI, public read-only model/export APIs, source inspection.
 - `packages/engine`: Pure finance functions, no web, database or AI dependencies. Includes the LBO, exit-year returns, hurdle price, downside headroom, take-private structuring and a screening score.
 - `packages/excel`: Eight-sheet Excel model with editable assumptions and provenance.
+- `packages/mcp`: Read-only MCP server over the real universe, funnel, LBO engine and precedent deals.
 - `pipeline/ingest`: Explicit filing manifests, XBRL parser, validation, atomic writer.
 - `pipeline/ai`: Groq dual extraction, quote checks, judging, cache and review routing.
 - `pipeline/eval`: Synthetic verifier fixtures and a reusable precision/recall scorer.
@@ -109,6 +110,8 @@ The default examples are fictional. The disagreement example intentionally retur
 The CLI checks local issuer-PDF bytes. MCP reads bundled filing observations and replays synthetic review fixtures without re-verifying issuer PDFs.
 
 See the [evidence workflow](docs/research-agent.md) and [read-only MCP tools](docs/mcp.md) for terminal and host setup.
+
+A second MCP server lets Claude or any MCP client query the real universe directly: list the 9 companies, run the sourcing funnel with your own thresholds, model a take-private LBO with changed assumptions, and pull every figure's cited page or the precedent deals. Opening the repo in Claude Code loads it from `.mcp.json`; other hosts launch `node packages/mcp/bin.mjs` ([setup](docs/mcp.md#universe-funnel-and-lbo-server)).
 
 Create and review a [pinned evidence receipt](docs/research-evidence-comparison.md) to detect source or fiscal-year drift before model use. The reviewer reports what was matched and why the historical inputs are blocked; it does not infer a complete underwriting model from two metrics.
 

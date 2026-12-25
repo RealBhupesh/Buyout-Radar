@@ -64,3 +64,45 @@ malformed IDs and fields, and the workflow's answer, review and abstention.
 The test server is denied network, file writes and process spawning. Tool results
 are historical research or fictional examples, not live prices, audited returns,
 or investment recommendations.
+
+## Universe, funnel and LBO server
+
+A second local server, `packages/mcp`, exposes the real Radar universe and the
+engine behind the web app: the 9 published companies, the sourcing funnel, the
+LBO model and the sourced precedent deals. Its tools are prefixed `radar_`, so
+both servers can be installed side by side. It is installed by the root
+`npm ci` and launched with Node directly (it loads the TypeScript engine
+through tsx in-process):
+
+```json
+{
+  "mcpServers": {
+    "buyout-radar-universe": {
+      "command": "node",
+      "args": ["/absolute/path/to/Buyout-Radar/packages/mcp/bin.mjs"]
+    }
+  }
+}
+```
+
+Claude Code picks it up from the checked-in `.mcp.json` when opened in the repo.
+`npm run mcp` starts it by hand.
+
+| Tool                    | Example input                                               | What it returns                                                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `radar_list_companies`  | `{"sector":"Industrials"}`                                  | Each published company: market value, latest revenue, normalized EBITDA, base-case IRR, fit score, verdict and the funnel stage it leaves at.                   |
+| `radar_get_company`     | `{"company":"MAYURUNIQ"}`                                   | Five years of reported financials, adjustments, open issues, the base take-private model, the hurdle price, and every cited document with field, year and page. |
+| `radar_screen_funnel`   | `{"max_discount_to_market":0.3}`                            | Where each company leaves the six tests and why, under default or overridden thresholds.                                                                        |
+| `radar_model_lbo`       | `{"company":"MAYURUNIQ","assumptions":{"entryMultiple":9}}` | Entry, funding, exit, IRR, MOIC, hurdle price and a 5×5 entry/exit-multiple IRR grid; projections on request. Unknown or invalid assumptions are rejected.      |
+| `radar_list_precedents` | `{"sector":"Auto components"}`                              | Sourced Indian control deals with primary-source links; undisclosed values stay null.                                                                           |
+| `radar_universe_report` | `{}`                                                        | Build date, verification method, and which companies were published, held or failed, with reasons.                                                              |
+
+Every tool is read-only, deterministic and offline: no LLM, database, API key or
+network request. The client does the reasoning; the server only computes from the
+committed `apps/web/data` files with the same engine as the web app, so the funnel
+returns the site's 9 screened → 1 shortlisted. Each tool returns Markdown by
+default or, with `"response_format":"json"`, structured content. A company held
+from publication, or one with open data issues, returns an error that says why
+instead of a modelled number. Financing and deal terms are illustrative, as on
+the site. `tests/mcp.test.ts` drives every tool through the official MCP client,
+in memory and as a child process over stdio.

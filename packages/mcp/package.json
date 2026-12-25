@@ -1,0 +1,19 @@
+{
+  "name": "@buyout/mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server exposing Buyout Radar's sourced universe, screening funnel, LBO engine and precedent deals as read-only tools",
+  "exports": "./src/server.ts",
+  "sideEffects": false,
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  },
+  "bin": {
+    "buyout-radar-mcp": "./bin.mjs"
+  }
+}
