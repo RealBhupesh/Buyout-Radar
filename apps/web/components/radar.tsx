@@ -439,15 +439,15 @@ export function Radar({
           <SavedScreens box={box.value} onLoad={box.setValue} />
           <button
             className="button tonal"
-            disabled={!rows.length && !pilotRows.length}
+            disabled={!visible.length && !pilotRows.length}
             onClick={() => {
               downloadText(
                 "buyout-radar-screen.csv",
-                researchCsv(rows, pilotRows),
+                researchCsv(visible, pilotRows),
                 "text/csv;charset=utf-8",
               );
               setFeedback(
-                `${rows.length + pilotRows.length} companies exported, including rows beyond pagination.`,
+                `${visible.length + pilotRows.length} companies exported, including rows beyond pagination.`,
               );
             }}
           >
