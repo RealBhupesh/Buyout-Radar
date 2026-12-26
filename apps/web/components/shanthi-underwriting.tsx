@@ -165,8 +165,8 @@ export function ShanthiUnderwriting() {
         </dl>
         <p className="section-explainer">
           {hurdleSharePrice === null
-            ? "The current funding gap prevents a hurdle-price calculation."
-            : `With the selected operating case and debt, a ${pct(a.hurdleRate)} IRR implies at most ${rupees(hurdleSharePrice)} per share.`}
+            ? "Illustrative per-share model breakpoint unavailable for the selected assumptions."
+            : `Illustrative model breakpoint: ${rupees(hurdleSharePrice)} per share at the ${pct(a.hurdleRate)} IRR hurdle, under the selected assumptions. Not an offer, valuation, or recommendation.`}
         </p>
       </section>
 

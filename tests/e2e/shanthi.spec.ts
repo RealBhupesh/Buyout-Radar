@@ -14,6 +14,15 @@ test("opens the Shanthi scenario, responds to input and exports the selected cas
   ).toBeVisible();
   const scenario = page.getByRole("region", { name: "Transaction scenario" });
   await expect(scenario.getByText("-8.6%", { exact: true })).toBeVisible();
+  await expect(
+    scenario.getByText("₹517.56 / share", { exact: true }),
+  ).toBeVisible();
+  const breakpoint = scenario.getByText(/^Illustrative model breakpoint:/);
+  await expect(breakpoint).toContainText("₹161.15 per share");
+  await expect(breakpoint).toContainText("20.0% IRR hurdle");
+  await expect(breakpoint).toContainText(
+    "Not an offer, valuation, or recommendation.",
+  );
   const exitIrr = page
     .getByRole("row", { name: /Sponsor IRR if sold/ })
     .getByRole("cell");
@@ -58,14 +67,18 @@ test("opens the Shanthi scenario, responds to input and exports the selected cas
   await page.setViewportSize({ width: 390, height: 844 });
   await input.fill("30");
   await expect(page.getByText("₹560.69 / share")).toBeVisible();
+  await expect(breakpoint).toContainText("₹161.15 per share");
+  await expect(scenario.getByText("-10.1%", { exact: true })).toBeVisible();
   await page
     .getByRole("combobox", { name: "Operating case" })
     .selectOption("downside");
   await expect(
-    page.getByText(
-      "The current funding gap prevents a hurdle-price calculation.",
+    scenario.getByText(
+      "Illustrative per-share model breakpoint unavailable for the selected assumptions.",
     ),
   ).toBeVisible();
+  await expect(scenario.getByText("₹83.08 Cr", { exact: true })).toBeVisible();
+  await expect(breakpoint).toHaveCount(0);
   await expect(exitIrr.last()).toHaveText("Unavailable");
   await expect(
     headroom.getByText("Already fails", { exact: true }),
