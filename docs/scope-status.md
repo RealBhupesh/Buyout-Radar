@@ -10,9 +10,16 @@
 - Dedicated Supabase schema with public publication gates, private review queue and owner-scoped memo policies.
 - Synthetic 50-company universe in two sectors. Sample notes and incomplete-data cases are explicitly marked.
 
+## Real universe, funnel and evaluation (November 2026)
+
+- Radar now defaults to listed Indian companies built from issuer annual-report PDFs (`pipeline/universe`). Exchange XBRL APIs refuse automated requests, so figures were entered from PDFs by AI agents and each one is published only if it is found on the PDF page it cites. Balance-sheet totals and the cash roll-forward must reconcile, a zero promoter pledge needs the quoted statement, and EBITDA excludes printed exceptional items. Held companies and their reasons are listed on the methodology page. The fictional universe moved to `/demo`.
+- A sourcing funnel on Radar shows where each company leaves: data, size, quality, existing debt, price for a 20% IRR, or no control seller. Each row shows the equity price that earns the hurdle against market value.
+- `npm run eval:real` scores note extraction against a hand-labelled answer key on eight held-out real annual reports. **The key is not labelled yet, so no real-world accuracy is claimed.**
+- `/tour` presents the four proofs a reviewer should see first.
+
 ## Analysis layer
 
-Engine and API only; no screen uses it yet. Exit-year returns, hurdle entry price, EBITDA headroom, named cases, per-year net leverage and debt service cover, a repricing of each scenario at market plus a control premium, open-offer and delisting arithmetic, historical quality metrics and a screening score. Served by `GET /api/companies/{id}/analysis`; see the [analysis API](analysis-api.md). The takeover thresholds and score weights are unreviewed simplifications.
+Served by the API; the hurdle price now also drives Radar's funnel and the Shanthi verdict. Exit-year returns, hurdle entry price, EBITDA headroom, named cases, per-year net leverage and debt service cover, a repricing of each scenario at market plus a control premium, open-offer and delisting arithmetic, historical quality metrics and a screening score. Served by `GET /api/companies/{id}/analysis`; see the [analysis API](analysis-api.md). The takeover thresholds and score weights are unreviewed simplifications.
 
 ## Browser-local workflow extension
 

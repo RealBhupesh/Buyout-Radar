@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { screenFunnel, type FunnelExit } from "@buyout/engine";
 import { IntentLink } from "./intent-link";
 import {
   DEFAULT_BUY_BOX,
   inBuyBox,
   screen,
   type BuyBox,
+  type RadarRow,
   type ResearchRow,
 } from "../lib/research";
 import { isStringArray, useStored } from "../lib/storage";
@@ -30,6 +32,18 @@ import { downloadText, researchCsv } from "../lib/research-export";
 import { researchWorkload, screenPilotResearch } from "../lib/analyst";
 import { PILOT_COMPANIES } from "../lib/pilot";
 import { PilotShortlist } from "./pilot-shortlist";
+import { SourcingFunnel } from "./funnel";
+import precedents from "../data/precedents.json";
+import { precedentSummary, type Precedent } from "../lib/precedents";
+import {
+  DEFAULT_FUNNEL,
+  FUNNEL_KEY,
+  funnelCriteria,
+  isFunnelSettings,
+} from "../lib/funnel";
+const PRECEDENT_MEDIAN = precedentSummary(
+  precedents as Precedent[],
+).medianEvEbitda;
 export function Radar({
   research,
   savedOnly = false,
@@ -37,7 +51,7 @@ export function Radar({
   screeningUnavailable = false,
   editorial = false,
 }: {
-  research: ResearchRow[];
+  research: RadarRow[];
   savedOnly?: boolean;
   featured?: ReactNode;
   screeningUnavailable?: boolean;
@@ -106,6 +120,24 @@ export function Radar({
   }, []);
   const set = (next: Partial<BuyBox>) =>
     box.setValue({ ...box.value, ...next });
+  const funnelSettings = useStored(
+    FUNNEL_KEY,
+    DEFAULT_FUNNEL,
+    isFunnelSettings,
+  );
+  const [exit, setExit] = useState<FunnelExit | null>(null);
+  const funnelInputs = useMemo(() => research.map((r) => r.funnel), [research]);
+  const criteria = funnelCriteria(box.value, funnelSettings.value);
+  const funnel = screenFunnel(funnelInputs, criteria);
+  const exitIds = exit
+    ? new Set(funnel.rows.filter((r) => r.exit === exit).map((r) => r.id))
+    : null;
+  const visible = exitIds
+    ? rows.filter((r) => exitIds.has(r.company.id))
+    : rows;
+  const hurdleDiscounts = new Map(
+    funnelInputs.map((f) => [f.id, f.hurdleDiscount]),
+  );
   return (
     <div
       className={`page radar-page${editorial ? " editorial-page editorial-radar" : ""}`}
@@ -163,7 +195,7 @@ export function Radar({
               ? `${demoCount} fictional companies alongside filing records. Check each record’s source and review status.`
               : demo
                 ? `${demoCount} fictional companies. Illustrative financials; modeled returns.`
-                : `${companies.length} filing records. Open a financial figure to inspect its evidence where available.`}
+                : `${companies.length} listed companies built from their annual reports. Every reported value is found on the PDF page it cites; EBITDA is derived. Open any figure to see its source.`}
         </p>
         <a href="/methodology">
           How to read this <Glyph name="arrow" size={13} />
@@ -308,6 +340,16 @@ export function Radar({
           </section>
         </div>
       )}
+      {!savedOnly && !screeningUnavailable && (
+        <SourcingFunnel
+          result={funnel}
+          criteria={criteria}
+          settings={funnelSettings.value}
+          onSettings={funnelSettings.setValue}
+          selected={exit}
+          onSelect={setExit}
+        />
+      )}
       <section className="screen-section" aria-labelledby="screen-title">
         <div className="section-toolbar">
           <div>
@@ -319,7 +361,7 @@ export function Radar({
                 ? screeningUnavailable
                   ? `${workload.saved} saved pilot profiles available`
                   : `${workload.saved} saved in this browser`
-                : `${rows.length} companies in this view`}
+                : `${visible.length} companies in this view${exit ? " · funnel filter on" : ""}`}
             </p>
           </div>
           <label className="qualified-toggle">
@@ -478,7 +520,9 @@ export function Radar({
         {!screeningUnavailable &&
           (rows.length > 0 || pilotRows.length === 0) && (
             <CompanyTable
-              rows={rows}
+              rows={visible}
+              hurdleDiscounts={hurdleDiscounts}
+              precedentMedian={PRECEDENT_MEDIAN}
               selected={selected}
               onCompare={(id) =>
                 setSelected((p) =>

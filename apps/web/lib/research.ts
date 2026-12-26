@@ -9,6 +9,8 @@ import {
   type Company,
   type LboResult,
 } from "@buyout/engine";
+import type { FunnelRow } from "@buyout/engine";
+import { funnelRow } from "./funnel";
 export function analyze(company: Company) {
   const issues = [
     ...company.qualityIssues,
@@ -85,12 +87,17 @@ export interface ResearchRow {
   status: Research["status"];
   irr: number | null;
 }
+/** A Radar row: the list fields plus the sourcing funnel's inputs, computed on the server. */
+export interface RadarRow extends ResearchRow {
+  funnel: FunnelRow;
+}
 /**
  * Analyzes on the server and drops statements, sources and projections, so a
  * list page does not send every company's evidence ledger to the browser.
  */
-export function researchRow(company: Company): ResearchRow {
-  const { assumptions, latest, cash, valid, status, irr } = analyze(company);
+export function researchRow(company: Company): RadarRow {
+  const analysed = analyze(company);
+  const { assumptions, latest, cash, valid, status, irr } = analysed;
   const { id, name, ticker, sector, marketCap, promoterPct, pledgedPct } =
     company;
   return {
@@ -112,6 +119,7 @@ export function researchRow(company: Company): ResearchRow {
     valid,
     status,
     irr,
+    funnel: funnelRow(analysed),
   };
 }
 export interface BuyBox {

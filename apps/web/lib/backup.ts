@@ -5,6 +5,7 @@ import {
   isScenarios,
   isWorkflows,
 } from "./workflow";
+import { FUNNEL_KEY, isFunnelSettings } from "./funnel";
 export interface ResearchBackup {
   format: "buyout-radar";
   version: 1;
@@ -29,6 +30,8 @@ export function validStorageEntry(key: string, value: unknown): boolean {
       return isScenarios(value);
     case KEYS.workflows:
       return isWorkflows(value);
+    case FUNNEL_KEY:
+      return isFunnelSettings(value);
     default:
       return (
         /^buyout:note:[a-zA-Z0-9_-]{1,100}:v1$/.test(key) &&
@@ -134,7 +137,11 @@ export function mergeBackup(
       const differs = JSON.stringify(previous) !== JSON.stringify(next);
       if (differs)
         conflicts.push(
-          key === KEYS.box ? "Active Buy Box" : `Note: ${key.split(":")[2]}`,
+          key === KEYS.box
+            ? "Active Buy Box"
+            : key === FUNNEL_KEY
+              ? "Funnel tests"
+              : `Note: ${key.split(":")[2]}`,
         );
       values[key] = differs && !replace ? previous : next;
     }

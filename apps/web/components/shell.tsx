@@ -7,9 +7,11 @@ import { Glyph, Mark } from "./icons";
 import { PanelDialog } from "./dialog";
 
 const destinations = [
+  { href: "/tour", label: "Start here" },
   { href: "/", label: "Opportunity radar" },
   { href: "/signals", label: "Sourcing signals" },
   { href: "/signals/inbox", label: "Sourcing inbox" },
+  { href: "/precedents", label: "Precedent deals" },
   { href: "/pilot", label: "Filing pilot" },
   { href: "/watchlist", label: "Saved research" },
   { href: "/methodology", label: "Methodology" },
@@ -23,7 +25,14 @@ function activeDestination(path: string) {
   return path;
 }
 
-export function Shell({ children }: { children: React.ReactNode }) {
+export function Shell({
+  children,
+  coverageLine = null,
+}: {
+  children: React.ReactNode;
+  /** Shown only when the real universe is being served. */
+  coverageLine?: string | null;
+}) {
   const active = activeDestination(usePathname());
   const [menu, setMenu] = useState(false);
   const nav = (label: string, className: string) => (
@@ -86,6 +95,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
             <p>Acquisition research · India · INR crore</p>
           </div>
           <div className="editorial-footer-links">
+            {coverageLine && (
+              <Link href="/methodology#coverage" prefetch={false}>
+                {coverageLine}
+              </Link>
+            )}
             <Link href="/methodology" prefetch={false}>
               Assumptions & provenance <Glyph name="arrow" size={13} />
             </Link>

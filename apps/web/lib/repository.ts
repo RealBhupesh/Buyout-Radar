@@ -2,14 +2,24 @@ import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import type { Company, Adjustment, SourceRef } from "@buyout/engine";
 import { DEMO_COMPANIES } from "./demo";
+import universe from "../data/universe.json";
 import { provenanceIssues } from "./provenance";
 // Only the columns mapped below; a universe read repeats them per source row.
 // A single literal so the client can infer row types.
 const companyProjection =
   "id,name,ticker,sector,description,market_cap,promoter_pct,pledged_pct,entry_multiple,growth_rate,data_kind,quality_issues,financials:financials!financials_company_id_fkey(data),adjustments:adjustments!adjustments_company_id_fkey(id,period,label,amount,quote,page,filing_id,status),source_refs:source_refs!source_refs_company(field,period,filing_id,page,url,title,kind)";
 
-export const dataMode = () =>
-  process.env.DATA_MODE === "supabase" ? "supabase" : "demo";
+/** Real filing-backed companies by default; fictional ones only on request. */
+export function dataMode(): "supabase" | "demo" | "universe" {
+  const mode = process.env.DATA_MODE ?? "";
+  if (mode === "") return "universe";
+  if (mode === "supabase" || mode === "demo") return mode;
+  // A typo must not silently serve a different dataset.
+  throw new Error(
+    `Unknown DATA_MODE "${mode}": use demo, supabase or leave it unset`,
+  );
+}
+export const UNIVERSE_COMPANIES = universe as unknown as Company[];
 
 class ResearchDatabaseUnavailable extends Error {}
 
@@ -28,7 +38,7 @@ function researchDatabase() {
 }
 
 export async function checkResearchDatabase() {
-  if (dataMode() === "demo") return;
+  if (dataMode() !== "supabase") return;
   const { error } = await researchDatabase()
     .from("companies")
     .select(companyProjection, { head: true })
@@ -48,6 +58,13 @@ async function readCompanies(
       ? DEMO_COMPANIES.filter((c) => ids.includes(c.id))
       : DEMO_COMPANIES;
   if (ids?.length === 0) return [];
+  if (dataMode() === "universe") {
+    if (!ids) return UNIVERSE_COMPANIES;
+    // Fictional companies stay reachable from the labelled /demo screen.
+    return [...UNIVERSE_COMPANIES, ...DEMO_COMPANIES].filter((c) =>
+      ids.includes(c.id),
+    );
+  }
   let query = researchDatabase()
     .from("companies")
     .select(companyProjection)

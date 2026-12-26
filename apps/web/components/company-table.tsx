@@ -6,6 +6,7 @@ import type { ResearchRow, BuyBox } from "../lib/research";
 import { inBuyBox } from "../lib/research";
 import { crore, multiple, pct } from "../lib/format";
 import { CompanyWorkflowSummary } from "./company-workflow";
+import { hurdleLabel } from "../lib/funnel";
 import { Glyph } from "./icons";
 export function CompanyTable({
   rows,
@@ -15,6 +16,8 @@ export function CompanyTable({
   selected,
   onCompare,
   showWorkflow = false,
+  hurdleDiscounts,
+  precedentMedian = null,
 }: {
   rows: ResearchRow[];
   buyBox: BuyBox;
@@ -23,6 +26,10 @@ export function CompanyTable({
   selected: string[];
   onCompare: (id: string) => void;
   showWorkflow?: boolean;
+  /** Hurdle equity value / market value - 1, by company id. */
+  hurdleDiscounts?: Map<string, number | null>;
+  /** Median disclosed EV / EBITDA of precedent control deals, for reference. */
+  precedentMedian?: number | null;
 }) {
   const [limit, setLimit] = useState(12);
   if (!rows.length)
@@ -52,9 +59,24 @@ export function CompanyTable({
               </th>
               <th scope="col">Company</th>
               <th scope="col">Market cap</th>
-              <th scope="col">Entry EV / EBITDA</th>
+              <th scope="col">
+                Entry EV / EBITDA
+                {precedentMedian !== null && (
+                  <span className="th-note">
+                    precedent median {multiple(precedentMedian)}
+                  </span>
+                )}
+              </th>
               <th scope="col">Cash conversion</th>
               <th scope="col">Model IRR</th>
+              {hurdleDiscounts && (
+                <th
+                  scope="col"
+                  title={`Equity value that earns a ${hurdleLabel()} under base assumptions, against recorded market value`}
+                >
+                  Price for {hurdleLabel()} vs market
+                </th>
+              )}
               <th scope="col">Research signal</th>
               {showWorkflow && <th scope="col">Research workflow</th>}
               <th scope="col">
@@ -87,7 +109,22 @@ export function CompanyTable({
                   </div>
                 </td>
                 <td>{crore(r.company.marketCap)}</td>
-                <td>{multiple(r.assumptions.entryMultiple)}</td>
+                <td
+                  className={
+                    precedentMedian !== null &&
+                    r.assumptions.entryMultiple > precedentMedian
+                      ? "above-precedent"
+                      : undefined
+                  }
+                  title={
+                    precedentMedian !== null &&
+                    r.assumptions.entryMultiple > precedentMedian
+                      ? "Above the median of disclosed precedent control deals"
+                      : undefined
+                  }
+                >
+                  {multiple(r.assumptions.entryMultiple)}
+                </td>
                 <td>
                   <div className="conversion-cell">
                     <span>{pct(r.cash.averageConversion, 0)}</span>
@@ -109,6 +146,11 @@ export function CompanyTable({
                 >
                   <strong>{r.valid ? pct(r.irr) : "Unavailable"}</strong>
                 </td>
+                {hurdleDiscounts && (
+                  <td className="hurdle-cell">
+                    {signedPct(hurdleDiscounts.get(r.company.id) ?? null)}
+                  </td>
+                )}
                 <td>
                   <span
                     className={
@@ -167,6 +209,11 @@ export function CompanyTable({
       </div>
     </>
   );
+}
+function signedPct(v: number | null) {
+  if (v === null) return "n/a";
+  const s = `${Math.abs(v * 100).toFixed(0)}%`;
+  return v >= 0 ? `+${s}` : `−${s}`;
 }
 function MarkEmpty() {
   return (

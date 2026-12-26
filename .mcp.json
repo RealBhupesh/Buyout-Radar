@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "buyout-radar-universe": {
+      "command": "node",
+      "args": ["packages/mcp/bin.mjs"]
+    }
+  }
+}
