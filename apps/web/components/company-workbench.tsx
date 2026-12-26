@@ -31,6 +31,8 @@ import { ScenarioLibrary } from "./scenario-library";
 import { CompanyWorkflow } from "./company-workflow";
 import { PrintableMemo } from "./printable-memo";
 import { DecisionSummary } from "./decision-summary";
+import { DealAnalysis } from "./deal-analysis";
+import { DEFAULT_DEAL_TERMS } from "../lib/diligence";
 export function CompanyWorkbench({
   company,
   initial,
@@ -44,6 +46,7 @@ export function CompanyWorkbench({
 }) {
   const [a, setA] = useState(initial),
     [tab, setTab] = useState(initialTab),
+    [terms, setTerms] = useState(DEFAULT_DEAL_TERMS),
     [source, setSource] = useState<SourceSelection | null>(null),
     [exporting, setExporting] = useState(false),
     [message, setMessage] = useState("");
@@ -177,7 +180,12 @@ export function CompanyWorkbench({
         </p>
       )}
       <div className="workbench-tabs" aria-label="Company research view">
-        {["Underwriting", "Financial history", "Sources & notes"].map((t) => (
+        {[
+          "Underwriting",
+          "Deal analysis",
+          "Financial history",
+          "Sources & notes",
+        ].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
             {t}
           </button>
@@ -475,6 +483,22 @@ export function CompanyWorkbench({
               </section>
             </>
           )}
+          {tab === "Deal analysis" &&
+            (complete ? (
+              <DealAnalysis
+                company={company}
+                assumptions={a}
+                terms={terms}
+                onTerms={setTerms}
+              />
+            ) : (
+              <section className="work-section">
+                <h2>Deal analysis withheld</h2>
+                <p className="section-explainer">
+                  Resolve the data issues listed above first.
+                </p>
+              </section>
+            ))}
           {tab === "Financial history" && (
             <FinancialHistory company={company} onSelect={setSource} />
           )}{" "}

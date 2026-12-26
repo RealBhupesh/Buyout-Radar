@@ -1,6 +1,6 @@
 # Analysis API
 
-Read-only, no credentials. HTTP responses are `no-store`; in Supabase mode the server may reuse a database read for up to 10 seconds ([details](deployment.md#database-read-cache)). Use it to build screens and company views on top of the engine without re-deriving anything in the browser. The same data is available in-process from `diligencePack` in `apps/web/lib/diligence.ts`.
+Read-only, no credentials. HTTP responses are `no-store`; in Supabase mode the server may reuse a database read for up to 10 seconds ([details](deployment.md#database-read-cache)). Use it to build screens and company views on top of the engine without re-deriving anything in the browser. The company page shows it on the **Deal analysis** tab (`/company/{id}?view=deal`). The same data is available in-process from `diligencePack` in `apps/web/lib/diligence.ts`.
 
 ## `GET /api/companies/{id}/analysis`
 
