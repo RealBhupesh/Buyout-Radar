@@ -19,7 +19,7 @@
 
 ## Analysis layer
 
-Served by the API; the hurdle price now also drives Radar's funnel and the Shanthi verdict. Exit-year returns, hurdle entry price, EBITDA headroom, named cases, per-year net leverage and debt service cover, a repricing of each scenario at market plus a control premium, open-offer and delisting arithmetic, historical quality metrics and a screening score. Served by `GET /api/companies/{id}/analysis`; see the [analysis API](analysis-api.md). The takeover thresholds and score weights are unreviewed simplifications.
+Shown on each company's **Deal analysis** tab and served by the API; the hurdle price also drives Radar's funnel and the Shanthi verdict. Exit-year returns, hurdle entry price, EBITDA headroom, named cases, per-year net leverage and debt service cover, a repricing of each scenario at market plus a control premium, open-offer and delisting arithmetic, historical quality metrics and a screening score. Served by `GET /api/companies/{id}/analysis`; see the [analysis API](analysis-api.md). The takeover thresholds and score weights are unreviewed simplifications.
 
 ## Browser-local workflow extension
 

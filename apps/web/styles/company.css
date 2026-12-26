@@ -1155,3 +1155,136 @@
     font-size: 13px;
   }
 }
+
+/* Deal analysis tab */
+.financial-table td.meets-hurdle {
+  background: var(--plot-band);
+  color: var(--ink);
+  font-weight: 600;
+}
+.financial-table th small {
+  display: block;
+  font-size: 13px;
+  white-space: normal;
+}
+.deal-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 22px 0;
+}
+.deal-facts dt,
+.deal-facts span {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.deal-facts span {
+  display: block;
+}
+.deal-facts dd {
+  font-size: 21px;
+  font-weight: 500;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.deal-terms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 20px 0 26px;
+}
+.deal-terms .dial {
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.deal-terms .dial > span,
+.deal-terms .dial strong {
+  font-size: 13px;
+}
+.workbench-main .deal-terms input[type="range"] {
+  accent-color: var(--ink);
+}
+.deal-subhead {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 26px 0 0;
+}
+.deal-flags {
+  margin: 10px 0 0;
+  padding-left: 17px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.deal-flags li + li {
+  margin-top: 8px;
+}
+.stake-chart > p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+.stake-chart > p strong {
+  font-size: 27px;
+  font-weight: 400;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stake-track {
+  position: relative;
+  display: flex;
+  height: 14px;
+  margin: 34px 0 14px;
+  background: var(--quiet);
+}
+.stake-block {
+  background: var(--data-hue);
+}
+.stake-offer {
+  background: color-mix(in srgb, var(--data-hue) 55%, var(--surface));
+}
+.stake-retained {
+  background: var(--plot-neutral);
+}
+.stake-public {
+  background: var(--sage-deep);
+}
+.stake-track b {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  border-left: 2px solid var(--ink);
+}
+.stake-track b span {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 500;
+}
+.stake-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+.stake-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+}
+.stake-chart > .stake-note {
+  margin-top: 10px;
+}
+@media (max-width: 700px) {
+  .deal-facts,
+  .deal-terms {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}

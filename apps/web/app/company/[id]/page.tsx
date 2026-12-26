@@ -4,6 +4,10 @@ import { getCompany } from "../../../lib/repository";
 import { scenarioFromQuery } from "../../../lib/scenario";
 import { CompanyWorkbench } from "../../../components/company-workbench";
 export const dynamic = "force-dynamic";
+const VIEWS = new Map([
+  ["notes", "Sources & notes"],
+  ["deal", "Deal analysis"],
+]);
 export async function generateMetadata({
   params,
 }: {
@@ -41,11 +45,7 @@ export default async function CompanyPage({
       company={c}
       initial={initial.assumptions}
       linkError={initial.error}
-      initialTab={
-        (await searchParams).view === "notes"
-          ? "Sources & notes"
-          : "Underwriting"
-      }
+      initialTab={VIEWS.get((await searchParams).view ?? "")}
     />
   );
 }
