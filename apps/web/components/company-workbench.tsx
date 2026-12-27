@@ -32,6 +32,7 @@ import { CompanyWorkflow } from "./company-workflow";
 import { PrintableMemo } from "./printable-memo";
 import { DecisionSummary } from "./decision-summary";
 import { DealAnalysis } from "./deal-analysis";
+import { ChangesView } from "./changes-view";
 import { DEFAULT_DEAL_TERMS } from "../lib/diligence";
 export function CompanyWorkbench({
   company,
@@ -185,6 +186,7 @@ export function CompanyWorkbench({
           "Underwriting",
           "Deal analysis",
           "Financial history",
+          "Changes",
           "Sources & notes",
         ].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
@@ -507,6 +509,13 @@ export function CompanyWorkbench({
           {tab === "Financial history" && (
             <FinancialHistory company={company} onSelect={setSource} />
           )}{" "}
+          {tab === "Changes" && (
+            <ChangesView
+              company={company}
+              complete={complete}
+              onSelect={setSource}
+            />
+          )}
           {tab === "Sources & notes" && (
             <>
               <nav className="research-jumps" aria-label="Research sections">

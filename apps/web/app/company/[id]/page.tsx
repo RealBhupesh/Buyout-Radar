@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 const VIEWS = new Map([
   ["notes", "Sources & notes"],
   ["deal", "Deal analysis"],
+  ["changes", "Changes"],
 ]);
 export async function generateMetadata({
   params,

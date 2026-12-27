@@ -67,3 +67,23 @@ test("the tour shows four proofs and every link resolves", async ({
     expect(r.status(), href).toBe(200);
   }
 });
+
+test("a compared figure opens the filing page it is cited to", async ({
+  page,
+}) => {
+  await page.goto("/company/univ-gna-axles?view=changes");
+  const bridge = page.getByRole("region", { name: "EBITDA bridge" });
+  // 210.61 to 237.99: -61.32 of revenue at 13.68%, then the margin effect.
+  await expect(bridge).toContainText("−8.4");
+  await expect(bridge).toContainText("+35.8");
+  await page
+    .getByRole("combobox", { name: "Compare from year" })
+    .selectOption("2023");
+  await expect(
+    page.getByRole("region", { name: "What stands out" }),
+  ).toContainText("Share count rose 100.0%");
+  await page.getByRole("button", { name: /^EBITDA, FY2026/ }).click();
+  await expect(
+    page.getByRole("link", { name: "Open original filing" }),
+  ).toHaveAttribute("href", /#page=105/);
+});
