@@ -29,6 +29,14 @@ Returns 404 for an unknown company, 422 while data-quality issues are open, 400 
 
 Amounts are INR crore, rates and premiums are decimals and holdings are percentages of total shares. `structure` is null when the company has no usable market value. `structure.flags[].code` is stable for display logic: `open-offer`, `no-control`, `public-float-breach`, `listed-minorities`, `squeeze-out`, `pledge-release`, `below-market`.
 
+## `GET /api/companies/{id}/one-pager`
+
+Returns the same analysis as a single A4 PDF, `{ticker}-one-pager.pdf`. The company page downloads it with **One-page PDF**, using the assumptions and deal terms on screen. It takes the same query as `analysis`.
+
+The page holds a verdict against the hurdle, key returns, the highest price that earns the hurdle against recorded market value, the downside, base and upside cases, earnings headroom, ownership, five years of history, every assumption, and document and page citations for the latest year. Results the engine does not produce print as "Withheld" with the reason. Sample companies carry a fictional-data banner.
+
+It refuses what the Excel export refuses: 404 for an unknown company, 422 while data-quality issues are open, 400 for an invalid scenario, deal term or impossible transaction, and 503 if the research database is unavailable. Amounts are written "INR … Cr" because the built-in PDF fonts have no rupee sign. Characters outside those fonts print as a plain substitute or "?".
+
 ## `GET /api/companies`
 
 Each row adds `fitScore` (null while data is incomplete) and `impliedPremium`.

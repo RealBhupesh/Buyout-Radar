@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { POST } from "../apps/web/app/api/companies/[id]/model/route";
 import { GET as exportModel } from "../apps/web/app/api/companies/[id]/export/route";
+import { GET as onePager } from "../apps/web/app/api/companies/[id]/one-pager/route";
 import { GET as listCompanies } from "../apps/web/app/api/companies/route";
 import { GET as health } from "../apps/web/app/api/health/route";
 import { GET as source } from "../apps/web/app/api/sources/[id]/route";
@@ -38,6 +39,7 @@ it("reports database outages consistently and recovers on a fresh read", async (
     listCompanies,
     () => POST(request, id),
     () => exportModel(request, id),
+    () => onePager(request, id),
     () => source(request, id),
   ]) {
     const response = await read();

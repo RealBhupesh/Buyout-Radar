@@ -144,6 +144,15 @@ export const DEFAULT_BUY_BOX: BuyBox = {
   onlyQualified: false,
   sort: "irr",
 };
+/** Middle funded base-case IRR; an even count averages the two in the middle. */
+export function medianIrr(rows: ResearchRow[]): number | null {
+  const irrs = rows
+    .flatMap((r) => (r.valid && r.irr !== null ? [r.irr] : []))
+    .sort((a, b) => a - b);
+  if (!irrs.length) return null;
+  const mid = Math.floor(irrs.length / 2);
+  return irrs.length % 2 ? irrs[mid] : (irrs[mid - 1] + irrs[mid]) / 2;
+}
 export function inBuyBox(r: ResearchRow, b: BuyBox) {
   return (
     r.valid &&
@@ -160,13 +169,14 @@ export function screen<Row extends ResearchRow>(
   b: BuyBox,
   watchIds?: string[],
 ) {
+  const search = b.search.trim().toLowerCase();
   return rows
     .filter(
       (r) =>
         (!watchIds || watchIds.includes(r.company.id)) &&
         `${r.company.name} ${r.company.ticker}`
           .toLowerCase()
-          .includes(b.search.toLowerCase()) &&
+          .includes(search) &&
         (b.sector === "All sectors" || r.company.sector === b.sector) &&
         (!b.onlyQualified || inBuyBox(r, b)),
     )

@@ -1,6 +1,11 @@
 import { expect, it } from "vitest";
 import { DEMO_COMPANIES } from "../apps/web/lib/demo";
-import { analyze, screen, DEFAULT_BUY_BOX } from "../apps/web/lib/research";
+import {
+  analyze,
+  medianIrr,
+  screen,
+  DEFAULT_BUY_BOX,
+} from "../apps/web/lib/research";
 import {
   validateFinancials,
   companyAssumptions,
@@ -38,4 +43,20 @@ it("sorts unavailable returns last and search respects the actual company univer
       (r) => r.company.id,
     ),
   ).toEqual(["demo-01"]);
+});
+it("ignores spaces around a search", () => {
+  const rows = DEMO_COMPANIES.map(analyze);
+  expect(
+    screen(rows, { ...DEFAULT_BUY_BOX, search: " sim001 " }).map(
+      (r) => r.company.id,
+    ),
+  ).toEqual(["demo-01"]);
+});
+it("averages the middle pair for an even number of funded returns", () => {
+  const funded = analyze(DEMO_COMPANIES[0]);
+  const at = (irr: number, valid = true) => ({ ...funded, irr, valid });
+  expect(medianIrr([])).toBeNull();
+  expect(medianIrr([at(0.3), at(0.1), at(0.2)])).toBe(0.2);
+  expect(medianIrr([at(0.4), at(0.1), at(0.2), at(0.3)])).toBeCloseTo(0.25, 12);
+  expect(medianIrr([at(0.1), at(0.9, false)])).toBe(0.1);
 });

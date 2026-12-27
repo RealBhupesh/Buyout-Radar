@@ -6,6 +6,7 @@ import { IntentLink } from "./intent-link";
 import {
   DEFAULT_BUY_BOX,
   inBuyBox,
+  medianIrr,
   screen,
   type BuyBox,
   type RadarRow,
@@ -99,11 +100,8 @@ export function Radar({
     workflows.value,
   );
   const qualified = research.filter((r) => inBuyBox(r, box.value));
-  const valid = research.filter((r) => r.valid),
-    sorted = valid
-      .flatMap((r) => (r.irr === null ? [] : [r.irr]))
-      .sort((a, b) => a - b);
-  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+  const valid = research.filter((r) => r.valid);
+  const median = medianIrr(research);
   const demoCount = companies.filter((c) => c.dataKind === "demo").length;
   const demo = demoCount > 0;
   const mixed = demo && demoCount !== companies.length;
@@ -361,7 +359,7 @@ export function Radar({
                 ? screeningUnavailable
                   ? `${workload.saved} saved pilot profiles available`
                   : `${workload.saved} saved in this browser`
-                : `${visible.length} companies in this view${exit ? " · funnel filter on" : ""}`}
+                : `${visible.length} ${visible.length === 1 ? "company" : "companies"} in this view${exit ? " · funnel filter on" : ""}`}
             </p>
           </div>
           <label className="qualified-toggle">
@@ -381,6 +379,7 @@ export function Radar({
               ref={searchRef}
               aria-label="Search companies"
               placeholder="Search a company or ticker"
+              maxLength={500}
               disabled={!box.ready}
               value={box.value.search}
               onChange={(e) => set({ search: e.target.value })}
@@ -424,12 +423,20 @@ export function Radar({
           </label>
           {(box.value.search ||
             box.value.sector !== "All sectors" ||
-            box.value.onlyQualified) && (
+            box.value.onlyQualified ||
+            stage !== "All stages" ||
+            dueFilter !== "all") && (
             <button
               className="text-button"
-              onClick={() =>
-                set({ search: "", sector: "All sectors", onlyQualified: false })
-              }
+              onClick={() => {
+                set({
+                  search: "",
+                  sector: "All sectors",
+                  onlyQualified: false,
+                });
+                setStage("All stages");
+                setDueFilter("all");
+              }}
             >
               Clear filters
             </button>

@@ -30,8 +30,10 @@ import { ResearchNotes } from "./research-notes";
 import { ScenarioLibrary } from "./scenario-library";
 import { CompanyWorkflow } from "./company-workflow";
 import { PrintableMemo } from "./printable-memo";
+import { OnePagerButton } from "./one-pager-button";
 import { DecisionSummary } from "./decision-summary";
 import { DealAnalysis } from "./deal-analysis";
+import { ChangesView } from "./changes-view";
 import { DEFAULT_DEAL_TERMS } from "../lib/diligence";
 export function CompanyWorkbench({
   company,
@@ -71,7 +73,8 @@ export function CompanyWorkbench({
         a.coverageFloor,
       )
     : null;
-  const stress = model ? stressTest(base, company.adjustments, a) : null;
+  const stress =
+    complete && model ? stressTest(base, company.adjustments, a) : null;
   const neededGrowth = valid
     ? solveHurdle(base, company.adjustments, a, "growthRate")
     : null;
@@ -184,6 +187,7 @@ export function CompanyWorkbench({
           "Underwriting",
           "Deal analysis",
           "Financial history",
+          "Changes",
           "Sources & notes",
         ].map((t) => (
           <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
@@ -196,6 +200,13 @@ export function CompanyWorkbench({
           <button className="text-button" onClick={share}>
             Copy scenario link <Glyph name="arrow" size={14} />
           </button>
+          <OnePagerButton
+            company={company}
+            assumptions={a}
+            terms={terms}
+            disabled={!complete || !model}
+            onMessage={setMessage}
+          />
           <button
             className="button primary"
             onClick={exportModel}
@@ -374,15 +385,17 @@ export function CompanyWorkbench({
                   }
                 >
                   <strong>20% EBITDA stress</strong>
-                  {stress?.firstBreach
-                    ? `Coverage first breaches ${multiple(a.coverageFloor)} in FY${stress.firstBreach}.`
-                    : `No coverage breach in the ${a.holdYears}-year modeled hold.`}
+                  {!stress
+                    ? "Withheld until the data issues are resolved."
+                    : stress.firstBreach
+                      ? `Coverage first breaches ${multiple(a.coverageFloor)} in FY${stress.firstBreach}.`
+                      : `No coverage breach in the ${a.holdYears}-year modeled hold.`}
                   {stress && stress.fundingGap > 0
                     ? ` Additional funding needed: ${crore(stress.fundingGap)}.`
                     : ""}
                 </p>
               </section>
-              <ValueBridge model={model} />
+              {valid && <ValueBridge model={model} />}
               <section className="work-section hurdle-section">
                 <h2>Hurdle requirements</h2>
                 <p className="section-explainer">
@@ -461,9 +474,11 @@ export function CompanyWorkbench({
                 </p>
                 <ul>
                   <li>
-                    {stress?.firstBreach
-                      ? `A 20% EBITDA decline breaks coverage in FY${stress.firstBreach}.`
-                      : "A 20% EBITDA decline passes modeled coverage. Test a deeper recession and customer losses."}
+                    {!stress
+                      ? "Resolve the data issues before relying on a stress test."
+                      : stress.firstBreach
+                        ? `A 20% EBITDA decline breaks coverage in FY${stress.firstBreach}.`
+                        : "A 20% EBITDA decline passes modeled coverage. Test a deeper recession and customer losses."}
                   </li>
                   <li>
                     {a.exitMultiple > a.entryMultiple
@@ -502,6 +517,13 @@ export function CompanyWorkbench({
           {tab === "Financial history" && (
             <FinancialHistory company={company} onSelect={setSource} />
           )}{" "}
+          {tab === "Changes" && (
+            <ChangesView
+              company={company}
+              complete={complete}
+              onSelect={setSource}
+            />
+          )}
           {tab === "Sources & notes" && (
             <>
               <nav className="research-jumps" aria-label="Research sections">

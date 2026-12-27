@@ -7,8 +7,11 @@ import {
   type Company,
 } from "@buyout/engine";
 import {
+  CASE_NOTES,
   DEFAULT_DEAL_TERMS,
   diligencePack,
+  headroomTests,
+  noPriceReason,
   type DealTerms,
   type DiligencePack,
 } from "../lib/diligence";
@@ -135,7 +138,7 @@ function PriceDiscipline({
                   </td>
                 </>
               ) : (
-                <td colSpan={5}>No funded price earns this hurdle</td>
+                <td colSpan={5}>{noPriceReason(pack)}</td>
               )}
             </tr>
           </tbody>
@@ -218,11 +221,6 @@ function ExitTiming({ pack }: { pack: DiligencePack }) {
   );
 }
 
-const CASE_NOTES: Record<string, string> = {
-  Downside: "Growth −4 pts, margin −2 pts, exit −1.0×",
-  Base: "Your scenario, unchanged",
-  Upside: "Growth +3 pts, margin +1 pt, exit +1.0×",
-};
 function Cases({ pack }: { pack: DiligencePack }) {
   return (
     <section
@@ -269,40 +267,6 @@ function Cases({ pack }: { pack: DiligencePack }) {
 }
 
 function Headroom({ pack }: { pack: DiligencePack }) {
-  const { headroom, assumptions: a } = pack;
-  // The capital test needs a funded plan, so it can stop where funding does.
-  const fundingBinds =
-    headroom.capital !== null &&
-    headroom.funding !== null &&
-    headroom.funding < 0.99 &&
-    Math.abs(headroom.capital - headroom.funding) < 1e-6;
-  const tests = [
-    [
-      "Funding",
-      headroom.funding,
-      headroom.funding === null
-        ? "The plan runs short of cash as it stands"
-        : "before the plan runs short of cash",
-    ],
-    [
-      "Interest cover",
-      headroom.coverage,
-      headroom.coverage === null
-        ? `Cover is below ${multiple(a.coverageFloor)} as it stands`
-        : `before cover drops below ${multiple(a.coverageFloor)} in any year`,
-    ],
-    [
-      "Capital",
-      headroom.capital,
-      headroom.capital === null
-        ? headroom.funding === null
-          ? "Needs a funded plan first"
-          : "The sponsor gets back less than 1.0× as it stands"
-        : fundingBinds
-          ? "Money back until funding runs out"
-          : "before the sponsor gets back less than 1.0×",
-    ],
-  ] as const;
   return (
     <section className="work-section" aria-label="Earnings headroom">
       <h2>How far earnings can fall</h2>
@@ -311,16 +275,10 @@ function Headroom({ pack }: { pack: DiligencePack }) {
         fails. Capex and working capital stay at plan.
       </p>
       <dl className="deal-facts">
-        {tests.map(([label, value, note]) => (
+        {headroomTests(pack).map(({ label, value, note }) => (
           <div key={label}>
             <dt>{label}</dt>
-            <dd>
-              {value === null
-                ? "Already fails"
-                : value >= 0.99
-                  ? "Over 99%"
-                  : pct(value)}
-            </dd>
+            <dd>{value}</dd>
             <span>{note}</span>
           </div>
         ))}
@@ -504,8 +462,8 @@ function TakePrivate({
       <p className="fine-print">
         A simplified reading of the SEBI takeover and delisting thresholds, not
         legal advice. The buyout model assumes 100% ownership; returns with
-        outside shareholders need a separate analysis. Deal terms are not saved
-        in scenario links or the Excel export.
+        outside shareholders need a separate analysis. Deal terms are used in
+        the one-page PDF but not saved in scenario links or the Excel export.
       </p>
     </section>
   );

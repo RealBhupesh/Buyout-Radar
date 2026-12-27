@@ -91,6 +91,22 @@ describe("independent finance identities", () => {
       runLbo(base, [], { ...DEFAULT_ASSUMPTIONS, exitMultiple: root! }).irr,
     ).toBeCloseTo(0.2, 6);
   });
+  it("solves to a value that meets the hurdle despite rounding", () => {
+    // Clicking a solved value must not read as missing the hurdle by 1e-16.
+    let solved = 0;
+    for (const variable of ["growthRate", "exitMultiple"] as const)
+      for (let holdYears = 1; holdYears <= 10; holdYears++)
+        for (const hurdleRate of [0, 0.1, 0.15, 0.2, 0.25]) {
+          const a = { ...DEFAULT_ASSUMPTIONS, holdYears, hurdleRate };
+          const value = solveHurdle(base, [], a, variable);
+          if (value === null) continue;
+          solved++;
+          const { irr } = runLbo(base, [], { ...a, [variable]: value });
+          expect(irr).toBeGreaterThanOrEqual(hurdleRate);
+          expect(irr).toBeCloseTo(hurdleRate, 10);
+        }
+    expect(solved).toBeGreaterThan(50);
+  });
   it("computes FCF from the increase in working capital", () => {
     const previous = { ...base, year: 2025, receivables: 100 };
     expect(cashMetrics([previous, base]).years[1].freeCashFlow).toBe(100);

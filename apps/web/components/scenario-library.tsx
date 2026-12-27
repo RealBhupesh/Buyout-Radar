@@ -14,6 +14,7 @@ import {
   type SavedScenario,
 } from "../lib/workflow";
 import { crore, multiple, pct } from "../lib/format";
+import { assumptionLabel, assumptionValue } from "../lib/scenario";
 import { PanelDialog } from "./dialog";
 export function ScenarioLibrary({
   company,
@@ -223,39 +224,6 @@ export function ScenarioLibrary({
       </p>
     </PanelDialog>
   );
-}
-const ASSUMPTION_LABELS: Record<keyof Assumptions, string> = {
-  entryMultiple: "Entry EV / EBITDA",
-  exitMultiple: "Exit EV / EBITDA",
-  leverage: "Leverage cap",
-  interestRate: "Interest rate",
-  taxRate: "Tax rate",
-  cashSweep: "Excess cash sweep",
-  holdYears: "Hold period",
-  feesRate: "Fees / entry EV",
-  hurdleRate: "IRR hurdle",
-  growthRate: "Revenue growth",
-  marginExpansion: "Total margin change",
-  capexRate: "Capex / revenue",
-  depreciationRate: "D&A / revenue",
-  workingCapitalRate: "Working capital / revenue",
-  amortizationRate: "Mandatory repayment",
-  coverageFloor: "Coverage floor",
-};
-export function assumptionLabel(key: keyof Assumptions) {
-  return ASSUMPTION_LABELS[key];
-}
-export function assumptionValue(key: keyof Assumptions, value: number) {
-  if (key === "holdYears") return `${value} years`;
-  if (key === "marginExpansion") return `${(value * 100).toFixed(1)} pp`;
-  return [
-    "entryMultiple",
-    "exitMultiple",
-    "leverage",
-    "coverageFloor",
-  ].includes(key)
-    ? multiple(value)
-    : pct(value);
 }
 function ScenarioRow({
   scenario,

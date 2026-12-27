@@ -195,14 +195,16 @@ export function CompanyTable({
       </div>
       <div className="table-bottom">
         <span>
-          Showing {Math.min(limit, rows.length)} of {rows.length} companies
+          Showing {Math.min(limit, rows.length)} of {rows.length}{" "}
+          {rows.length === 1 ? "company" : "companies"}
         </span>
         {limit < rows.length && (
           <button
             className="text-button"
             onClick={() => setLimit((n) => n + 12)}
           >
-            Show 12 more <Glyph name="plus" size={14} />
+            Show {Math.min(12, rows.length - limit)} more{" "}
+            <Glyph name="plus" size={14} />
           </button>
         )}
         <span>INR crore · Five-year hold</span>

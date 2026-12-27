@@ -45,3 +45,30 @@ The LBO assumes 100% ownership with acquisition debt serviced by target cash flo
 Historical quality uses reported statements only: revenue CAGR, average EBITDA margin and its standard deviation, EBIT over closing equity plus borrowings, net debt / EBITDA, capex / revenue, average cash conversion and the drift in working-capital days.
 
 The fit score maps seven of those onto 0 to 1 between a worst and best threshold and weights them: cash conversion 25, margin stability 15, margin level 15, growth 15, capital intensity 10, existing leverage 10, return on capital 10. Missing factors are dropped and the rest renormalized, with coverage reported. The thresholds are judgment calls for mid-cap industrial companies and have not been validated against outcomes. The score ranks businesses, not prices; read it beside IRR.
+
+## Changes between two years
+
+The Changes tab compares any two fiscal years of one company, adjacent or not. EBITDA, margin, net debt / EBITDA and interest cover use normalized EBITDA and say so when an accepted adjustment applies to either year. Cash conversion and the net debt movement use reported EBITDA, as the cash history does. The tab is withheld while a company has open data issues.
+
+- **Percentages.** None is given from a zero or negative figure or across a change of sign; the tab shows n/m. CAGR appears only for revenue, EBITDA and profit, over two or more years, between positive figures.
+- **EBITDA bridge.** Revenue change = (new revenue - old revenue) × old margin. Margin change = (new margin - old margin) × new revenue. The two sum to the change in EBITDA. The interaction of both moves sits in the margin part.
+- **Net debt movement.** Opening net debt - EBITDA + tax paid + interest expense + capex + increase in working capital + other = closing net debt. Flows are totalled over every year after the first. Other / not itemised is the balancing figure. The dataset has no dividends, acquisitions, share issues, other income or exceptional cash items, so the remainder is never attributed. Interest is the expense charged, not cash paid. The view is withheld if a year in between is missing.
+- **Withheld ratios.** Net cash is shown as net cash, not a negative multiple. Leverage, cover and cash conversion are withheld when EBITDA is not positive. Cash conversion needs the prior year's statement.
+- **Better and worse.** These are from the view of a lender or buyer. Capex, working capital amounts and share count are not scored. Moves under 1% of the figure, 0.5 points, 1 day, 0.05× of leverage or 0.5× of cover count as little change. Cover above 20× in both years is not compared.
+
+A flag appears when a move passes its threshold. The thresholds are unreviewed judgment calls, apply to the whole period and do not scale with its length.
+
+| Flag                  | Threshold                                                                      |
+| --------------------- | ------------------------------------------------------------------------------ |
+| EBITDA sign           | Positive to zero or negative, or back                                          |
+| Revenue fell          | More than 5%                                                                   |
+| EBITDA margin         | More than 2 points either way                                                  |
+| Debt up, EBITDA down  | Debt up by more than 5% of opening EBITDA and EBITDA down more than 5%         |
+| Net debt / EBITDA     | More than 0.5× either way, net cash counted as zero                            |
+| Interest cover        | Below 2.5× in the later year, the model's default floor                        |
+| Receivables           | Grew more than 10 percentage points faster than revenue                        |
+| Working capital       | More than 10 days of revenue either way                                        |
+| Cash conversion       | Negative in the later year, or more than 25 points either way                  |
+| Capex / revenue       | More than 3 points either way; a point to check, not good or bad               |
+| Share count           | More than 5% either way; a point to check, as it may be a bonus issue or split |
+| Net debt not itemised | Remainder above 25% of EBITDA over the period; a point to check                |
