@@ -17,6 +17,7 @@ import {
   DEFAULT_DEAL_TERMS,
   diligencePack,
   headroomTests,
+  noPriceReason,
   type DealTerms,
   type DiligencePack,
 } from "./diligence";
@@ -96,15 +97,6 @@ export function onePagerVerdict(company: Company, pack: DiligencePack) {
     }.`,
   };
 }
-/** Why a scenario has no highest price. The solver stops at 100× EBITDA. */
-function noPriceReason({ model, assumptions: a }: DiligencePack) {
-  if (!model.investable || model.irr === null)
-    return "Needs a funded plan first.";
-  return model.irr >= a.hurdleRate
-    ? "The highest price is above the model's 100× limit."
-    : "No funded price earns this hurdle.";
-}
-
 // The site's editorial palette, on white for printing.
 const hex = (v: number) =>
   rgb((v >> 16) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255);

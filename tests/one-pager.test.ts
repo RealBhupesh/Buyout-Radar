@@ -14,6 +14,7 @@ import { DEMO_COMPANIES } from "../apps/web/lib/demo";
 import {
   DEFAULT_DEAL_TERMS,
   diligencePack,
+  noPriceReason,
   type DealTerms,
 } from "../apps/web/lib/diligence";
 import { num } from "../apps/web/lib/format";
@@ -392,4 +393,18 @@ describe("GET /api/companies/{id}/one-pager", () => {
     expect(r.status).toBe(400);
     expect((await r.json()).error).toContain("premium must be between");
   });
+});
+
+it("says why there is no highest price, on the page and in the PDF", () => {
+  const a = companyAssumptions(mayur);
+  const reason = (overrides: Partial<Assumptions>) => {
+    const pack = diligencePack(mayur, { ...a, ...overrides });
+    expect(pack.hurdlePrice).toBeNull();
+    return noPriceReason(pack);
+  };
+  // The scenario clears its hurdle; only the solver's 100× cap hides the price.
+  expect(reason({ exitMultiple: 100, hurdleRate: 0.05 })).toBe(
+    "The highest price is above the model's 100× limit.",
+  );
+  expect(reason({ growthRate: -0.5 })).toBe("Needs a funded plan first.");
 });

@@ -11,6 +11,7 @@ import {
   DEFAULT_DEAL_TERMS,
   diligencePack,
   headroomTests,
+  noPriceReason,
   type DealTerms,
   type DiligencePack,
 } from "../lib/diligence";
@@ -137,7 +138,7 @@ function PriceDiscipline({
                   </td>
                 </>
               ) : (
-                <td colSpan={5}>No funded price earns this hurdle</td>
+                <td colSpan={5}>{noPriceReason(pack)}</td>
               )}
             </tr>
           </tbody>

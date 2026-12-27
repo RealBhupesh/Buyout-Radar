@@ -198,3 +198,12 @@ export function headroomTests(pack: DiligencePack) {
     note,
   }));
 }
+
+/** Why a scenario has no highest price. The solver stops at 100× EBITDA. */
+export function noPriceReason({ model, assumptions: a }: DiligencePack) {
+  if (!model.investable || model.irr === null)
+    return "Needs a funded plan first.";
+  return model.irr >= a.hurdleRate
+    ? "The highest price is above the model's 100× limit."
+    : "No funded price earns this hurdle.";
+}
