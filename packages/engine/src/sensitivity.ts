@@ -61,6 +61,7 @@ export function sensitivity(
   );
   return { rows, columns, cells };
 }
+/** The returned value meets the hurdle in the full model, or null if none does. */
 export function solveHurdle(
   base: FinancialYear,
   adjustments: Adjustment[],
@@ -115,17 +116,25 @@ export function solveHurdle(
   if (lower !== null && lower >= a.hurdleRate) return low;
   if (variable === "exitMultiple") {
     // The operating forecast does not depend on the exit price, so exit equity
-    // is linear in the multiple and the requirement is exact.
+    // is linear in the multiple and the requirement needs no search.
     const m = transact(base, entryEbitdaOf(base, adjustments), {
       ...a,
       exitMultiple: high,
     });
     const required = m.sponsorEquity * (1 + a.hurdleRate) ** a.holdYears;
     const exitEbitda = m.exitEV / high;
-    return Math.min(
+    let exit = Math.min(
       high,
       Math.max(low, high - (m.exitEquity - required) / exitEbitda),
     );
+    // Rounding can leave the solution a hair short. Applying it would then read
+    // as missing the hurdle, so step up to a value the model accepts.
+    for (let step = 1e-15; exit < high; step *= 2) {
+      const r = evaluate(exit);
+      if (r !== null && r >= a.hurdleRate) break;
+      exit = Math.min(high, exit + step);
+    }
+    return exit;
   }
   for (let i = 0; i < 90; i++) {
     const mid = (low + high) / 2;
@@ -134,7 +143,7 @@ export function solveHurdle(
     if (r === null || r < a.hurdleRate) low = mid;
     else high = mid;
   }
-  return (low + high) / 2;
+  return high; // A checked point that meets the hurdle.
 }
 export function stressTest(
   base: FinancialYear,

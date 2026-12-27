@@ -22,6 +22,14 @@ test("Radar lists real companies and each figure opens its filing", async ({
   await expect(details.getByText(/^[0-9a-f]{64}$/)).toBeVisible();
 });
 
+test("applying a solved exit multiple meets the hurdle", async ({ page }) => {
+  await page.goto("/company/univ-sterling-tools");
+  await page.getByRole("button", { name: "Use this multiple" }).click();
+  const returns = page.getByLabel("Live scenario returns");
+  await expect(returns).toContainText("20.0%");
+  await expect(returns).toContainText("A case worth investigating");
+});
+
 test("the fictional universe is labelled on /demo", async ({ page }) => {
   await page.goto("/demo");
   await expect(page.getByRole("note")).toContainText("Fictional data");
