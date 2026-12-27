@@ -6,6 +6,7 @@ import { IntentLink } from "./intent-link";
 import {
   DEFAULT_BUY_BOX,
   inBuyBox,
+  medianIrr,
   screen,
   type BuyBox,
   type RadarRow,
@@ -99,11 +100,8 @@ export function Radar({
     workflows.value,
   );
   const qualified = research.filter((r) => inBuyBox(r, box.value));
-  const valid = research.filter((r) => r.valid),
-    sorted = valid
-      .flatMap((r) => (r.irr === null ? [] : [r.irr]))
-      .sort((a, b) => a - b);
-  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
+  const valid = research.filter((r) => r.valid);
+  const median = medianIrr(research);
   const demoCount = companies.filter((c) => c.dataKind === "demo").length;
   const demo = demoCount > 0;
   const mixed = demo && demoCount !== companies.length;

@@ -22,6 +22,22 @@ test("Radar lists real companies and each figure opens its filing", async ({
   await expect(details.getByText(/^[0-9a-f]{64}$/)).toBeVisible();
 });
 
+test("the median IRR covers both middle companies", async ({
+  page,
+  request,
+}) => {
+  const { data } = await (await request.get("/api/companies")).json();
+  const irrs = (data as { irr: number | null }[])
+    .flatMap((c) => (c.irr === null ? [] : [c.irr]))
+    .sort((a, b) => a - b);
+  const mid = irrs.length / 2;
+  const median = (irrs[Math.ceil(mid) - 1] + irrs[Math.floor(mid)]) / 2;
+  await page.goto("/");
+  await expect(
+    page.locator(".summary-grid > div", { hasText: "Median model IRR" }),
+  ).toContainText(`${(median * 100).toFixed(1)}%`);
+});
+
 test("applying a solved exit multiple meets the hurdle", async ({ page }) => {
   await page.goto("/company/univ-sterling-tools");
   await page.getByRole("button", { name: "Use this multiple" }).click();

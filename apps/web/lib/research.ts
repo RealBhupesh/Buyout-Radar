@@ -144,6 +144,15 @@ export const DEFAULT_BUY_BOX: BuyBox = {
   onlyQualified: false,
   sort: "irr",
 };
+/** Middle funded base-case IRR; an even count averages the two in the middle. */
+export function medianIrr(rows: ResearchRow[]): number | null {
+  const irrs = rows
+    .flatMap((r) => (r.valid && r.irr !== null ? [r.irr] : []))
+    .sort((a, b) => a - b);
+  if (!irrs.length) return null;
+  const mid = Math.floor(irrs.length / 2);
+  return irrs.length % 2 ? irrs[mid] : (irrs[mid - 1] + irrs[mid]) / 2;
+}
 export function inBuyBox(r: ResearchRow, b: BuyBox) {
   return (
     r.valid &&
