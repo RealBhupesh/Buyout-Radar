@@ -59,7 +59,7 @@ Playwright needs `npx playwright install chromium` once. Tests start a dedicated
 
 ## Features
 
-Radar ranking, search, sector filters, saved research and editable Buy Box. Company histories, quality of earnings, working capital, debt capacity, stress case, live five-year LBO, return attribution, two sensitivity grids, hurdle solver, returns by exit year, highest price for the hurdle, downside and upside cases, earnings headroom, open-offer and delisting structure, buyout fit score, a year-against-year Changes tab (EBITDA bridge, net debt movement and threshold flags), promoter lens, rule-based bear case, private notes, scenario links and Excel export.
+Radar ranking, search, sector filters, saved research and editable Buy Box. Company histories, quality of earnings, working capital, debt capacity, stress case, live five-year LBO, return attribution, two sensitivity grids, hurdle solver, returns by exit year, highest price for the hurdle, downside and upside cases, earnings headroom, open-offer and delisting structure, buyout fit score, a year-against-year Changes tab (EBITDA bridge, net debt movement and threshold flags), promoter lens, rule-based bear case, private notes, scenario links, Excel export and a one-page PDF per company.
 
 ## Research workflow tools
 
@@ -121,7 +121,7 @@ Open /signals for a [point-in-time sourcing simulation](docs/sourcing-signals.md
 
 ## Product boundaries
 
-No real 500-company database, manually verified LBO, 20-company human answer key, customer outreach or market-data license is claimed. V2 comparable deals, alerts, SEC filings and dedicated PDF one-pagers remain roadmap. Browser-printable private research memos are available. Financial assumptions are research scenarios. Notes are local to one browser; no multi-user authentication is implied.
+No real 500-company database, manually verified LBO, 20-company human answer key, customer outreach or market-data license is claimed. V2 comparable deals, alerts and SEC filings remain roadmap. Browser-printable private research memos are available. Financial assumptions are research scenarios. Notes are local to one browser; no multi-user authentication is implied.
 
 ## License
 

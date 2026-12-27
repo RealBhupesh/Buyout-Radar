@@ -19,7 +19,7 @@
 
 ## Analysis layer
 
-Shown on each company's **Deal analysis** tab and served by the API; the hurdle price also drives Radar's funnel and the Shanthi verdict. Exit-year returns, hurdle entry price, EBITDA headroom, named cases, per-year net leverage and debt service cover, a repricing of each scenario at market plus a control premium, open-offer and delisting arithmetic, historical quality metrics and a screening score. Served by `GET /api/companies/{id}/analysis`; see the [analysis API](analysis-api.md). The takeover thresholds and score weights are unreviewed simplifications.
+Shown on each company's **Deal analysis** tab and served by the API; the hurdle price also drives Radar's funnel and the Shanthi verdict. Exit-year returns, hurdle entry price, EBITDA headroom, named cases, per-year net leverage and debt service cover, a repricing of each scenario at market plus a control premium, open-offer and delisting arithmetic, historical quality metrics and a screening score. Served by `GET /api/companies/{id}/analysis`; see the [analysis API](analysis-api.md). **One-page PDF** on the company page puts one scenario on a single A4 page with its assumptions and latest-year citations. The takeover thresholds and score weights are unreviewed simplifications.
 
 ## Changes between fiscal years
 
@@ -27,7 +27,7 @@ Each company's **Changes** tab compares any two fiscal years on record: line ite
 
 ## Browser-local workflow extension
 
-Ten additions: company comparison, named screening presets, full filtered CSV export, saved scenario library, scenario comparison, editable diligence checklists, research stages, dated next actions, printable research memos and versioned research backup/restore. Existing storage keys remain compatible. These tools do not add account sync, server writes, reminders or external data feeds. Browser printing can save a private memo as PDF; dedicated generated PDF one-pagers remain roadmap.
+Ten additions: company comparison, named screening presets, full filtered CSV export, saved scenario library, scenario comparison, editable diligence checklists, research stages, dated next actions, printable research memos and versioned research backup/restore. Existing storage keys remain compatible. These tools do not add account sync, server writes, reminders or external data feeds. Browser printing can save a private memo as PDF. The generated one-page PDF is separate: the server builds it from the model and never includes private notes.
 
 ## Research still required before Gate 1
 
@@ -43,7 +43,7 @@ The software cannot truthfully perform a human's learning track, oral explanatio
 
 ## Roadmap
 
-V2 is excluded from this v1 release: comparable-deal feeds, quarter alert infrastructure, version-to-version financial diffs (comparing two versions of the dataset, not two fiscal years), PDF one-pagers and US SEC company coverage. Scenario assumption links are implemented because they directly support reviewing a model. They never share private notes.
+V2 is excluded from this v1 release: comparable-deal feeds, quarter alert infrastructure, version-to-version financial diffs (comparing two versions of the dataset, not two fiscal years) and US SEC company coverage. Scenario assumption links are implemented because they directly support reviewing a model. They never share private notes.
 
 ## Live services
 

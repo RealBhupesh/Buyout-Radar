@@ -30,6 +30,7 @@ import { ResearchNotes } from "./research-notes";
 import { ScenarioLibrary } from "./scenario-library";
 import { CompanyWorkflow } from "./company-workflow";
 import { PrintableMemo } from "./printable-memo";
+import { OnePagerButton } from "./one-pager-button";
 import { DecisionSummary } from "./decision-summary";
 import { DealAnalysis } from "./deal-analysis";
 import { ChangesView } from "./changes-view";
@@ -199,6 +200,13 @@ export function CompanyWorkbench({
           <button className="text-button" onClick={share}>
             Copy scenario link <Glyph name="arrow" size={14} />
           </button>
+          <OnePagerButton
+            company={company}
+            assumptions={a}
+            terms={terms}
+            disabled={!complete || !model}
+            onMessage={setMessage}
+          />
           <button
             className="button primary"
             onClick={exportModel}

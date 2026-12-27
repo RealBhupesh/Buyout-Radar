@@ -14,6 +14,7 @@ import {
   type Assumptions,
   type Company,
 } from "@buyout/engine";
+import { multiple, pct } from "./format";
 
 export interface DealTerms {
   /** Premium to the recorded market value, decimal. */
@@ -142,3 +143,58 @@ export function diligencePack(
   };
 }
 export type DiligencePack = ReturnType<typeof diligencePack>;
+
+/** What each named case changes, before the model's input limits apply. */
+export const CASE_NOTES: Record<string, string> = {
+  Downside: "Growth −4 pts, margin −2 pts, exit −1.0×",
+  Base: "Your scenario, unchanged",
+  Upside: "Growth +3 pts, margin +1 pt, exit +1.0×",
+};
+
+/** How far EBITDA can fall before each test fails, in words. */
+export function headroomTests(pack: DiligencePack) {
+  const { headroom, assumptions: a } = pack;
+  // The capital test needs a funded plan, so it can stop where funding does.
+  const fundingBinds =
+    headroom.capital !== null &&
+    headroom.funding !== null &&
+    headroom.funding < 0.99 &&
+    Math.abs(headroom.capital - headroom.funding) < 1e-6;
+  const tests = [
+    [
+      "Funding",
+      headroom.funding,
+      headroom.funding === null
+        ? "The plan runs short of cash as it stands"
+        : "before the plan runs short of cash",
+    ],
+    [
+      "Interest cover",
+      headroom.coverage,
+      headroom.coverage === null
+        ? `Cover is below ${multiple(a.coverageFloor)} as it stands`
+        : `before cover drops below ${multiple(a.coverageFloor)} in any year`,
+    ],
+    [
+      "Capital",
+      headroom.capital,
+      headroom.capital === null
+        ? headroom.funding === null
+          ? "Needs a funded plan first"
+          : "The sponsor gets back less than 1.0× as it stands"
+        : fundingBinds
+          ? "Money back until funding runs out"
+          : "before the sponsor gets back less than 1.0×",
+    ],
+  ] as const;
+  return tests.map(([label, value, note]) => ({
+    label,
+    value:
+      value === null
+        ? "Already fails"
+        : value >= 0.99
+          ? "Over 99%"
+          : pct(value),
+    note,
+  }));
+}

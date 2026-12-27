@@ -6,7 +6,7 @@ import { useStored, isString } from "../lib/storage";
 import { scenarioAnalysis, type Workflow } from "../lib/workflow";
 import { crore, pct, multiple } from "../lib/format";
 import { useWorkflow } from "./company-workflow";
-import { assumptionLabel, assumptionValue } from "./scenario-library";
+import { assumptionLabel, assumptionValue } from "../lib/scenario";
 import { PanelDialog } from "./dialog";
 export function PrintableMemo({
   company,
