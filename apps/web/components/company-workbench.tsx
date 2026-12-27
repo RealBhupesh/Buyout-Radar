@@ -71,7 +71,8 @@ export function CompanyWorkbench({
         a.coverageFloor,
       )
     : null;
-  const stress = model ? stressTest(base, company.adjustments, a) : null;
+  const stress =
+    complete && model ? stressTest(base, company.adjustments, a) : null;
   const neededGrowth = valid
     ? solveHurdle(base, company.adjustments, a, "growthRate")
     : null;
@@ -374,15 +375,17 @@ export function CompanyWorkbench({
                   }
                 >
                   <strong>20% EBITDA stress</strong>
-                  {stress?.firstBreach
-                    ? `Coverage first breaches ${multiple(a.coverageFloor)} in FY${stress.firstBreach}.`
-                    : `No coverage breach in the ${a.holdYears}-year modeled hold.`}
+                  {!stress
+                    ? "Withheld until the data issues are resolved."
+                    : stress.firstBreach
+                      ? `Coverage first breaches ${multiple(a.coverageFloor)} in FY${stress.firstBreach}.`
+                      : `No coverage breach in the ${a.holdYears}-year modeled hold.`}
                   {stress && stress.fundingGap > 0
                     ? ` Additional funding needed: ${crore(stress.fundingGap)}.`
                     : ""}
                 </p>
               </section>
-              <ValueBridge model={model} />
+              {valid && <ValueBridge model={model} />}
               <section className="work-section hurdle-section">
                 <h2>Hurdle requirements</h2>
                 <p className="section-explainer">
@@ -461,9 +464,11 @@ export function CompanyWorkbench({
                 </p>
                 <ul>
                   <li>
-                    {stress?.firstBreach
-                      ? `A 20% EBITDA decline breaks coverage in FY${stress.firstBreach}.`
-                      : "A 20% EBITDA decline passes modeled coverage. Test a deeper recession and customer losses."}
+                    {!stress
+                      ? "Resolve the data issues before relying on a stress test."
+                      : stress.firstBreach
+                        ? `A 20% EBITDA decline breaks coverage in FY${stress.firstBreach}.`
+                        : "A 20% EBITDA decline passes modeled coverage. Test a deeper recession and customer losses."}
                   </li>
                   <li>
                     {a.exitMultiple > a.entryMultiple
