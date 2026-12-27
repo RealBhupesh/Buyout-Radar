@@ -44,6 +44,14 @@ it("sorts unavailable returns last and search respects the actual company univer
     ),
   ).toEqual(["demo-01"]);
 });
+it("ignores spaces around a search", () => {
+  const rows = DEMO_COMPANIES.map(analyze);
+  expect(
+    screen(rows, { ...DEFAULT_BUY_BOX, search: " sim001 " }).map(
+      (r) => r.company.id,
+    ),
+  ).toEqual(["demo-01"]);
+});
 it("averages the middle pair for an even number of funded returns", () => {
   const funded = analyze(DEMO_COMPANIES[0]);
   const at = (irr: number, valid = true) => ({ ...funded, irr, valid });

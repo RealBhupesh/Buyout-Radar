@@ -83,6 +83,16 @@ describe("analyst workload", () => {
         "all",
       ),
     ).toEqual([]);
+    expect(
+      screenPilotResearch(
+        PILOT_COMPANIES,
+        [c.id],
+        { ...DEFAULT_BUY_BOX, search: ` ${c.ticker.toLowerCase()} ` },
+        [w],
+        "All stages",
+        "all",
+      ),
+    ).toEqual([c]);
     expect(FIELD_LABELS.taxPaid).toBe("Cash taxes paid");
   });
 });

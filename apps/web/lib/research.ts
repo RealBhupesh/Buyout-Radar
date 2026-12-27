@@ -169,13 +169,14 @@ export function screen<Row extends ResearchRow>(
   b: BuyBox,
   watchIds?: string[],
 ) {
+  const search = b.search.trim().toLowerCase();
   return rows
     .filter(
       (r) =>
         (!watchIds || watchIds.includes(r.company.id)) &&
         `${r.company.name} ${r.company.ticker}`
           .toLowerCase()
-          .includes(b.search.toLowerCase()) &&
+          .includes(search) &&
         (b.sector === "All sectors" || r.company.sector === b.sector) &&
         (!b.onlyQualified || inBuyBox(r, b)),
     )

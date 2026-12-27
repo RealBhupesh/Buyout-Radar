@@ -87,15 +87,14 @@ export function screenPilotResearch<
   stage: string,
   dueFilter: string,
 ): T[] {
+  const search = filters.search.trim().toLowerCase();
   return companies.filter((c) => {
     const w =
       workflows.find((w) => w.companyId === c.id) ?? emptyWorkflow(c.id);
     return (
       saved.includes(c.id) &&
       !filters.onlyQualified &&
-      `${c.name} ${c.ticker}`
-        .toLowerCase()
-        .includes(filters.search.toLowerCase()) &&
+      `${c.name} ${c.ticker}`.toLowerCase().includes(search) &&
       (filters.sector === "All sectors" || filters.sector === c.sector) &&
       (stage === "All stages" || stage === w.stage) &&
       actionMatches(w, dueFilter)

@@ -359,7 +359,7 @@ export function Radar({
                 ? screeningUnavailable
                   ? `${workload.saved} saved pilot profiles available`
                   : `${workload.saved} saved in this browser`
-                : `${visible.length} companies in this view${exit ? " · funnel filter on" : ""}`}
+                : `${visible.length} ${visible.length === 1 ? "company" : "companies"} in this view${exit ? " · funnel filter on" : ""}`}
             </p>
           </div>
           <label className="qualified-toggle">
@@ -379,6 +379,7 @@ export function Radar({
               ref={searchRef}
               aria-label="Search companies"
               placeholder="Search a company or ticker"
+              maxLength={500}
               disabled={!box.ready}
               value={box.value.search}
               onChange={(e) => set({ search: e.target.value })}
@@ -422,12 +423,20 @@ export function Radar({
           </label>
           {(box.value.search ||
             box.value.sector !== "All sectors" ||
-            box.value.onlyQualified) && (
+            box.value.onlyQualified ||
+            stage !== "All stages" ||
+            dueFilter !== "all") && (
             <button
               className="text-button"
-              onClick={() =>
-                set({ search: "", sector: "All sectors", onlyQualified: false })
-              }
+              onClick={() => {
+                set({
+                  search: "",
+                  sector: "All sectors",
+                  onlyQualified: false,
+                });
+                setStage("All stages");
+                setDueFilter("all");
+              }}
             >
               Clear filters
             </button>
